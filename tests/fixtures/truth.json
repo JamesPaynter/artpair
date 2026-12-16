@@ -1,0 +1,26 @@
+[
+ {
+  "app_id": "13915518",
+  "publication": "US20130275768A1",
+  "mail_dt": "2014-12-10",
+  "ifw_number": "I3G4HY4LPXXIFW4",
+  "filing_date": "20130611",
+  "refs": [
+   "6009173",
+   "6381331"
+  ],
+  "split": "tune"
+ },
+ {
+  "app_id": "14282150",
+  "publication": "US20140254798A1",
+  "mail_dt": "2014-07-31",
+  "ifw_number": "HYA18QO5PXXIFW4",
+  "filing_date": "20140520",
+  "refs": [
+   "7536012",
+   "7747023"
+  ],
+  "split": "tune"
+ }
+]
