@@ -1,0 +1,1166 @@
+[
+ {
+  "app_id": "13027304",
+  "publication": "US20120042170A1",
+  "mail_dt": "2013-04-04",
+  "ifw_number": "HF12AM2QPXXIFW4",
+  "filing_date": "20110215",
+  "refs": [
+   "6385317",
+   "7552343"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13032063",
+  "publication": "US20110296179A1",
+  "mail_dt": "2013-12-18",
+  "ifw_number": "HPA0AQQLPXXIFW4",
+  "filing_date": "20110222",
+  "refs": [
+   "7353204",
+   "7373517"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13042011",
+  "publication": "US20110219396A1",
+  "mail_dt": "2013-05-22",
+  "ifw_number": "HH0KKIKDPXXIFW4",
+  "filing_date": "20110307",
+  "refs": [
+   "5301233",
+   "5615265"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13063997",
+  "publication": "US20110206206A1",
+  "mail_dt": "2013-06-10",
+  "ifw_number": "HHRPVFQ1PXXIFW4",
+  "filing_date": "20090313",
+  "refs": [
+   "7395549",
+   "7987366"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13071459",
+  "publication": "US20120243687A1",
+  "mail_dt": "2013-03-15",
+  "ifw_number": "HE8WFG5QPXXIFW4",
+  "filing_date": "20110324",
+  "refs": [
+   "5764767",
+   "6396929"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13091343",
+  "publication": "US20110197072A1",
+  "mail_dt": "2012-12-05",
+  "ifw_number": "HA9SETXFPXXIFW4",
+  "filing_date": "20110421",
+  "refs": [
+   "7496347",
+   "8098823"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13095226",
+  "publication": "US20120275600A1",
+  "mail_dt": "2013-02-11",
+  "ifw_number": "HCVY5KTHPXXIFW4",
+  "filing_date": "20110427",
+  "refs": [
+   "6104810",
+   "8254571"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13100354",
+  "publication": "US20120281836A1",
+  "mail_dt": "2012-12-04",
+  "ifw_number": "HA5G0CFCPXXIFW4",
+  "filing_date": "20110504",
+  "refs": [
+   "4941176",
+   "5661803"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13203368",
+  "publication": "US20110307707A1",
+  "mail_dt": "2012-12-20",
+  "ifw_number": "HAV6BHWKPXXIFW4",
+  "filing_date": "20100325",
+  "refs": [
+   "6105133",
+   "6947556"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13203388",
+  "publication": "US20110307699A1",
+  "mail_dt": "2013-12-23",
+  "ifw_number": "HPE2B1HBPXXIFW4",
+  "filing_date": "20100325",
+  "refs": [
+   "5995624",
+   "6105133"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13212365",
+  "publication": "US20120045058A1",
+  "mail_dt": "2013-11-27",
+  "ifw_number": "HOG0P65LPXXIFW4",
+  "filing_date": "20110818",
+  "refs": [
+   "5991405",
+   "6148404"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13231479",
+  "publication": "US20120243685A1",
+  "mail_dt": "2013-07-31",
+  "ifw_number": "HJSN044YPXXIFW4",
+  "filing_date": "20110913",
+  "refs": [
+   "4972472",
+   "8223972"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13275027",
+  "publication": "US20120036357A1",
+  "mail_dt": "2013-03-01",
+  "ifw_number": "HDRI2NEYPXXIFW4",
+  "filing_date": "20111017",
+  "refs": [
+   "6986046",
+   "7539866"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13301206",
+  "publication": "US20130132722A1",
+  "mail_dt": "2013-07-09",
+  "ifw_number": "HIRG8Z90PXXIFW4",
+  "filing_date": "20111121",
+  "refs": [
+   "8386800",
+   "8437473"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13301311",
+  "publication": "US20120137130A1",
+  "mail_dt": "2013-04-24",
+  "ifw_number": "HFWG55SDPXXIFW4",
+  "filing_date": "20111121",
+  "refs": [
+   "6253193",
+   "6266420"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13330607",
+  "publication": "US20130080787A1",
+  "mail_dt": "2013-08-14",
+  "ifw_number": "HK9WS4UIPXXIFW4",
+  "filing_date": "20111219",
+  "refs": [
+   "7565702",
+   "8494169"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13394229",
+  "publication": "US20120164983A1",
+  "mail_dt": "2014-09-10",
+  "ifw_number": "HZWPF4QUPXXIFW4",
+  "filing_date": "20100830",
+  "refs": [
+   "7184573",
+   "8625793"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13420001",
+  "publication": "US20120179911A1",
+  "mail_dt": "2013-04-26",
+  "ifw_number": "HFWKBJ6OPXXIFW4",
+  "filing_date": "20120314",
+  "refs": [
+   "4227253",
+   "5799086"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13440289",
+  "publication": "US20120257743A1",
+  "mail_dt": "2013-10-17",
+  "ifw_number": "HMTE8AORPXXIFW4",
+  "filing_date": "20120405",
+  "refs": [
+   "7475251",
+   "8325924"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13444483",
+  "publication": "US20120198566A1",
+  "mail_dt": "2013-08-13",
+  "ifw_number": "HK5FOIG4PXXIFW4",
+  "filing_date": "20120411",
+  "refs": [
+   "7251832",
+   "8024578"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13461473",
+  "publication": "US20120284533A1",
+  "mail_dt": "2013-09-26",
+  "ifw_number": "HLZ2XGMJPXXIFW4",
+  "filing_date": "20120501",
+  "refs": [
+   "7200225",
+   "8386800"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13474492",
+  "publication": "US20120297182A1",
+  "mail_dt": "2015-03-05",
+  "ifw_number": "I6THNO85PXXIFW4",
+  "filing_date": "20120517",
+  "refs": [
+   "7515717",
+   "7870386"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13478892",
+  "publication": "US20120321318A1",
+  "mail_dt": "2013-12-27",
+  "ifw_number": "HPPMG2F8PXXIFW4",
+  "filing_date": "20120523",
+  "refs": [
+   "8194858",
+   "8532498"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13498555",
+  "publication": "US20130051800A1",
+  "mail_dt": "2014-04-14",
+  "ifw_number": "HTU09SF7PXXIFW4",
+  "filing_date": "20100812",
+  "refs": [
+   "5768378",
+   "5953421"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13523441",
+  "publication": "US20120303965A1",
+  "mail_dt": "2013-06-05",
+  "ifw_number": "HHJGXQ4CPXXIFW4",
+  "filing_date": "20120614",
+  "refs": [
+   "6754820",
+   "7051209"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13529454",
+  "publication": "US20130343544A1",
+  "mail_dt": "2013-07-09",
+  "ifw_number": "HIX4CGSJPXXIFW4",
+  "filing_date": "20120621",
+  "refs": [
+   "8230222",
+   "8316237"
+  ],
+  "split": "tune"
+ },
+ {
+  "app_id": "13566250",
+  "publication": "US20140040890A1",
+  "mail_dt": "2014-05-09",
+  "ifw_number": "HUX0ZQ56PXXIFW4",
+  "filing_date": "20120803",
+  "refs": [
+   "7444670",
+   "7613921"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13578705",
+  "publication": "US20120321085A1",
+  "mail_dt": "2014-06-04",
+  "ifw_number": "HW0OIXXHPXXIFW4",
+  "filing_date": "20100921",
+  "refs": [
+   "7340606",
+   "8307210"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13592698",
+  "publication": "US20130086691A1",
+  "mail_dt": "2012-11-26",
+  "ifw_number": "H9SYNASNPXXIFW4",
+  "filing_date": "20120823",
+  "refs": [
+   "5995624",
+   "7890769"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13600918",
+  "publication": "US20130083925A1",
+  "mail_dt": "2014-06-06",
+  "ifw_number": "HW125O2RPXXIFW4",
+  "filing_date": "20120831",
+  "refs": [
+   "6748081",
+   "7515716"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13602518",
+  "publication": "US20140068277A1",
+  "mail_dt": "2013-10-10",
+  "ifw_number": "HMLX20OHPXXIFW4",
+  "filing_date": "20120904",
+  "refs": [
+   "7389429",
+   "8250380"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13640180",
+  "publication": "US20130067213A1",
+  "mail_dt": "2013-09-05",
+  "ifw_number": "HL54X039PXXIFW4",
+  "filing_date": "20110415",
+  "refs": [
+   "7243234",
+   "8194858"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13646545",
+  "publication": "US20130089206A1",
+  "mail_dt": "2013-08-23",
+  "ifw_number": "HKMRXCY5PXXIFW4",
+  "filing_date": "20121005",
+  "refs": [
+   "6895092",
+   "6960779"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13649768",
+  "publication": "US20130034228A1",
+  "mail_dt": "2013-02-12",
+  "ifw_number": "HCXGG8S7PXXIFW4",
+  "filing_date": "20121011",
+  "refs": [
+   "6104810",
+   "8254571"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13669273",
+  "publication": "US20140129847A1",
+  "mail_dt": "2014-09-10",
+  "ifw_number": "HZTVU7BNPXXIFW4",
+  "filing_date": "20121105",
+  "refs": [
+   "6249866",
+   "7957532"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13677451",
+  "publication": "US20130195268A1",
+  "mail_dt": "2016-03-10",
+  "ifw_number": "ILJJI0CORXEAPX4",
+  "filing_date": "20121115",
+  "refs": [
+   "8094817",
+   "8954739"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13690174",
+  "publication": "US20130145483A1",
+  "mail_dt": "2013-11-22",
+  "ifw_number": "HOBMGI6MPXXIFW4",
+  "filing_date": "20121130",
+  "refs": [
+   "5495533",
+   "6567914"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13705720",
+  "publication": "US20140153720A1",
+  "mail_dt": "2015-03-19",
+  "ifw_number": "I7DEXOACPXXIFW4",
+  "filing_date": "20121205",
+  "refs": [
+   "7649996",
+   "8054976"
+  ],
+  "split": "tune"
+ },
+ {
+  "app_id": "13739671",
+  "publication": "US20130182841A1",
+  "mail_dt": "2014-04-18",
+  "ifw_number": "HU5ICOPXPXXIFW4",
+  "filing_date": "20130111",
+  "refs": [
+   "7382881",
+   "8625787"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13764586",
+  "publication": "US20130227286A1",
+  "mail_dt": "2016-07-01",
+  "ifw_number": "IQ0YTGBCRXEAPX2",
+  "filing_date": "20130211",
+  "refs": [
+   "5371796",
+   "6633979"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13780483",
+  "publication": "US20130239207A1",
+  "mail_dt": "2015-01-28",
+  "ifw_number": "I5E0VYM7PXXIFW4",
+  "filing_date": "20130228",
+  "refs": [
+   "7526657",
+   "8413222"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13783001",
+  "publication": "US20140247943A1",
+  "mail_dt": "2014-05-09",
+  "ifw_number": "HUWTU206PXXIFW4",
+  "filing_date": "20130301",
+  "refs": [
+   "4956863",
+   "7711120"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13791462",
+  "publication": "US20140258730A1",
+  "mail_dt": "2014-08-29",
+  "ifw_number": "HZCX2T1PPXXIFW4",
+  "filing_date": "20130308",
+  "refs": [
+   "6687375",
+   "6940976"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13848464",
+  "publication": "US20140289488A1",
+  "mail_dt": "2016-03-10",
+  "ifw_number": "ILJLP9I8RXEAPX5",
+  "filing_date": "20130321",
+  "refs": [
+   "6658566",
+   "8756419"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13857345",
+  "publication": "US20140304789A1",
+  "mail_dt": "2016-08-11",
+  "ifw_number": "IRNMCZTQRXEAPX5",
+  "filing_date": "20130405",
+  "refs": [
+   "6148404",
+   "8843757"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13877129",
+  "publication": "US20130198528A1",
+  "mail_dt": "2014-12-24",
+  "ifw_number": "I406W7ZOPXXIFW4",
+  "filing_date": "20101005",
+  "refs": [
+   "5237611",
+   "5963646"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13886630",
+  "publication": "US20130294603A1",
+  "mail_dt": "2015-01-06",
+  "ifw_number": "I4FKZN9YPXXIFW4",
+  "filing_date": "20130503",
+  "refs": [
+   "7149308",
+   "7903821"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13915081",
+  "publication": "US20130276074A1",
+  "mail_dt": "2016-11-18",
+  "ifw_number": "IVLHI5VYRXEAPX1",
+  "filing_date": "20130611",
+  "refs": [
+   "5768388",
+   "7187771"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13915518",
+  "publication": "US20130275768A1",
+  "mail_dt": "2014-12-10",
+  "ifw_number": "I3G4HY4LPXXIFW4",
+  "filing_date": "20130611",
+  "refs": [
+   "6009173",
+   "6381331"
+  ],
+  "split": "tune"
+ },
+ {
+  "app_id": "13915570",
+  "publication": "US20130283065A1",
+  "mail_dt": "2016-10-06",
+  "ifw_number": "ITVGFSZDRXEAPX5",
+  "filing_date": "20130611",
+  "refs": [
+   "5623546",
+   "6192472"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13933238",
+  "publication": "US20140010368A1",
+  "mail_dt": "2015-06-17",
+  "ifw_number": "IAY46D3XPXXIFW4",
+  "filing_date": "20130702",
+  "refs": [
+   "7333617",
+   "8386782"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "13937919",
+  "publication": "US20140010371A1",
+  "mail_dt": "2016-11-01",
+  "ifw_number": "IUTSAKYKRXEAPX1",
+  "filing_date": "20130709",
+  "refs": [
+   "8037530",
+   "8412926"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13947352",
+  "publication": "US20150026461A1",
+  "mail_dt": "2015-01-20",
+  "ifw_number": "I4YBEV6RPXXIFW4",
+  "filing_date": "20130722",
+  "refs": [
+   "8316237",
+   "8448719"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13966758",
+  "publication": "US20140161259A1",
+  "mail_dt": "2014-10-23",
+  "ifw_number": "I1J9HIZ2PXXIFW4",
+  "filing_date": "20130814",
+  "refs": [
+   "6333983",
+   "6975730"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13975082",
+  "publication": "US20150058928A1",
+  "mail_dt": "2016-09-06",
+  "ifw_number": "ISKG0C97RXEAPX5",
+  "filing_date": "20130823",
+  "refs": [
+   "8418006",
+   "8667265"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "13992662",
+  "publication": "US20130315389A1",
+  "mail_dt": "2015-03-27",
+  "ifw_number": "I7OU21H3PXXIFW4",
+  "filing_date": "20111208",
+  "refs": [
+   "6947556",
+   "8059814"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14034147",
+  "publication": "US20140075206A1",
+  "mail_dt": "2015-09-14",
+  "ifw_number": "IEK1F7FJPXXIFW4",
+  "filing_date": "20130923",
+  "refs": [
+   "6253193",
+   "7073073"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14051776",
+  "publication": "US20150106626A1",
+  "mail_dt": "2014-12-04",
+  "ifw_number": "I37BHXCCPXXIFW4",
+  "filing_date": "20131011",
+  "refs": [
+   "8667284",
+   "8782492"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14111445",
+  "publication": "US20140331050A1",
+  "mail_dt": "2016-07-21",
+  "ifw_number": "IQTF7C9YRXEAPX5",
+  "filing_date": "20120416",
+  "refs": [
+   "5495533",
+   "6073235"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14136711",
+  "publication": "US20150180653A1",
+  "mail_dt": "2015-06-26",
+  "ifw_number": "IBDPVPBIPXXIFW4",
+  "filing_date": "20131220",
+  "refs": [
+   "8526606",
+   "8948386"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14176143",
+  "publication": "US20150227753A1",
+  "mail_dt": "2015-06-10",
+  "ifw_number": "IAOAUAMQPXXIFW4",
+  "filing_date": "20140209",
+  "refs": [
+   "7957532",
+   "8307458"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14200812",
+  "publication": "US20140195801A1",
+  "mail_dt": "2014-12-10",
+  "ifw_number": "I3G6BDJ3PXXIFW4",
+  "filing_date": "20140307",
+  "refs": [
+   "5850444",
+   "8694774"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14230918",
+  "publication": "US20150078550A1",
+  "mail_dt": "2016-08-22",
+  "ifw_number": "IS0IUUF5RXEAPX2",
+  "filing_date": "20140331",
+  "refs": [
+   "6975728",
+   "9319220"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14250441",
+  "publication": "US20150082054A1",
+  "mail_dt": "2016-12-28",
+  "ifw_number": "IX2AC111RXEAPX5",
+  "filing_date": "20140411",
+  "refs": [
+   "5764766",
+   "8667305"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14258826",
+  "publication": "US20140250303A1",
+  "mail_dt": "2015-01-21",
+  "ifw_number": "I4ZLDPHFPXXIFW4",
+  "filing_date": "20140422",
+  "refs": [
+   "8037319",
+   "8745415"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14265829",
+  "publication": "US20140331043A1",
+  "mail_dt": "2016-02-11",
+  "ifw_number": "IKFK6S1QRXEAPX0",
+  "filing_date": "20140430",
+  "refs": [
+   "7073073",
+   "7499551"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14271304",
+  "publication": "US20140245000A1",
+  "mail_dt": "2016-11-02",
+  "ifw_number": "IUYB532WRXEAPX1",
+  "filing_date": "20140506",
+  "refs": [
+   "6370249",
+   "8340283"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14277238",
+  "publication": "US20140250304A1",
+  "mail_dt": "2015-05-06",
+  "ifw_number": "I99VAMS0PXXIFW4",
+  "filing_date": "20140514",
+  "refs": [
+   "6052468",
+   "6249866"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14282150",
+  "publication": "US20140254798A1",
+  "mail_dt": "2014-07-31",
+  "ifw_number": "HYA18QO5PXXIFW4",
+  "filing_date": "20140520",
+  "refs": [
+   "7536012",
+   "7747023"
+  ],
+  "split": "tune"
+ },
+ {
+  "app_id": "14292772",
+  "publication": "US20140270180A1",
+  "mail_dt": "2014-11-07",
+  "ifw_number": "I258B3U7PXXIFW4",
+  "filing_date": "20140530",
+  "refs": [
+   "7325141",
+   "8031875"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14295932",
+  "publication": "US20140355763A1",
+  "mail_dt": "2015-05-20",
+  "ifw_number": "I9VLKYFEPXXIFW4",
+  "filing_date": "20140604",
+  "refs": [
+   "5369705",
+   "7395423"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14307594",
+  "publication": "US20140298019A1",
+  "mail_dt": "2015-11-13",
+  "ifw_number": "IGTFAW4LPXXIFW4",
+  "filing_date": "20140618",
+  "refs": [
+   "5995624",
+   "6636968"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14323772",
+  "publication": "US20160004877A1",
+  "mail_dt": "2014-10-02",
+  "ifw_number": "I0PC3LQIPXXIFW4",
+  "filing_date": "20140703",
+  "refs": [
+   "8457317",
+   "8601600"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14329051",
+  "publication": "US20140321650A1",
+  "mail_dt": "2015-05-22",
+  "ifw_number": "I9WSRK9FPXXIFW4",
+  "filing_date": "20140711",
+  "refs": [
+   "7380120",
+   "7515717"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14339781",
+  "publication": "US20150052356A1",
+  "mail_dt": "2015-08-19",
+  "ifw_number": "IDFY216HPXXIFW4",
+  "filing_date": "20140724",
+  "refs": [
+   "7194621",
+   "8255684"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14344317",
+  "publication": "US20150082018A1",
+  "mail_dt": "2015-12-30",
+  "ifw_number": "IISW94P2PXXIFW4",
+  "filing_date": "20120912",
+  "refs": [
+   "6259791",
+   "7149308"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14350740",
+  "publication": "US20140247939A1",
+  "mail_dt": "2015-09-15",
+  "ifw_number": "IEFXQQZ5PXXIFW4",
+  "filing_date": "20111130",
+  "refs": [
+   "5991414",
+   "8995665"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14356401",
+  "publication": "US20140287816A1",
+  "mail_dt": "2016-04-05",
+  "ifw_number": "IMHPI6K2PXXIFW4",
+  "filing_date": "20121109",
+  "refs": [
+   "6249009",
+   "6539410"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14372860",
+  "publication": "US20140337935A1",
+  "mail_dt": "2016-07-22",
+  "ifw_number": "IQV4NCW7RXEAPX1",
+  "filing_date": "20120206",
+  "refs": [
+   "7475241",
+   "7983656"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14382920",
+  "publication": "US20150046699A1",
+  "mail_dt": "2016-01-14",
+  "ifw_number": "IJBL3DQ7PXXIFW4",
+  "filing_date": "20130318",
+  "refs": [
+   "8667265",
+   "8868923"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14423778",
+  "publication": "US20150244692A1",
+  "mail_dt": "2015-11-10",
+  "ifw_number": "101734095",
+  "filing_date": "20120904",
+  "refs": [
+   "7761465",
+   "8943605"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14447877",
+  "publication": "US20150036825A1",
+  "mail_dt": "2015-12-03",
+  "ifw_number": "IHNQ8E73PXXIFW4",
+  "filing_date": "20140731",
+  "refs": [
+   "7646873",
+   "8488790"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14454936",
+  "publication": "US20140351595A1",
+  "mail_dt": "2016-05-03",
+  "ifw_number": "INRMSVBERXEAPX5",
+  "filing_date": "20140808",
+  "refs": [
+   "7987366",
+   "9106409"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14478998",
+  "publication": "US20150288512A1",
+  "mail_dt": "2016-03-25",
+  "ifw_number": "IM4ZI7IAPXXIFW4",
+  "filing_date": "20140905",
+  "refs": [
+   "7093128",
+   "7734047"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14557635",
+  "publication": "US20150154416A1",
+  "mail_dt": "2016-05-19",
+  "ifw_number": "IOBFTLRYRXEAPX0",
+  "filing_date": "20141202",
+  "refs": [
+   "8776249",
+   "8873744"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14623767",
+  "publication": "US20160241386A1",
+  "mail_dt": "2016-02-01",
+  "ifw_number": "IJYS65I6PXXIFW4",
+  "filing_date": "20150217",
+  "refs": [
+   "7636439",
+   "8345871"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14635265",
+  "publication": "US20160261408A1",
+  "mail_dt": "2016-09-07",
+  "ifw_number": "ISLVERB6RXEAPX3",
+  "filing_date": "20150302",
+  "refs": [
+   "7146009",
+   "8302172"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14643560",
+  "publication": "US20150188901A1",
+  "mail_dt": "2015-09-23",
+  "ifw_number": "IEU0UMRGPXXIFW4",
+  "filing_date": "20150310",
+  "refs": [
+   "4924515",
+   "5953420"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14675070",
+  "publication": "US20150356305A1",
+  "mail_dt": "2016-04-22",
+  "ifw_number": "IN8YHADWPXXIFW4",
+  "filing_date": "20150331",
+  "refs": [
+   "6490353",
+   "6748084"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14689931",
+  "publication": "US20150222614A1",
+  "mail_dt": "2016-02-02",
+  "ifw_number": "IJZZ6V3EPXXIFW4",
+  "filing_date": "20150417",
+  "refs": [
+   "6198824",
+   "6993652"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14714401",
+  "publication": "US20160087789A1",
+  "mail_dt": "2016-09-23",
+  "ifw_number": "ITFPOZR3RXEAPX2",
+  "filing_date": "20150518",
+  "refs": [
+   "6986046",
+   "7539866"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14731262",
+  "publication": "US20160357980A1",
+  "mail_dt": "2016-11-04",
+  "ifw_number": "IV17HST3RXEAPX3",
+  "filing_date": "20150604",
+  "refs": [
+   "8099598",
+   "9195851"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14782795",
+  "publication": "US20160337124A1",
+  "mail_dt": "2016-11-04",
+  "ifw_number": "IV16WS0GRXEAPX1",
+  "filing_date": "20140410",
+  "refs": [
+   "5825880",
+   "5937066"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14810899",
+  "publication": "US20170034137A1",
+  "mail_dt": "2016-12-23",
+  "ifw_number": "IWZ12FQ5RXEAPX3",
+  "filing_date": "20150728",
+  "refs": [
+   "7234058",
+   "8867747"
+  ],
+  "split": "tune"
+ },
+ {
+  "app_id": "14812297",
+  "publication": "US20150341323A1",
+  "mail_dt": "2015-10-01",
+  "ifw_number": "IF5D16F3PXXIFW4",
+  "filing_date": "20150729",
+  "refs": [
+   "6363481",
+   "6842523"
+  ],
+  "split": "eval"
+ },
+ {
+  "app_id": "14877030",
+  "publication": "US20160099933A1",
+  "mail_dt": "2016-06-16",
+  "ifw_number": "IPFR5JG2RXEAPX0",
+  "filing_date": "20151007",
+  "refs": [
+   "6628786",
+   "7187772"
+  ],
+  "split": "holdout"
+ },
+ {
+  "app_id": "14927834",
+  "publication": "US20160056959A1",
+  "mail_dt": "2016-08-15",
+  "ifw_number": "IRQA771XRXEAPX1",
+  "filing_date": "20151030",
+  "refs": [
+   "6041123",
+   "7353388"
+  ],
+  "split": "holdout"
+ }
+]
