@@ -25,7 +25,8 @@ over exactly two references from the corpus.
 1. claim1_elements: split claim {claim} into its elements, in order, in the claim's own words.
 2. combinations: up to 3 pairs, ranked by strength (rank 1 = strongest). ref_a is the primary \
 reference, ref_b the secondary. Together they must disclose every element.
-3. element_map: for each element, the reference (ref_a or ref_b) that discloses it and a quote \
+3. element_map: for each element, the patent number of the reference that discloses it (the \
+same string as ref_a or ref_b, e.g. US1234567, never the words "ref_a" or "ref_b") and a quote \
 of at most 25 words copied exactly from that reference's block in the corpus. Never paraphrase, \
 abbreviate or join separate passages.
 4. motivation: why a skilled person would combine the two references. confidence: 0 to 1.

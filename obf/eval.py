@@ -181,6 +181,30 @@ def evaluate(
     return data
 
 
+def rescore(split: str, condition: str) -> None:
+    """Re-run verify and score over an existing runs/eval file, without calling the model.
+
+    Use after a verifier or scoring change. The archived model answers are not touched.
+    """
+    path = OUT / f"{condition}-{split}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    patents = load_corpus()
+    corpus_text, _ = pack(patents)
+    by_pn = {p.pn: p for p in patents}
+    filed = {p.pn: p.filing_date for p in patents}
+    full = sources(corpus_text)
+    for record in data["apps"]:
+        if "combinations" not in record:
+            continue
+        sent = full if condition == "A" else sources(pack_subset(by_pn[pn] for pn in record["retrieved"]))
+        combos = verify(record["combinations"], sent, filed, record["filing_date"])
+        record.update(combinations=combos, **score(combos, tuple(record["truth"])))
+    data["metrics"] = metrics(data["apps"], condition)
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_summary()
+    print(json.dumps(data["metrics"], indent=1))
+
+
 def _frac(data: dict, key: str) -> str:
     n = len(data["apps"])
     k = sum(a[key] for a in data["apps"])
@@ -269,6 +293,9 @@ def main(argv: list[str] | None = None) -> None:
         "--dry-run", action="store_true", help="build prompts, estimate cost, no API"
     )
     parser.add_argument("--summary", action="store_true", help="only rewrite runs/eval/summary.md")
+    parser.add_argument(
+        "--rescore", action="store_true", help="re-verify and re-score an existing run, no API"
+    )
     args = parser.parse_args(argv)
     if args.summary:
         print(write_summary().read_text(encoding="utf-8"))
@@ -276,6 +303,9 @@ def main(argv: list[str] | None = None) -> None:
     if not (args.split and args.condition):
         parser.error("--split and --condition are required")
     logging.basicConfig(format="%(levelname)s %(message)s")
+    if args.rescore:
+        rescore(args.split, args.condition)
+        return
     evaluate(args.split, args.condition, effort=args.effort, limit=args.limit, dry_run=args.dry_run)
 
 

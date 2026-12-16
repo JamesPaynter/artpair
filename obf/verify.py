@@ -28,9 +28,11 @@ def verify(
     checked = []
     for combo in sorted(combinations, key=lambda c: c["rank"]):
         refs = (ref_id(combo["ref_a"]), ref_id(combo["ref_b"]))
+        # The model may name the slot ("ref_a") instead of the patent number.
+        alias = {"ref_a": refs[0], "a": refs[0], "ref_b": refs[1], "b": refs[1]}
         elements = []
         for item in combo["element_map"]:
-            ref = ref_id(item["ref"])
+            ref = alias.get(item["ref"].strip().lower(), None) or ref_id(item["ref"])
             quote = flat(item["quote"].strip().strip('"“”'))
             ok = ref in refs and 0 < len(quote.split()) <= 60 and quote in sent.get(ref, "")
             elements.append({**item, "ref": ref, "verified": ok})
