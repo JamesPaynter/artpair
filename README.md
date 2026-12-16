@@ -1,8 +1,10 @@
 # ArtPair
 
+**Problem statement.** Given a new patent application and a pile of older patents, can a model find the two older patents an examiner would combine to reject it, and does it need to read the whole pile to do so?
+
 ArtPair is a pre-filing obviousness audit (35 USC 103). It sends one pending patent application and a corpus of 1,199 granted US patents from CPC group H04L9/08 to SubQ Savant 1.4 in a single request. Savant returns up to three two-reference combinations that would make claim 1 obvious, with an element-by-element map and verbatim quotes. Each answer is graded against the pair of references the real USPTO examiner cited in the first 103 rejection.
 
-**Status:** no measured results yet. The offline tests and dry runs pass. Real numbers will appear in `runs/eval/summary.md` after the Colab run, and nothing here should be quoted as a result until then.
+**Status (16 Dec 2026):** tune (5 apps) and eval (25 apps) have run for both conditions. On eval, `single_hit@3` was A 7/25 vs B 4/25, `pair_hit` 0/25 for both, `verified_rate` A 49% vs B 88%, and B's retriever placed an examiner reference in its top 40 for only 6/25 applications. Full tables are in `runs/eval/summary.md` from the run. Results section to follow.
 
 ## The question: does Savant need to see everything at once?
 
