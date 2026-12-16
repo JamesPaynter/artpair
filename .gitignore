@@ -1,0 +1,7 @@
+/runs/
+# The repository ships data/*.jsonl.gz; plain copies stay local.
+/data/*.jsonl
+.venv/
+.env*
+__pycache__/
+.ruff_cache/

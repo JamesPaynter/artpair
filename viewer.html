@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArtPair | A vs B review</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#132e41; --muted:#526776; --line:#d6e0e3; --blue:#1c5489; --green:#096552; --red:#a33426 }
+body { margin:0; background:#f5f7f8; color:var(--ink); font:15px/1.5 system-ui,sans-serif }
+main,header>div { width:min(1400px,94%); margin:auto }
+header { background:#102d40; color:#f6fcff }
+header>div,.files { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap }
+header>div { padding:16px 0 }
+.brand { font-size:22px; font-weight:700; letter-spacing:-.5px }
+.small,h2 { font:600 12px/1.5 system-ui; color:var(--muted); letter-spacing:1.2px; text-transform:uppercase }
+header .small { color:#c5dce9 }
+.files { padding:18px 0; border-bottom:1px solid var(--line); justify-content:flex-start }
+label { position:relative; cursor:pointer; background:white; padding:8px 14px; border:1px solid #b8c9d2;
+  border-radius:7px; font-size:14px; font-weight:600 }
+label input { position:absolute; inset:0; opacity:0; cursor:pointer }
+select { font:inherit; padding:7px; border:1px solid #b8c9d2; border-radius:7px; max-width:100%; min-width:280px }
+#notice { font-size:14px; color:var(--muted) }
+h1 { margin:20px 0 4px; font:normal clamp(24px,2.6vw,36px)/1.2 Georgia,serif }
+.grid { display:grid; grid-template-columns:1fr 1.2fr 1.2fr; gap:16px; align-items:start; padding:16px 0 40px }
+article { padding:18px; background:white; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere }
+h2 { margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid var(--line) }
+.claim { font:16px/1.6 Georgia,serif; white-space:pre-wrap }
+.tag { display:inline-block; padding:2px 7px; margin:2px 4px 2px 0; border-radius:4px; font:600 13px ui-monospace,monospace; background:#eef2f4 }
+.tag.truth { background:#daf3ea; color:var(--green) }
+.badge { display:inline-block; padding:1px 7px; margin:2px 4px 2px 0; border-radius:10px; font-size:12px; font-weight:600 }
+.ok { background:#daf3ea; color:var(--green) }
+.bad { background:#fbe4e0; color:var(--red) }
+.neutral { background:#e1edff; color:var(--blue) }
+.combo { border-top:1px solid var(--line); padding:12px 0 4px }
+.combo.dropped { opacity:.55 }
+.el { margin:8px 0 8px 2px; padding-left:10px; border-left:3px solid #9fc4b8; font-size:14px }
+.el.miss { border-color:#e0a49a }
+blockquote { margin:3px 0; font:15px/1.45 Georgia,serif }
+.note { font-size:13px; color:var(--muted) }
+.metrics { font-size:13px; color:var(--muted); margin:-6px 0 10px }
+@media(max-width:1000px) { .grid { grid-template-columns:1fr } }
+</style>
+<header><div><div class="brand">ArtPair</div><span class="small">35 USC §103 · whole corpus (A) vs top-40 retrieval (B)</span></div></header>
+<main>
+  <div class="files">
+    <label>Open runs/eval/*.json<input id="files" type="file" accept=".json" multiple aria-label="Open eval result files"></label>
+    <select id="pick" aria-label="Application" hidden></select>
+    <span id="notice" role="status">Choose A-&lt;split&gt;.json and B-&lt;split&gt;.json. Files stay on this device.</span>
+  </div>
+  <div id="view" hidden>
+    <div class="small" id="meta"></div>
+    <h1 id="title"></h1>
+    <div class="grid">
+      <article><h2 id="claimHead">Claim</h2><div id="truth"></div><div class="claim" id="claim"></div></article>
+      <article><h2>A · whole corpus</h2><div id="A"></div></article>
+      <article><h2>B · top-40 retrieval</h2><div id="B"></div></article>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const results = {}            // results[split][condition] = eval JSON
+function add(parent, tag, text = '', cls = '') {
+  const el = document.createElement(tag)
+  el.textContent = text
+  if (cls) el.className = cls
+  parent.append(el)
+  return el
+}
+const badge = (parent, text, good) => add(parent, 'span', text, 'badge ' + (good === null ? 'neutral' : good ? 'ok' : 'bad'))
+function keep(data) {
+  if (!data || !data.split || !data.condition || !Array.isArray(data.apps)) throw Error('Not an eval result file.')
+  ;(results[data.split] ||= {})[data.condition] = data
+}
+function apps() {
+  const rows = new Map()
+  for (const [split, byCondition] of Object.entries(results))
+    for (const data of Object.values(byCondition))
+      for (const app of data.apps) rows.set(split + '/' + app.app_id, {split, app})
+  return [...rows.values()].sort((a, b) => a.split.localeCompare(b.split) || a.app.app_id.localeCompare(b.app.app_id))
+}
+function refresh() {
+  const pick = $('pick'), current = pick.value
+  pick.replaceChildren()
+  for (const {split, app} of apps()) {
+    const marks = ['A', 'B'].map(c => {
+      const r = results[split][c]?.apps.find(x => x.app_id === app.app_id)
+      return r ? c + (r['pair_hit@3'] ? '✓' : '·') : ''
+    }).join(' ')
+    const opt = add(pick, 'option', `${split} · ${app.app_id} · ${marks} · ${app.title}`)
+    opt.value = split + '/' + app.app_id
+  }
+  pick.hidden = !pick.options.length
+  if (current && [...pick.options].some(o => o.value === current)) pick.value = current
+  if (pick.options.length) show()
+}
+function column(container, split, condition, appId, truth) {
+  container.replaceChildren()
+  const data = results[split]?.[condition]
+  if (!data) return add(container, 'p', `No ${condition}-${split}.json loaded.`, 'note')
+  const m = data.metrics || {}
+  add(container, 'div', `${split}: pair_hit@1 ${m['pair_hit@1']} · @3 ${m['pair_hit@3']} · verified ${m.verified_rate} · effort ${data.effort}`, 'metrics')
+  const r = data.apps.find(x => x.app_id === appId)
+  if (!r) return add(container, 'p', 'Application not in this run.', 'note')
+  const head = add(container, 'div')
+  badge(head, r['pair_hit@1'] ? 'pair hit @1' : r['pair_hit@3'] ? 'pair hit @3' : 'no pair hit', !!r['pair_hit@3'])
+  if (condition === 'B') badge(head, `truth refs retrieved ${truth.filter(t => r.retrieved?.includes(t)).length}/2`, !!r.retrievable)
+  if (r.error) return add(container, 'p', 'Call failed: ' + r.error, 'note')
+  if (r.usage) add(container, 'div', `in ${r.usage.input_tokens.toLocaleString()} · cached ${r.usage.cached_tokens.toLocaleString()} · out ${r.usage.output_tokens.toLocaleString()} · $${r.cost_usd} · ${Math.round(r.seconds)} s`, 'note')
+  if (!r.combinations?.length) add(container, 'p', 'No combinations returned.', 'note')
+  for (const c of r.combinations || []) {
+    const box = add(container, 'div', '', 'combo' + (c.date_violation ? ' dropped' : ''))
+    const line = add(box, 'div')
+    add(line, 'strong', `#${c.rank} `)
+    for (const ref of [c.ref_a, c.ref_b]) add(line, 'span', 'US' + ref, 'tag' + (truth.includes(ref) ? ' truth' : ''))
+    badge(line, c.verified ? 'verified' : 'unverified', c.verified)
+    if (c.date_violation) badge(line, 'date violation, dropped', false)
+    add(line, 'span', ` confidence ${c.confidence}`, 'note')
+    for (const e of c.element_map) {
+      const el = add(box, 'div', '', 'el' + (e.verified ? '' : ' miss'))
+      add(el, 'div', e.element)
+      add(el, 'blockquote', '“' + e.quote + '”')
+      add(el, 'div', 'US' + e.ref + ' · ' + (e.verified ? 'quote found' : 'quote not found'), 'note')
+    }
+    add(box, 'div', 'Motivation', 'small')
+    add(box, 'p', c.motivation)
+  }
+}
+function show() {
+  const [split, appId] = $('pick').value.split('/')
+  const r = ['A', 'B'].map(c => results[split][c]?.apps.find(x => x.app_id === appId)).find(Boolean)
+  $('meta').textContent = `${split} · ${r.publication} · application ${r.app_id} · filed ${r.filing_date.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')} · office action ${r.mail_dt}`
+  $('title').textContent = r.title
+  $('claimHead').textContent = 'Claim ' + r.claim_number
+  const truth = $('truth')
+  truth.replaceChildren()
+  add(truth, 'div', "Examiner's pair", 'small')
+  for (const ref of r.truth) add(truth, 'span', 'US' + ref, 'tag truth')
+  add(truth, 'p')
+  $('claim').textContent = r.claim
+  for (const c of ['A', 'B']) column($(c), split, c, appId, r.truth)
+  $('view').hidden = false
+}
+$('files').onchange = async () => {
+  const notice = $('notice')
+  try {
+    for (const file of $('files').files) keep(JSON.parse(await file.text()))
+    notice.textContent = 'Loaded ' + Object.entries(results).map(([s, v]) => Object.keys(v).sort().map(c => c + '-' + s).join(', ')).join('; ')
+    refresh()
+  } catch (err) {
+    notice.textContent = err instanceof SyntaxError ? 'Choose valid JSON files.' : err.message
+  }
+}
+$('pick').onchange = show
+// Served over HTTP from the repository root (python -m http.server), load whatever exists.
+if (location.protocol.startsWith('http'))
+  Promise.all(['tune', 'eval', 'holdout'].flatMap(s => ['A', 'B'].map(c =>
+    fetch(`runs/eval/${c}-${s}.json`).then(r => r.ok ? r.json() : null).then(d => d && keep(d)).catch(() => null)
+  ))).then(() => Object.keys(results).length && refresh())
+</script>
+</html>
