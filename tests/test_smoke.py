@@ -7,6 +7,7 @@ nothing here touches the network or downloads a model. Token counts are simulate
 import gzip
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -209,7 +210,7 @@ class Smoke(unittest.TestCase):
         self.assertEqual(same, manifest)
         self.assertEqual(Path("runs/pack/corpus.txt").read_bytes(), text.encode())
         self.assertEqual(manifest["patent_order"], sorted(PATENTS, key=int))
-        self.assertEqual(manifest["token_estimate"], (len(text.encode()) + 3) // 4)
+        self.assertEqual(manifest["token_estimate"], math.ceil(len(text.encode()) / 5.24))
         self.assertEqual(manifest["n_patents"], 6)
         self.assertEqual(
             text.partition("\n")[0],
@@ -221,7 +222,7 @@ class Smoke(unittest.TestCase):
         self.assertIn("\nTITLE: ", parts["6009173"])
         self.assertIn("\nCLAIMS:\n1. ", parts["6009173"])
         self.assertIn(
-            "\n[claims truncated]\nDESCRIPTION (first 1,000 characters):\n", parts["7536012"]
+            "\n[claims truncated]\nDESCRIPTION (opening text):\n", parts["7536012"]
         )
         self.assertNotIn("&#39;", text)
         self.assertIn("user's", parts["6925182"])
