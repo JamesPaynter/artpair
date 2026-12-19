@@ -13,13 +13,13 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 14:36) |
+| Lane | Status (as of 14:31) |
 | --- | --- |
-| 1 runs | Size steps 1M and 2M billed within 0.5% of the estimate (`results/2026-12-19/size_steps.md`). 3M in flight, then full size (~3.84M), then both arms, all from one Colab script `runs/driver.py` (A in 5 shards, B in 3, then the unsharded replay). **Nobody starts a second run while it goes.** |
-| 2 quoting | requote done; README audit done and applied by lane 4 (b85d38d). Re-audits when the 19 Dec numbers go in. |
+| 1 runs | Size steps 1M, 2M, 3M billed within 0.5% of the estimate; 3M took 511 s (`results/2026-12-19/size_steps.md`). Full size (~3.84M) next, then both arms from `runs/driver.py`. Lane 1 expects eval numbers 15:20 to 15:40. **Nobody starts a second run while it goes.** |
+| 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | `obf/search.py` and `obf/report.py` done, 16 tests; `--from-run` renders 13330607. Next: Makefile targets and the Colab run sheet (below). |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
-| 5 app and video | Started 14:35 as the orchestrator's subagent (brief `05-video.md`, 75363cd). Owns `demo/app/` and `demo/video/`. Phase 1 now against 16 Dec: replay app, storyboard, `build.sh`, one test render. Phase 2 re-renders on the deep run. |
+| 5 app and video | Started about 14:30 as the orchestrator's subagent (brief `05-video.md`, 75363cd). Owns `demo/app/` and `demo/video/`. Phase 1 now against 16 Dec: replay app, storyboard, `build.sh`, one test render. Phase 2 re-renders on the deep run. |
 
 ## Reassigned files
 
