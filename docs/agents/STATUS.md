@@ -8,7 +8,7 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 **The only score is pairs that block the claim:** of the pairs an arm returns, how many have every claim element covered by a quote from one of the two patents that checks out against the patent text (stage 2, `obf.requote`). Matching the examiner's own patents is dropped as a score everywhere: README, post, video, tables. One sentence in the method may say the examiner-match score was the original plan and why it was replaced; no examiner-match numbers in headlines.
 
-So far (`results/2026-12-19/coverage.md`): retriever then Savant on 40 patents, 20 of 64 pairs block (31%); the examiner's own pairs, 5 of 25 (20%). Savant reading all 1,199 (ranked-list and pairs-only versions): being checked as they land, first numbers about 16:22. Codex (lane 6): its pairs go through the same stage 2 check.
+Interim at 16:22 (`results/2026-12-19/blocking_interim.md`, not for README, post or video): the routes are roughly tied. Pairs-only (Savant reads all 1,199, returns pairs) 3 of 6 pairs block on 2 applications; one-shot 7 of 20 on 11; ranked list 1 of 12 and pick-40 1 of 9 on 5, against the retriever route on the same applications. All 25 retriever: 20 of 64 block, 12 applications with a blocking pair; examiner pairs 5 of 25. **Pairs-only runs through all 25, last near 17:50; final blocking file then.** Codex (lane 6): its pairs go through the same stage 2 check.
 
 ## Clock and design
 
@@ -31,13 +31,13 @@ So far (`results/2026-12-19/coverage.md`): retriever then Savant on 40 patents, 
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 16:12) |
+| Lane | Status (as of 16:26) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
-| 5 app and video | Phase 1 done (9025d32, b8e0b4d, ac3292d): replay app, storyboard, `build.sh`, poster; test build 1:47 plus the 15 s cut. Phase 2 after the batch: `RUN=results/2026-12-19 demo/video/build.sh`. |
+| 5 app and video | Restarted 16:26 for phase 2: redesign on blocking pairs (no examiner-match captions), build on interim data now, one-command final rebuild when the final blocking file lands (about 17:50 to 18:00). |
 | 6 Codex arms | Phase A done (054436e, d7f6e3a, ac9f78c; 66 tests pass). codex-cli 0.179.0, model gpt-6.3-astra, effort max, read-only sandbox, network off, no web search, fresh session per application. Two tune runs gave valid answers with no reads outside their folders. Task text frozen. Arm D: the 12 priority applications take about 20 to 35 min at 5 at a time, all 25 about 40 to 60 min. **Blocked: needs the deep corpus from James's Drive (his OK pending).** |
 
 ## Reassigned files
