@@ -4,8 +4,6 @@
 - **Doing now:** waiting for lane 1's files to reach `results/2026-12-19/` (Drive fetch pending James's OK). Then the A, B, P and S tables and audit round 2b.
 - **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
-- **Doing now:** watching `results/2026-12-19/` for the eval files. Audit round 2b when they land.
-- **Blocked on:** nothing.
 
 ## Handoff to lane 1: stage 2 calls in Colab, in parallel
 
