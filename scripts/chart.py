@@ -7,6 +7,7 @@ Writes, all from result files and data/corpus.jsonl.gz:
                           was sent, and with one proposed in the top three
   demo/1-one-request.png  the worked case: every patent sent in one request
   demo/2-split.png        the same application through the retriever's 40-patent slice
+and prints, per run, which applications each arm found an examiner reference for.
 
 matplotlib is needed here only. Nothing in obf/ imports it.
 """
@@ -273,8 +274,26 @@ def split(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
                 notes, keys, f"{run.folder}/B-eval.json", out / "2-split.png")
 
 
+def found(app: dict) -> set[str]:
+    """Examiner references named in the top three combinations."""
+    return {pn for c in top_three(app) for pn in (c["ref_a"], c["ref_b"])} & set(app["truth"])
+
+
+def overlap(run: Run) -> str:
+    """The cross-arm counts the README quotes: who found what, and whether B could have."""
+    a_apps = {a["app_id"]: a for a in run.arms["A"]["apps"]}
+    b_apps = {b["app_id"]: b for b in run.arms["B"]["apps"]}
+    a_hits = [k for k, a in a_apps.items() if found(a)]
+    b_hits = [k for k, b in b_apps.items() if found(b)]
+    outside = [k for k in a_hits if not found(a_apps[k]) & set(b_apps[k]["retrieved"])]
+    both = sorted(set(a_hits) & set(b_hits))
+    return (f"{run.date}: A proposed an examiner reference for {len(a_hits)} of {len(a_apps)}; "
+            f"for {len(outside)} of those the reference was not in B's slice ({', '.join(outside)}). "
+            f"B proposed one for {len(b_hits)}. Both arms for {len(both)} ({', '.join(both)}).")
+
+
 def main() -> None:
-    """Parse arguments and write the three images."""
+    """Parse arguments, write the three images, print the cross-arm counts."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--case", type=Path, default=RESULTS / "2026-12-16",
                         help="results folder for the worked-case figures")
@@ -283,7 +302,10 @@ def main() -> None:
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     corpus = corpus_numbers()
-    chart(find_runs(), corpus, args.out)
+    runs = find_runs()
+    chart(runs, corpus, args.out)
+    for run in runs:
+        print(overlap(run))
     case = load_run(args.case)
     one_request(case, args.app_id, corpus, args.out)
     split(case, args.app_id, corpus, args.out)
