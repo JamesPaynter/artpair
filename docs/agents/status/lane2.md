@@ -105,6 +105,14 @@ Add the pick-only or pairs-only run and Codex D as more `--arm` lines when their
 
 README at 6a43eb8, post at 6a43eb8. Under "The score" on the board, every examiner-match number used as a score has to go, except one method sentence saying why it was replaced. Numbers available now for the new score, all from `results/2026-12-19/coverage.md`: B, 20 of 64 pairs block (31%); O (the examiner's own pairs), 5 of 25 (20%). Per-application counts and the other arms need the JSON files.
 
+**Post at 1055d9d: no examiner-match numbers left.** 3,840,040 billed tokens is in `size_steps.md`. The X post is 265 characters as X counts them, and the description 385, both as stated. Three points:
+
+1. Description, last sentence. It is not the score: a pair with an element marked "not disclosed" has every given quote checking out, yet does not block.
+   - Old: `A pair counts only when every quote checks out against the patent text.`
+   - New: `A pair counts only when every claim element has a quote that checks out against the patent text.`
+2. Source of "3.84M". It is the size-step call (`size_steps.md`), which used the one-shot task. The post now describes the pick request, whose task text is different, so the count differs by a few thousand tokens. When `P-eval.json` is in `results/2026-12-19/`, take P's `usage.input_tokens` instead and keep whichever rounds the same.
+3. "picks 40" and "keeps the 40". P returns up to 40, and `obf.pick.score_pick` drops picks outside the corpus or filed late, so some lists may be shorter. I check `len(ranked)` when `P-eval.json` lands. Until then, "up to 40" is safe.
+
 **Must change (examiner match used as a result):**
 
 - Line 23, demo item 1: "Savant put US8494169, one of the examiner's two references, in its rank 1 pair...". Replace with whether the worked case's pairs block, from the block table.
