@@ -213,23 +213,14 @@ python scripts/chart.py --arm "PP: Savant reads all 1,199, returns pairs" $R/PP-
   --arm "O: the examiner's own pair" $R/O-eval.requote.json --common \
   --search $R/PP-eval.json --picked $R/PP-pairs.requote.json --slice $R/B-eval.requote.json \
   --app-id 13444483 --out demo   # chart.png, 1-one-request.png, 2-split.png
-python scripts/split_check.py  # results/2026-12-19/split_check.md
 python -m obf.search --from-run $R/PP-pairs.requote.json --request $R/PP-eval.json \
   --app-id 13444483 --out demo/report.html
 ```
 
-The tables the results quote come from the stage 2 files in `results/2026-12-19/`, with commands anyone can rerun:
+The tables the results quote are rebuilt from the stage 2 files in `results/2026-12-19/`, with no API calls:
 
 ```sh
-R=results/2026-12-19
-set -- --arm "A: one-shot (12)" $R/A-interim.requote.json --arm "B: retriever's 40" $R/B-eval.requote.json \
-  --arm "O: examiner's pair" $R/O-eval.requote.json --arm "P: Savant's ranked list" $R/P-pairs.requote.json \
-  --arm "S: Savant's 40" $R/S-pairs.requote.json --arm "PP: Savant pairs only" $R/PP-pairs.requote.json \
-  --arm "D: Codex agent" $R/D-eval.requote.json
-python scripts/block_table.py "$@" --top 3 --reach $R/B-eval.json --pool A P S PP --out $R/blocks.md
-python scripts/block_table.py "$@" --reach $R/B-eval.json --pool A P S PP --out $R/blocks-all-pairs.md
-python scripts/block_table.py "$@" --top 3 --each PP D S P A --against B O --out $R/blocks-common.md
-python scripts/split_check.py "$@"
+sh scripts/make_tables.sh   # blocks.md, blocks-all-pairs.md, blocks-common.md, split_check.md
 ```
 
 `demo/3-report.png` is a headless-browser screenshot of `demo/report.html`. PNG bytes can differ with the matplotlib version; the content does not.
