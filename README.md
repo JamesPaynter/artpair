@@ -6,12 +6,12 @@ ArtPair helps a person find prior art against one patent claim. It looks for pai
 
 ArtPair works in two steps.
 
-1. **Search.** Savant reads all 1,199 patents of the corpus in one request and returns up to 40 it would rely on, ranked (`obf/pick.py`). Nothing filters the corpus before Savant reads it: no chunking, no embedding search, no summaries. A request holding all 1,199 patents of the deep corpus was billed 3,840,040 input tokens (`results/2026-12-19/size_steps.md`).
-2. **Pick and quote.** A short request reads only those patents and proposes up to three pairs, with a quote for every claim element. A second short request then reads each pair's two patents in full and quotes again, and every quote is checked against the patent text (`obf/requote.py`).
+1. **Read everything and propose pairs.** Savant reads all 1,199 patents of the corpus in one request, with the claim after them, and returns up to 30 pairs and nothing else (`python -m obf.pick --pairs`). Nothing filters the corpus before Savant reads it: no chunking, no embedding search, no summaries. Each of these requests was billed between 3,836,565 and 3,839,951 input tokens (`usage.input_tokens` in `results/2026-12-19/PP-eval.json`). The corpus text is the same in every request, so most of it is read from Savant's prompt cache.
+2. **Check each pair.** A short request reads one pair's two patents in full, with descriptions up to 120,000 characters, and gives an exact quote for every claim element or says "none". Every quote is checked against the patent text (`python -m obf.requote`).
 
-The usual first step is an embedding search: score every patent against the claim and keep the closest 40. ArtPair's comparison arm does exactly that, then hands its 40 to the same pick-and-quote requests. Same picker, same check. The only difference is who chose the 40.
+The usual alternative to step 1 is an embedding search: score every patent against the claim, keep the closest 40, and let a short request choose three pairs from those. ArtPair's comparison arm does exactly that, and its pairs go through the same check. We also tried three other ways of using the whole-corpus request. They are in the results.
 
-The calls go to the Responses API at `https://api.subq.ai/v1/responses`, model `subq-savant-1.4`, reasoning effort `high`, temperature 1, streaming, with a strict JSON schema for every answer (`obf/savant.py`).
+The calls go to the Responses API at `https://api.subq.ai/v1/responses`, model `subq-savant-1.4`, reasoning effort `high`, temperature 1, streaming, with a strict JSON schema for every answer (`obf/savant.py`, `obf/pick.py`, `obf/requote.py`).
 
 ## The score: pairs that block the claim
 
@@ -23,27 +23,37 @@ The original plan scored a pair by whether it matched the examiner's. The headli
 
 ## Demo
 
-The worked case is application 13330607, *Memory storage apparatus, memory controller and password verification method*, filed 2011-12-19. ArtPair audits claim 1, the first pending claim as published.
+The worked case is application 13444483, *Secure Distribution of Media Data*, filed 2012-04-11. ArtPair audits claim 1, the first pending claim as published.
 
 ### 1. What was fed to Savant in one request
 
-![All 1,199 patents in one request for application 13330607](demo/1-one-request.png)
+![All 1,199 patents in one request for application 13444483](demo/1-one-request.png)
 
-Every square is a patent, and all 1,199 were sent in one request, billed 2,174,361 input tokens. This is the first version, from 16 Dec, where the same request also chose the pairs and quoted them. Its rank 1 pair, US7069447 with US8494169, had all 13 quotes found word for word in the patent text. Pairs 2 and 3 came back without quotes. Source: `results/2026-12-16/A-eval.json`.
+Every square is a patent, and all 1,199 were sent in one request, billed 3,836,565 input tokens. It took 189 seconds and returned 29 pairs. The check read the first 10. Three of them block the claim: every element has a quote from one of the pair's two patents that checks out against the patent text. The dark squares are their five patents. Sources: `results/2026-12-19/PP-eval.json` and `PP-pairs.requote.json`.
 
-This is one call at temperature 1. On the deep corpus the same application got a different set of pairs at each of 309, 618 and 927 patents, and the same pair at 927 and 1,199 (`results/2026-12-19/size_steps.md`). One answer on one application can change between runs.
+This is one call at temperature 1. One answer on one application can change between runs (see Limits).
 
 ### 2. What breaks when the same input is split
 
-**Split by an embedding search.** The comparison arm sends the picker only the 40 patents an embedding search ranks closest to the claim. Everything else about the request is the same.
+**Split by an embedding search.** The comparison arm keeps the 40 patents an embedding search ranks closest to the claim, and only those reach the short request that chooses pairs.
 
-![The same application through the embedding search's 40 patents](demo/2-split.png)
+![The same claim through the embedding search's 40 patents](demo/2-split.png)
 
-**Where the examiner's patents sit relative to what each request could read.** These counts are context, not a score: they show what a split request can and cannot see. For 13330607, neither of the examiner's two patents (US7565702 and US8494169, `data/truth.json`) is in the embedding search's 40. Across the 25 eval applications, its 40 held at least one of the examiner's patents for 6 and both for 0 (`results/2026-12-16/B-eval.json`, and the same in `results/2026-12-19/B-eval.json`).
+For 13444483, none of the five patents in Savant's blocking pairs is among the embedding search's 40. They are the black squares. None of the three pairs chosen from those 40 blocks the claim (`results/2026-12-19/B-eval.requote.json`).
 
-The 6 of 25 does not change with longer descriptions, because the embedding search never reads descriptions. It embeds each patent's title, abstract and the first 1,500 characters of its claims (`index_text` in `obf/retrieve.py`). The deep corpus makes only the descriptions longer, so the embedding search's input is the same and it picks the same 40. The files bear this out: for all 25 applications, the 40 sent on 19 Dec are the same patents in the same order as on 16 Dec (`retrieved` in `results/2026-12-16/B-eval.json` and `results/2026-12-19/B-eval.json`). The picker gets longer text for those 40, so what it proposes can change. What it is able to see cannot.
+Across the applications run so far, most of the blocking pairs found by Savant reading everything have at least one patent the embedding search never kept (`results/2026-12-19/blocks.md`, "Blocking pairs the retriever route can't reach"):
 
-**Split into pieces.** Cut the corpus, sorted by patent number, into pieces of N patents. A request that holds one piece can only propose a pair from that piece. This table counts the applications where the examiner's two patents land in the same piece (`results/2026-12-19/split_check.md`, from `python scripts/split_check.py`):
+| Savant route | Blocking pairs | Both patents in the embedding 40 | One outside | Both outside |
+| --- | --- | --- | --- | --- |
+| Pairs only | 8 | 2 | 2 | 4 |
+| One request does everything (12 applications) | 7 | 0 | 1 | 6 |
+| Savant's 40, then the short request | 1 | 0 | 0 | 1 |
+| Savant's ranked list plus 3 pairs | 1 | 0 | 0 | 1 |
+| All four together, distinct pairs | 17 | 2 | 3 | 12 |
+
+A pair with a patent outside the 40 could not have come from the embedding route. That is measured against this repository's embedding search; a stronger one would bring some of those patents inside.
+
+**Split into pieces.** Cut the corpus, sorted by patent number, into pieces of N patents. A request that holds one piece can only propose a pair from that piece. Context, not a score: the table counts the applications where the examiner's two patents land in the same piece (`results/2026-12-19/split_check.md`, from `python scripts/split_check.py`).
 
 | Patents per piece | Pieces | Both examiner patents in one piece |
 | --- | --- | --- |
@@ -53,13 +63,15 @@ The 6 of 25 does not change with longer descriptions, because the embedding sear
 | 600 | 2 | 15/25 (60%) |
 | 1,199 | 1 | 25/25 (100%) |
 
-This counts what a request could see, not what it found. It shows a limit that splitting puts on any system, not a gain we measured. Pieces grouped by topic might keep more pairs together. That was not tested.
+This counts what a request could see, not what it found. Pieces grouped by topic might keep more pairs together. That was not tested.
+
+**Where the examiner's patents sit relative to what the embedding search could read.** Also context, not a score. Its 40 held at least one of the examiner's two patents for 6 of 25 applications and both for 0 (`results/2026-12-16/B-eval.json`, and the same in `results/2026-12-19/B-eval.json`). Longer descriptions do not change this, because the embedding search never reads descriptions. It embeds each patent's title, abstract and the first 1,500 characters of its claims (`index_text` in `obf/retrieve.py`). The files bear this out: for all 25 applications, the 40 sent on 19 Dec, with the deep corpus, are the same patents in the same order as on 16 Dec (`retrieved` in both `B-eval.json` files).
 
 ### 3. Someone using it
 
-![The report for application 13330607](demo/3-report.png)
+![The report for application 13444483](demo/3-report.png)
 
-This is the report a user gets back, here for the worked case (`demo/report.html`, made by `python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out demo/report.html`). It opens with what was searched: 1,199 patents in one request, the billed token count, the corpus SHA-256, time and cost. Then come the claim, split into elements, and the proposed pairs. Each pair has one row per element, giving the patent, the quote and whether the quote was found in the patent text. Pair 1 has 13 of 13 quotes checked. Pairs 2 and 3 came back with no quotes at all, and the report marks every row as not checked.
+This is the report a user gets back, here for the worked case (`demo/report.html`, made with no API call by `python -m obf.search --from-run results/2026-12-19/PP-pairs.requote.json --request results/2026-12-19/PP-eval.json --app-id 13444483 --out demo/report.html`). It opens with what was searched: 1,199 patents in one request, 3,836,565 input tokens as billed, the corpus SHA-256, 189 seconds and US$0.045, then the second pass: 10 more requests, one per pair, 253,887 input tokens, 784 seconds and US$0.063. Then come the claim and its six elements, and the pairs in the order Savant gave them. Each pair says whether it blocks the claim and shows one row per element: the patent, the quote, and whether the quote was found word for word. Pair 1 does not block: 3 of its 6 elements have no checked quote. Pairs 2, 6 and 8 block.
 
 ## How to use it
 
@@ -75,29 +87,38 @@ Search one of the 97 shipped applications:
 python -m obf.search --app-id 13330607 --out report.html
 ```
 
-Both send one whole-corpus request to Savant that chooses and quotes the pairs in one go, check every quote, and write a single HTML file with no scripts. They need `SUBQ_API_KEY` in the environment. They read the deep corpus, `data/corpus.jsonl`, once `make deep` has built it, and the shipped `data/corpus.jsonl.gz` before that. `--effort low|high|max` sets Savant's reasoning effort. The two-step version (search, then pick and quote) runs over the eval applications with `python -m obf.pick --split eval`, then `python -m obf.pick --second`.
+Both send one whole-corpus request to Savant that chooses and quotes the pairs in one go (the "one request does everything" route in the results), check every quote, and write a single HTML file with no scripts. They need `SUBQ_API_KEY` in the environment. They read the deep corpus, `data/corpus.jsonl`, once `make deep` has built it, and the shipped `data/corpus.jsonl.gz` before that. `--effort low|high|max` sets Savant's reasoning effort. The pairs-only route, the one in the demo, runs over the eval applications in two commands: `python -m obf.pick --split eval --pairs` (one whole-corpus request per application, written to `runs/pick/` and summarised in `runs/eval/PP-pairs.json`), then `python -m obf.requote --from runs/eval/PP-pairs.json --condition PP --top 10` (the check on each application's first 10 pairs). In Colab the check ran in parallel with `--shard i/n`, then once without `--shard` to write the file.
 
-Re-render a report from a saved run, with no API call:
+Re-render a report from saved files, with no API call:
 
 ```sh
-python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out report.html
+python -m obf.search --from-run results/2026-12-19/PP-pairs.requote.json \
+  --request results/2026-12-19/PP-eval.json --app-id 13444483 --out report.html
 ```
 
 ## Results
 
 ### Pairs that block the claim
 
-Eval split, deep corpus. Source: `results/2026-12-19/coverage.md`.
+Each whole-corpus route was run on the first applications of the eval split while time allowed, so the routes cover different numbers of applications. Each row compares one route with the embedding search's 40 and with the examiner's own pair on the same applications, using the first three pairs per application. Source: `results/2026-12-19/blocks.md` (`python scripts/block_table.py`); the embedding and examiner columns are the same applications' rows of its per-application table.
 
-| Arm | Who chooses the patents the picker reads | Applications | Pairs checked | Pairs that block the claim |
+| How Savant was used | Applications | Savant's pairs that block | Embedding search's 40, same applications | Examiner's own pair, same applications |
 | --- | --- | --- | --- | --- |
-| B | An embedding search keeps 40 | 25 | 64 | 20 (31%) |
-| S | Savant reads all 1,199 and keeps up to 40 | running | | |
-| O | The examiner's own pair, checked the same way | 25 | 25 | 5 (20%) |
+| Reads all 1,199, returns pairs only | 6 | 8 of 15 (53%) | 5 of 16 (31%) | 2 of 6 |
+| Reads all 1,199, picks, maps and quotes in one request | 12 | 7 of 20 (35%) | 10 of 29 (34%) | 3 of 12 |
+| Reads all 1,199, keeps 40; the short request picks from those | 5 | 1 of 9 (11%) | 4 of 13 (31%) | 1 of 5 |
+| Reads all 1,199, returns a ranked list and 3 pairs | 5 | 1 of 14 (7%) | 4 of 13 (31%) | 1 of 5 |
 
-The arm where Savant reads all 1,199 patents is still running. Its row goes in when its stage 2 file is in `results/2026-12-19/`.
+All 25 applications, the embedding search's 40: 20 of 64 pairs block (31%), and 12 applications have a blocking pair. The examiner's own pairs: 5 of 25. Two of the ranked-list route's stage 2 calls failed; a failed call counts as checked and not blocking.
 
-Element by element, the embedding arm's pairs have a quote for 345 of 443 claim elements (0.78), and the examiner's own pairs for 127 of 168 (0.76). O uses the claim elements that the embedding arm's first request wrote for the same application, and one pair per application, where B has up to three (`coverage.md`).
+![How many of the first three pairs block the claim](demo/chart.png)
+
+What this says:
+
+- **Pairs only is the best route so far, on 6 applications.** 8 of its 15 first-three pairs block, against 5 of 16 for the embedding search on the same applications, and 5 applications against 3 have a blocking pair. Six applications cannot separate the two: the paired test in `blocks.md` gives p = 0.50.
+- **Asking Savant for 40 patents did not help.** When Savant kept 40 and the short request picked from them, 1 of 9 pairs blocked, against 4 of 13 from the embedding search's 40 on the same 5 applications. The ranked list did no better.
+- **When it helps, it reaches patents the embedding search never kept.** Of 17 distinct blocking pairs from the whole-corpus routes, 15 have at least one patent outside the embedding 40.
+- **No route is shown better at these numbers.** Every paired test in `blocks.md` says the routes cannot be told apart at this many applications.
 
 ### 16 Dec: the first run, one request does everything
 
@@ -147,7 +168,10 @@ Application 13330607, the one-request version on the deep corpus, one call per s
 
 ## Limits
 
-- 25 applications, each run once per arm at temperature 1. There is no variance estimate. One answer on one application can change between runs; the size steps show it (`results/2026-12-19/size_steps.md`).
+- The whole-corpus routes ran on 5 to 12 applications, not all 25, because each request takes minutes and the account's rate limit lets only one full request start in a minute (`results/2026-12-19/size_steps.md`). At these numbers no route can be told apart from the embedding search; every paired test in `results/2026-12-19/blocks.md` says so.
+- Each route ran once at temperature 1. There is no variance estimate. One answer on one application can change between runs; the size steps show it (`results/2026-12-19/size_steps.md`).
+- The pairs-only route returns up to 30 pairs; the check read the first 10, and the comparison uses the first 3. For the pairs-only and ranked-list routes, the claim's elements come from the embedding arm's first request for the same application; the other routes use their own.
+- "Outside the embedding 40" is measured against this repository's embedding search (bge-small over title, abstract and the first 1,500 characters of claims). A stronger retriever would bring some of those patents inside.
 - The check counts only exact quotes. It cannot see a figure, a combination of passages, or what a skilled reader would infer. The examiner's own pair passes it for 5 of 25 applications, so many good pairs will not count as blocking.
 - A pair that blocks is a lead for a person to read, not a finding that the claim is obvious. Whether two patents can be combined is a legal judgement the check does not make.
 - The corpus is a 1,199-patent sample, and 320 of them are examiner-cited art. That makes the search easier than a real one.
@@ -169,11 +193,17 @@ The figures and tables in this file come from:
 
 ```sh
 pip install matplotlib
-python scripts/chart.py        # demo/1-one-request.png, demo/2-split.png (PNG bytes can differ with the matplotlib version; the content does not)
+R=results/2026-12-19
+python scripts/chart.py --arm "PP: Savant reads all 1,199, returns pairs" $R/PP-pairs.requote.json \
+  --arm "B: embedding search's 40, then the picker" $R/B-eval.requote.json \
+  --arm "O: the examiner's own pair" $R/O-eval.requote.json --common \
+  --search $R/PP-eval.json --picked $R/PP-pairs.requote.json --slice $R/B-eval.requote.json \
+  --app-id 13444483 --out demo   # chart.png, 1-one-request.png, 2-split.png
 python scripts/split_check.py  # results/2026-12-19/split_check.md
-python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out demo/report.html
+python -m obf.search --from-run $R/PP-pairs.requote.json --request $R/PP-eval.json \
+  --app-id 13444483 --out demo/report.html
 ```
 
-`demo/3-report.png` is a headless-browser screenshot of `demo/report.html`.
+`results/2026-12-19/blocks.md` comes from `scripts/block_table.py` (first three pairs per application) and `split_check.md` from `scripts/split_check.py`; each file lists the stage 2 files it read. `demo/3-report.png` is a headless-browser screenshot of `demo/report.html`. PNG bytes can differ with the matplotlib version; the content does not.
 
 `viewer.html` loads `runs/eval/*.json` and shows each application's proposed pairs, their quotes and the checks. `DESIGN.md` is the original plan.
