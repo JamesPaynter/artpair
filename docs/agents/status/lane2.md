@@ -1,6 +1,7 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix (17679bb). `scripts/split_check.py` and `results/2026-12-19/split_check.md` (262584f). `obf/requote.py`, now with `--shard` and `--from` so stage 2 runs in parallel and can start on an interim file. README and post audit, rounds 1 and 2a. `scripts/compare_runs.py` for lane 4.
+- **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 - **Doing now:** watching `results/2026-12-19/` for the eval files. Audit round 2b when they land.
 - **Blocked on:** nothing.
 
