@@ -155,11 +155,57 @@ from IPython.display import Markdown
 Markdown(Path("runs/eval/summary.md").read_text())
 ```
 
-**9. Stage 2 quoting, both arms.** One short request per nominated pair, holding only its two patents in full. The dry run prints the call count and cost first.
+**9. Stage 2 quoting, both arms, in parallel shards.** One short request per nominated pair, about 50K input tokens: only its two patents in full, and the claim with its elements. Do not run it as one process. `make requote` sends the calls one at a time, 53 to 57 per arm, which takes more than 2 hours per arm. Each arm runs as shards side by side, then one plain run replays every archived call and writes the file. These cells follow lane 2's handoff in `docs/agents/status/lane2.md`. They can start before cell 8 ends, as each one says.
+
+Each finished call prints a line `Q <arm> <app_id> r<rank> <seconds>s ...` in `runs/logs/Q<arm><i>.log`. If time runs short, add `"--top", "1"` to every shard and to both plain runs: it quotes only each application's rank 1 pair, 25 calls per arm. Use the same `--top` for both arms so they stay comparable.
+
+**9a. Retrieval arm shards**, as soon as `runs/eval/B-eval.json` exists. Eight stage 2 shards fit beside the batch within the 5M concurrent-token limit. Beyond that, `obf.post` waits and resends on 429, so extra shards wait rather than fail.
 
 ```python
-!python -m obf.requote --split eval --condition A --dry-run | tail -2
-!make requote SPLIT=eval
+import subprocess, sys, time
+LOGS = Path("runs/logs"); LOGS.mkdir(parents=True, exist_ok=True)
+
+def requote_shards(arm, n, *extra):
+    procs = []
+    for i in range(n):
+        log = open(LOGS / f"Q{arm}{i}.log", "w")
+        cmd = [sys.executable, "-m", "obf.requote", "--split", "eval", "--condition", arm,
+               "--shard", f"{i}/{n}", *extra]
+        procs.append(subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT))
+    return procs
+
+def wait(procs, arm):
+    while any(p.poll() is None for p in procs):
+        done = sum(line.startswith(f"Q {arm} ")
+                   for f in LOGS.glob(f"Q{arm}*.log") for line in open(f))
+        print(time.strftime("%H:%M"), f"{arm}: {done} calls done", flush=True)
+        time.sleep(120)
+    print(f"{arm} shards exited with", [p.returncode for p in procs])
+
+qb = requote_shards("B", 8)
+```
+
+**9b. Whole-corpus arm shards from the 16:00 interim**, while A's batch finishes. The interim is any eval-format stage 1 file, for example `runs/eval/A-interim.json`. A stage 2 request depends only on the pair, the claim and its elements, so every call made here replays for free in 9d. Skip this cell if there is no interim.
+
+```python
+qa = requote_shards("A", 8, "--from", "runs/eval/A-interim.json")
+```
+
+**9c. Retrieval arm: write the file**, after B's shards exit. This run makes no new calls. It replays the archive and writes `runs/eval/B-eval.requote.json` and `requote.md`.
+
+```python
+wait(qb, "B")
+!python -m obf.requote --split eval --condition B
+```
+
+**9d. Whole-corpus arm: finish and write the file**, after cell 8 has written the final `runs/eval/A-eval.json`. The A batch is done, so 16 shards fit. Only applications finished after the interim make new calls. It first waits for any 9b shards still running, so the two sets never send the same request at once.
+
+```python
+if "qa" in globals():
+    wait(qa, "A")
+qa = requote_shards("A", 16)
+wait(qa, "A")
+!python -m obf.requote --split eval --condition A
 Markdown(Path("runs/eval/requote.md").read_text())
 ```
 

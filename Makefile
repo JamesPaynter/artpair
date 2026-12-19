@@ -51,6 +51,8 @@ eval-a:
 eval-b:
 	$(EVAL) --split $(SPLIT) --condition B --shard $(SHARD)
 
+# Serial: one stage 2 call at a time, more than 2 hours per arm of new calls. For replays only,
+# e.g. rewriting the files from the archive. New calls run as shards: colab.md cell 9.
 requote:
 	$(PYTHON) -m obf.requote --split $(SPLIT) --condition A --desc $(DESC)
 	$(PYTHON) -m obf.requote --split $(SPLIT) --condition B --desc $(DESC)
