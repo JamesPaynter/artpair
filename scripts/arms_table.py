@@ -1,7 +1,7 @@
 """How each arm's run went: A, B, P, S (Savant) and C, D (Codex), from their result files.
 
 python scripts/arms_table.py [--dir results/2026-12-19] [--split eval] [--out <dir>/arms.md]
-                             [--file A=results/2026-12-19/A-interim.json] [--common]
+                             [--file A=results/2026-12-19/A-interim.json] [--common] [--arms ABCD]
 
 Reads <dir>/<arm>-<split>.json for each arm that exists, or the file given with --file. With
 --common only the applications present in every file are counted. The rows are what was
@@ -81,6 +81,7 @@ ROWS: tuple[tuple[str, Cell], ...] = (
         f"{_sum(d, 'usage', 'input_tokens'):,} ({_sum(d, 'usage', 'cached_tokens'):,})")),
     ("Output tokens", lambda d: f"{_sum(d, 'usage', 'output_tokens'):,}"),
     ("Cost", _cost),
+    ("Commands run per application (median)", _codex(lambda d: _median(d, "n_commands"))),
     ("Runs retried after a time or rate limit",
      _codex(lambda d: str(sum(a.get("attempts", 1) > 1 for a in d["apps"])))),
     ("Runs void (named a path outside their folder)",
@@ -145,12 +146,16 @@ def restrict(runs: dict[str, dict]) -> list[str]:
 
 def load(args: argparse.Namespace) -> dict[str, dict]:
     """{arm: result file} from <dir>/<arm>-<split>.json, or the paths given with --file."""
-    paths = {arm: args.dir / f"{arm}-{args.split}.json" for arm in ARMS}
+    unknown = set(args.arms) - set(ARMS)
+    if unknown:
+        raise SystemExit(f"--arms takes letters from {''.join(ARMS)}: {''.join(sorted(unknown))}")
+    paths = {arm: args.dir / f"{arm}-{args.split}.json" for arm in ARMS if arm in args.arms}
     for item in args.file or []:
         arm, _, path = item.partition("=")
         if arm not in ARMS or not path:
             raise SystemExit(f"--file takes ARM=PATH with ARM one of {', '.join(ARMS)}: {item}")
-        paths[arm] = Path(path)
+        if arm in args.arms:
+            paths[arm] = Path(path)
     runs = {}
     for arm, path in paths.items():
         if path.is_file():
@@ -167,6 +172,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--common", action="store_true", help="count only applications present in every file"
     )
+    parser.add_argument("--arms", default="".join(ARMS), help="which arms, e.g. ABCD")
     parser.add_argument("--out", type=Path, help="default <dir>/arms.md")
     args = parser.parse_args(argv)
     runs = load(args)

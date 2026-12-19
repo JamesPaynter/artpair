@@ -349,6 +349,11 @@ class Scoring(unittest.TestCase):
         self.assertIn("| Applications | 10 | 10 |", text)
         with self.assertRaises(SystemExit):
             arms_table.main(["--dir", str(dec16), "--file", "E=x.json"])
+        arms_table.main(["--dir", str(dec16), "--arms", "B", "--out", str(out)])
+        header = next(line for line in out.read_text().splitlines() if line.startswith("| Metric"))
+        self.assertEqual(header, f"| Metric | {arms_table.ARMS['B']} |")
+        with self.assertRaises(SystemExit):
+            arms_table.main(["--dir", str(dec16), "--arms", "BX"])
 
     def test_pick_and_short_request_columns(self) -> None:
         dec16 = ROOT / "results" / "2026-12-16"
