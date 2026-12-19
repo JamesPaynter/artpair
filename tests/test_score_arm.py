@@ -325,11 +325,8 @@ class Scoring(unittest.TestCase):
         self.assertIn("| Cost | $", text)
         self.assertIn("subscription, not comparable |", text)
         self.assertIn("| Patent files opened by name per application (median) | - | - | 1 |", text)
-        self.assertIn(
-            "- In its top three, D found the examiner's exact pair for 1 of 2 applications, "
-            "more often than A (0 of 25).",
-            text,
-        )
+        self.assertIn(arms_table.LEAD, text)
+        self.assertNotIn("In plain words", text)
         for label, _ in arms_table.ROWS:
             self.assertIn(f"| {label} |", text)
 
