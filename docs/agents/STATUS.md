@@ -7,15 +7,16 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 ## Clock
 
 - Deadline: **18:59 Sydney, Sat 19 Dec**.
+- **Pending, user's call:** buying $100 of SubQ credits (Build tier, 10M concurrent) would run two full requests at a time and roughly halve the rest. Nothing is bought. If it isn't, and A has not finished by 17:00, the cut-off moves to 17:30, which still leaves 90 minutes for the swap, the video rebuild and the post.
 - **17:00 cut-off.** If deep-run numbers are not in `results/2026-12-19/` by then, the README and post ship with the 16 Dec numbers.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 14:56) |
+| Lane | Status (as of 15:05) |
 | --- | --- |
-| 1 runs | All four size steps in: the full request is 1,199 patents, 3,840,040 billed input tokens, 463 s (5f89743). Batch restarted 14:45 under the 5.5M tokens-per-minute limit: A in 8 streams, B in 3, 2 of 25 A done. A expected 15:10 to 15:20, then the replay writes the eval files. Stage 2 and the live search come after the batch (same token budget). |
+| 1 runs | The account tier allows 5M concurrent input tokens, so only one full request (3.84M) runs at a time. Since 15:01 the whole-corpus arm runs serially: 5 of 25 done, **finish about 16:45**. Retrieval arm runs alongside in 3 streams. **Interim per-application table about 16:00**; draft against it and say how many applications it covers. Stage 2 for B starts when B's file is written, for A after A finishes. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
