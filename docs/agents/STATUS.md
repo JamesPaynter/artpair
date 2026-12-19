@@ -13,13 +13,13 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 14:47) |
+| Lane | Status (as of 14:56) |
 | --- | --- |
 | 1 runs | All four size steps in: the full request is 1,199 patents, 3,840,040 billed input tokens, 463 s (5f89743). Batch restarted 14:45 under the 5.5M tokens-per-minute limit: A in 8 streams, B in 3, 2 of 25 A done. A expected 15:10 to 15:20, then the replay writes the eval files. Stage 2 and the live search come after the batch (same token budget). |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
-| 5 app and video | Started about 14:30 as the orchestrator's subagent (brief `05-video.md`, 75363cd). Owns `demo/app/` and `demo/video/`. Phase 1 now against 16 Dec: replay app, storyboard, `build.sh`, one test render. Phase 2 re-renders on the deep run. |
+| 5 app and video | Phase 1 done (9025d32, b8e0b4d, ac3292d): replay app, storyboard, `build.sh`, poster; test build 1:47 plus the 15 s cut. Phase 2 after the batch: `RUN=results/2026-12-19 demo/video/build.sh`. |
 
 ## Reassigned files
 
@@ -45,6 +45,7 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 | 1 | 4 | `results/2026-12-19/size_steps.md` | all 4 steps in (5f89743) |
 | 1 | 4 | `results/2026-12-19/` summary and eval files | open, driver running |
 | user | 5 | a real claim from outside the 97 applications, with its filing date, for shot 5 | open |
-| 1 | 5 | the Savant run on that claim, so the app has a real second case | waits on the claim |
+| 1 | 5 | the Savant run on that claim, as `results/2026-12-19/own_claim.json` and `.log` | waits on the claim |
+| 1 | 5 | `results/2026-12-19/run_times.json`: app_id, created_at, seconds per call, for the replay label | asked 14:56, after the batch |
 | 3 | 5 | keep `obf.report.render` stable; lane 5 builds the app's result view from it | open |
 | 1 | all | `scripts/colab_driver.py`, so the README can say exactly what ran | landed, eb5e0a6 |
