@@ -92,15 +92,15 @@ Stage 2 files:
 
 ### D: Codex agent
 
-17 blocking pairs across 9 applications.
+36 blocking pairs across 18 applications.
 
 | Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
 | --- | --- | --- | --- |
-| 40 | 30 | 1/17 (6%) | 1/9 (11%) |
-| 120 | 10 | 2/17 (12%) | 2/9 (22%) |
-| 300 | 4 | 3/17 (18%) | 3/9 (33%) |
-| 600 | 2 | 6/17 (35%) | 6/9 (67%) |
-| 1,199 | 1 | 17/17 (100%) | 9/9 (100%) |
+| 40 | 30 | 2/36 (6%) | 2/18 (11%) |
+| 120 | 10 | 5/36 (14%) | 5/18 (28%) |
+| 300 | 4 | 5/36 (14%) | 5/18 (28%) |
+| 600 | 2 | 15/36 (42%) | 11/18 (61%) |
+| 1,199 | 1 | 36/36 (100%) | 18/18 (100%) |
 
 ## Context: the examiner's own pairs
 

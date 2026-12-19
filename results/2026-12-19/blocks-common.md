@@ -6,9 +6,9 @@ Each section puts the routes it names beside B and O on only the applications pr
 
 Paired tests (exact McNemar, on having a blocking pair in the top 3), per section:
 
-- PP against D: p under 0.05 for D against O (p = 0.03); the other 5 cannot be told apart at this n.
+- PP against D: p under 0.05 for PP against D (p = 0.03), PP against O (p = 0.04), D against O (p < 0.01); the other 3 cannot be told apart at this n.
 - PP: p under 0.05 for PP against O (p = 0.04); the other 2 cannot be told apart at this n.
-- D: p under 0.05 for D against O (p = 0.03); the other 2 cannot be told apart at this n.
+- D: p under 0.05 for D against O (p < 0.01); the other 2 cannot be told apart at this n.
 - S: all 3 paired tests say the arms cannot be told apart at this n.
 - P: all 3 paired tests say the arms cannot be told apart at this n.
 - A: all 3 paired tests say the arms cannot be told apart at this n.
@@ -17,39 +17,37 @@ Each p is for its own test and is not corrected for the 21 tests in this file; a
 
 ## PP against D (and B, O)
 
-**n = 12** applications.
+**n = 25** applications.
 
 | Metric | PP: Savant pairs only | D: Codex agent | B: retriever's 40 | O: examiner's pair |
 | --- | --- | --- | --- | --- |
-| Applications | 12 | 12 | 12 | 12 |
-| Applications with no pair to check | 1 | 0 | 1 | 0 |
-| Pairs checked by stage 2 | 33 | 35 | 29 | 12 |
-| Stage 2 calls failed (cannot block) | 0 | 2 | 0 | 0 |
-| **Pairs that block the claim** | 16/33 (48%) | 17/35 (49%) | 10/29 (34%) | 3/12 (25%) |
-| **Applications with a blocking pair in their top 3** | 8/12 (67%) | 9/12 (75%) | 6/12 (50%) | 3/12 (25%) |
-| Claim elements disclosed (returned calls) | 160/216 (74%) | 274/310 (88%) | 159/205 (78%) | 62/81 (77%) |
-| Stage 2 quotes that verify | 152/160 (95%) | 249/274 (91%) | 147/159 (92%) | 54/62 (87%) |
-| Stage 2 cost | $0.18 | $0.22 | $0.16 | $0.07 |
+| Applications | 25 | 25 | 25 | 25 |
+| Applications with no pair to check | 4 | 1 | 1 | 0 |
+| Pairs checked by stage 2 | 63 | 71 | 64 | 25 |
+| Stage 2 calls failed (cannot block) | 2 | 3 | 0 | 0 |
+| **Pairs that block the claim** | 22/63 (35%) | 36/71 (51%) | 20/64 (31%) | 5/25 (20%) |
+| **Applications with a blocking pair in their top 3** | 12/25 (48%) | 18/25 (72%) | 12/25 (48%) | 5/25 (20%) |
+| Claim elements disclosed (returned calls) | 305/404 (75%) | 590/658 (90%) | 345/443 (78%) | 127/168 (76%) |
+| Stage 2 quotes that verify | 290/305 (95%) | 553/590 (94%) | 319/345 (92%) | 111/127 (87%) |
+| Stage 2 cost | $0.36 | $0.45 | $0.37 | $0.15 |
 
 Paired tests, on having a blocking pair in the top 3:
 
-- PP against D: PP only 0; D only 1 (13783001). p = 1.00, cannot be told apart at n = 12.
-- PP against B: PP only 2 (13091343, 13444483); B only 0. p = 0.50, cannot be told apart at n = 12.
-- PP against O: PP only 5 (13091343, 13330607, 13444483, 13677451, 13933238); O only 0. p = 0.06, cannot be told apart at n = 12.
-- D against B: D only 3 (13091343, 13444483, 13783001); B only 0. p = 0.25, cannot be told apart at n = 12.
-- D against O: D only 6 (13091343, 13330607, 13444483, 13677451, 13783001, 13933238); O only 0. p = 0.03, unlikely to be chance at n = 12.
-- B against O: B only 3 (13330607, 13677451, 13933238); O only 0. p = 0.25, cannot be told apart at n = 12.
+- PP against D: PP only 0; D only 6 (13783001, 14051776, 14111445, 14200812, 14454936, 14689931). p = 0.03, unlikely to be chance at n = 25.
+- PP against B: PP only 4 (13091343, 13444483, 14265829, 14307594); B only 4 (14111445, 14200812, 14557635, 14689931). p = 1.00, cannot be told apart at n = 25.
+- PP against O: PP only 8 (13091343, 13330607, 13444483, 13677451, 13933238, 14307594, 14675070, 14812297); O only 1 (14623767). p = 0.04, unlikely to be chance at n = 25.
+- D against B: D only 7 (13091343, 13444483, 13783001, 14051776, 14265829, 14307594, 14454936); B only 1 (14557635). p = 0.07, cannot be told apart at n = 25.
+- D against O: D only 14 (13091343, 13330607, 13444483, 13677451, 13783001, 13933238, 14051776, 14111445, 14200812, 14307594, 14454936, 14675070, 14689931, 14812297); O only 1 (14623767). p < 0.01, unlikely to be chance at n = 25.
+- B against O: B only 9 (13330607, 13677451, 13933238, 14111445, 14200812, 14557635, 14675070, 14689931, 14812297); O only 2 (14265829, 14623767). p = 0.07, cannot be told apart at n = 25.
 
 Blocking pairs with a patent outside the retriever's 40 for the same application:
 
-| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
-| --- | --- | --- | --- | --- | --- |
-| PP: Savant pairs only | 16 | 2/16 (12%) | 7/16 (44%) | 7/16 (44%) | 14/16 (88%) |
-| D: Codex agent | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
-| B: retriever's 40 | 10 | 10/10 (100%) | 0/10 (0%) | 0/10 (0%) | 0/10 (0%) |
-| O: examiner's pair | 3 | 0/3 (0%) | 2/3 (67%) | 1/3 (33%) | 3/3 (100%) |
-
-Left out: 13 applications not in every file.
+| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside | Contains an examiner patent |
+| --- | --- | --- | --- | --- | --- | --- |
+| PP: Savant pairs only | 22 | 4/22 (18%) | 10/22 (45%) | 8/22 (36%) | 18/22 (82%) | 6/22 (27%) |
+| D: Codex agent | 36 | 0/36 (0%) | 20/36 (56%) | 16/36 (44%) | 36/36 (100%) | 7/36 (19%) |
+| B: retriever's 40 | 20 | 20/20 (100%) | 0/20 (0%) | 0/20 (0%) | 0/20 (0%) | 3/20 (15%) |
+| O: examiner's pair | 5 | 0/5 (0%) | 2/5 (40%) | 3/5 (60%) | 5/5 (100%) | 5/5 (100%) |
 
 ## PP against B and O
 
@@ -75,43 +73,41 @@ Paired tests, on having a blocking pair in the top 3:
 
 Blocking pairs with a patent outside the retriever's 40 for the same application:
 
-| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
-| --- | --- | --- | --- | --- | --- |
-| PP: Savant pairs only | 22 | 4/22 (18%) | 10/22 (45%) | 8/22 (36%) | 18/22 (82%) |
-| B: retriever's 40 | 20 | 20/20 (100%) | 0/20 (0%) | 0/20 (0%) | 0/20 (0%) |
-| O: examiner's pair | 5 | 0/5 (0%) | 2/5 (40%) | 3/5 (60%) | 5/5 (100%) |
+| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside | Contains an examiner patent |
+| --- | --- | --- | --- | --- | --- | --- |
+| PP: Savant pairs only | 22 | 4/22 (18%) | 10/22 (45%) | 8/22 (36%) | 18/22 (82%) | 6/22 (27%) |
+| B: retriever's 40 | 20 | 20/20 (100%) | 0/20 (0%) | 0/20 (0%) | 0/20 (0%) | 3/20 (15%) |
+| O: examiner's pair | 5 | 0/5 (0%) | 2/5 (40%) | 3/5 (60%) | 5/5 (100%) | 5/5 (100%) |
 
 ## D against B and O
 
-**n = 12** applications.
+**n = 25** applications.
 
 | Metric | D: Codex agent | B: retriever's 40 | O: examiner's pair |
 | --- | --- | --- | --- |
-| Applications | 12 | 12 | 12 |
-| Applications with no pair to check | 0 | 1 | 0 |
-| Pairs checked by stage 2 | 35 | 29 | 12 |
-| Stage 2 calls failed (cannot block) | 2 | 0 | 0 |
-| **Pairs that block the claim** | 17/35 (49%) | 10/29 (34%) | 3/12 (25%) |
-| **Applications with a blocking pair in their top 3** | 9/12 (75%) | 6/12 (50%) | 3/12 (25%) |
-| Claim elements disclosed (returned calls) | 274/310 (88%) | 159/205 (78%) | 62/81 (77%) |
-| Stage 2 quotes that verify | 249/274 (91%) | 147/159 (92%) | 54/62 (87%) |
-| Stage 2 cost | $0.22 | $0.16 | $0.07 |
+| Applications | 25 | 25 | 25 |
+| Applications with no pair to check | 1 | 1 | 0 |
+| Pairs checked by stage 2 | 71 | 64 | 25 |
+| Stage 2 calls failed (cannot block) | 3 | 0 | 0 |
+| **Pairs that block the claim** | 36/71 (51%) | 20/64 (31%) | 5/25 (20%) |
+| **Applications with a blocking pair in their top 3** | 18/25 (72%) | 12/25 (48%) | 5/25 (20%) |
+| Claim elements disclosed (returned calls) | 590/658 (90%) | 345/443 (78%) | 127/168 (76%) |
+| Stage 2 quotes that verify | 553/590 (94%) | 319/345 (92%) | 111/127 (87%) |
+| Stage 2 cost | $0.45 | $0.37 | $0.15 |
 
 Paired tests, on having a blocking pair in the top 3:
 
-- D against B: D only 3 (13091343, 13444483, 13783001); B only 0. p = 0.25, cannot be told apart at n = 12.
-- D against O: D only 6 (13091343, 13330607, 13444483, 13677451, 13783001, 13933238); O only 0. p = 0.03, unlikely to be chance at n = 12.
-- B against O: B only 3 (13330607, 13677451, 13933238); O only 0. p = 0.25, cannot be told apart at n = 12.
+- D against B: D only 7 (13091343, 13444483, 13783001, 14051776, 14265829, 14307594, 14454936); B only 1 (14557635). p = 0.07, cannot be told apart at n = 25.
+- D against O: D only 14 (13091343, 13330607, 13444483, 13677451, 13783001, 13933238, 14051776, 14111445, 14200812, 14307594, 14454936, 14675070, 14689931, 14812297); O only 1 (14623767). p < 0.01, unlikely to be chance at n = 25.
+- B against O: B only 9 (13330607, 13677451, 13933238, 14111445, 14200812, 14557635, 14675070, 14689931, 14812297); O only 2 (14265829, 14623767). p = 0.07, cannot be told apart at n = 25.
 
 Blocking pairs with a patent outside the retriever's 40 for the same application:
 
-| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
-| --- | --- | --- | --- | --- | --- |
-| D: Codex agent | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
-| B: retriever's 40 | 10 | 10/10 (100%) | 0/10 (0%) | 0/10 (0%) | 0/10 (0%) |
-| O: examiner's pair | 3 | 0/3 (0%) | 2/3 (67%) | 1/3 (33%) | 3/3 (100%) |
-
-Left out: 13 applications not in every file.
+| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside | Contains an examiner patent |
+| --- | --- | --- | --- | --- | --- | --- |
+| D: Codex agent | 36 | 0/36 (0%) | 20/36 (56%) | 16/36 (44%) | 36/36 (100%) | 7/36 (19%) |
+| B: retriever's 40 | 20 | 20/20 (100%) | 0/20 (0%) | 0/20 (0%) | 0/20 (0%) | 3/20 (15%) |
+| O: examiner's pair | 5 | 0/5 (0%) | 2/5 (40%) | 3/5 (60%) | 5/5 (100%) | 5/5 (100%) |
 
 ## S against B and O
 
@@ -137,11 +133,11 @@ Paired tests, on having a blocking pair in the top 3:
 
 Blocking pairs with a patent outside the retriever's 40 for the same application:
 
-| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
-| --- | --- | --- | --- | --- | --- |
-| S: Savant's 40 | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
-| B: retriever's 40 | 4 | 4/4 (100%) | 0/4 (0%) | 0/4 (0%) | 0/4 (0%) |
-| O: examiner's pair | 1 | 0/1 (0%) | 1/1 (100%) | 0/1 (0%) | 1/1 (100%) |
+| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside | Contains an examiner patent |
+| --- | --- | --- | --- | --- | --- | --- |
+| S: Savant's 40 | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) |
+| B: retriever's 40 | 4 | 4/4 (100%) | 0/4 (0%) | 0/4 (0%) | 0/4 (0%) | 1/4 (25%) |
+| O: examiner's pair | 1 | 0/1 (0%) | 1/1 (100%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
 
 Left out: 20 applications not in every file.
 
@@ -169,11 +165,11 @@ Paired tests, on having a blocking pair in the top 3:
 
 Blocking pairs with a patent outside the retriever's 40 for the same application:
 
-| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
-| --- | --- | --- | --- | --- | --- |
-| P: Savant's ranked list | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
-| B: retriever's 40 | 4 | 4/4 (100%) | 0/4 (0%) | 0/4 (0%) | 0/4 (0%) |
-| O: examiner's pair | 1 | 0/1 (0%) | 1/1 (100%) | 0/1 (0%) | 1/1 (100%) |
+| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside | Contains an examiner patent |
+| --- | --- | --- | --- | --- | --- | --- |
+| P: Savant's ranked list | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) |
+| B: retriever's 40 | 4 | 4/4 (100%) | 0/4 (0%) | 0/4 (0%) | 0/4 (0%) | 1/4 (25%) |
+| O: examiner's pair | 1 | 0/1 (0%) | 1/1 (100%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
 
 Left out: 20 applications not in every file.
 
@@ -201,10 +197,10 @@ Paired tests, on having a blocking pair in the top 3:
 
 Blocking pairs with a patent outside the retriever's 40 for the same application:
 
-| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
-| --- | --- | --- | --- | --- | --- |
-| A: one-shot (12) | 7 | 0/7 (0%) | 1/7 (14%) | 6/7 (86%) | 7/7 (100%) |
-| B: retriever's 40 | 10 | 10/10 (100%) | 0/10 (0%) | 0/10 (0%) | 0/10 (0%) |
-| O: examiner's pair | 3 | 0/3 (0%) | 2/3 (67%) | 1/3 (33%) | 3/3 (100%) |
+| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside | Contains an examiner patent |
+| --- | --- | --- | --- | --- | --- | --- |
+| A: one-shot (12) | 7 | 0/7 (0%) | 1/7 (14%) | 6/7 (86%) | 7/7 (100%) | 0/7 (0%) |
+| B: retriever's 40 | 10 | 10/10 (100%) | 0/10 (0%) | 0/10 (0%) | 0/10 (0%) | 2/10 (20%) |
+| O: examiner's pair | 3 | 0/3 (0%) | 2/3 (67%) | 1/3 (33%) | 3/3 (100%) | 3/3 (100%) |
 
 Left out: 13 applications not in every file.

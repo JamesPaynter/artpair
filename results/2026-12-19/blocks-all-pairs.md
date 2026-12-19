@@ -10,30 +10,30 @@ A pair blocks the claim when stage 2 (`obf.requote`) gave every claim element an
 
 | Metric | A: one-shot (12) | B: retriever's 40 | O: examiner's pair | P: Savant's ranked list | S: Savant's 40 | PP: Savant pairs only | D: Codex agent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Applications | 12 | 25 | 25 | 5 | 5 | 25 | 12 |
-| Applications with no pair to check | 1 | 1 | 0 | 0 | 0 | 4 | 0 |
-| Pairs checked by stage 2 | 20 | 64 | 25 | 14 | 9 | 178 | 35 |
-| Stage 2 calls failed (cannot block) | 0 | 0 | 0 | 2 | 0 | 5 | 2 |
-| **Pairs that block the claim** | 7/20 (35%) | 20/64 (31%) | 5/25 (20%) | 1/14 (7%) | 1/9 (11%) | 54/178 (30%) | 17/35 (49%) |
-| **Applications with a blocking pair in their top 3** | 5/12 (42%) | 12/25 (48%) | 5/25 (20%) | 1/5 (20%) | 1/5 (20%) | 12/25 (48%) | 9/12 (75%) |
-| Claim elements disclosed (returned calls) | 92/133 (69%) | 345/443 (78%) | 127/168 (76%) | 63/100 (63%) | 37/55 (67%) | 844/1130 (75%) | 274/310 (88%) |
-| Stage 2 quotes that verify | 82/92 (89%) | 319/345 (92%) | 111/127 (87%) | 54/63 (86%) | 33/37 (89%) | 787/844 (93%) | 249/274 (91%) |
-| Stage 2 cost | $0.11 | $0.37 | $0.15 | $0.08 | $0.06 | $1.02 | $0.22 |
+| Applications | 12 | 25 | 25 | 5 | 5 | 25 | 25 |
+| Applications with no pair to check | 1 | 1 | 0 | 0 | 0 | 4 | 1 |
+| Pairs checked by stage 2 | 20 | 64 | 25 | 14 | 9 | 178 | 71 |
+| Stage 2 calls failed (cannot block) | 0 | 0 | 0 | 2 | 0 | 5 | 3 |
+| **Pairs that block the claim** | 7/20 (35%) | 20/64 (31%) | 5/25 (20%) | 1/14 (7%) | 1/9 (11%) | 54/178 (30%) | 36/71 (51%) |
+| **Applications with a blocking pair in their top 3** | 5/12 (42%) | 12/25 (48%) | 5/25 (20%) | 1/5 (20%) | 1/5 (20%) | 12/25 (48%) | 18/25 (72%) |
+| Claim elements disclosed (returned calls) | 92/133 (69%) | 345/443 (78%) | 127/168 (76%) | 63/100 (63%) | 37/55 (67%) | 844/1130 (75%) | 590/658 (90%) |
+| Stage 2 quotes that verify | 82/92 (89%) | 319/345 (92%) | 111/127 (87%) | 54/63 (86%) | 33/37 (89%) | 787/844 (93%) | 553/590 (94%) |
+| Stage 2 cost | $0.11 | $0.37 | $0.15 | $0.08 | $0.06 | $1.02 | $0.45 |
 
 ## Blocking pairs the retriever route can't reach
 
 For each blocking pair, how many of its two patents were among the 40 the embedding retriever returned for the same application (`retrieved`). A pair with a patent outside the 40 could not have been proposed by the retriever route.
 
-| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
-| --- | --- | --- | --- | --- | --- |
-| A: one-shot (12) | 7 | 0/7 (0%) | 1/7 (14%) | 6/7 (86%) | 7/7 (100%) |
-| B: retriever's 40 | 20 | 20/20 (100%) | 0/20 (0%) | 0/20 (0%) | 0/20 (0%) |
-| O: examiner's pair | 5 | 0/5 (0%) | 2/5 (40%) | 3/5 (60%) | 5/5 (100%) |
-| P: Savant's ranked list | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
-| S: Savant's 40 | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
-| PP: Savant pairs only | 54 | 11/54 (20%) | 24/54 (44%) | 19/54 (35%) | 43/54 (80%) |
-| D: Codex agent | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
-| A + P + S + PP together, distinct pairs | 63 | 11/63 (17%) | 25/63 (40%) | 27/63 (43%) | 52/63 (83%) |
+| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside | Contains an examiner patent |
+| --- | --- | --- | --- | --- | --- | --- |
+| A: one-shot (12) | 7 | 0/7 (0%) | 1/7 (14%) | 6/7 (86%) | 7/7 (100%) | 0/7 (0%) |
+| B: retriever's 40 | 20 | 20/20 (100%) | 0/20 (0%) | 0/20 (0%) | 0/20 (0%) | 3/20 (15%) |
+| O: examiner's pair | 5 | 0/5 (0%) | 2/5 (40%) | 3/5 (60%) | 5/5 (100%) | 5/5 (100%) |
+| P: Savant's ranked list | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) |
+| S: Savant's 40 | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) |
+| PP: Savant pairs only | 54 | 11/54 (20%) | 24/54 (44%) | 19/54 (35%) | 43/54 (80%) | 17/54 (31%) |
+| D: Codex agent | 36 | 0/36 (0%) | 20/36 (56%) | 16/36 (44%) | 36/36 (100%) | 7/36 (19%) |
+| A + P + S + PP together, distinct pairs | 63 | 11/63 (17%) | 25/63 (40%) | 27/63 (43%) | 52/63 (83%) | 17/63 (27%) |
 
 ## Per application
 
@@ -53,19 +53,19 @@ For each blocking pair, how many of its two patents were among the 40 the embedd
 | 13791462 | 1/2 block | 0/3 block | 0/1 block | - | - | 0/8 block | 0/2 block, 1 failed |
 | 13848464 | 0/2 block | 0/2 block | 0/1 block | - | - | 0/10 block | 0/3 block |
 | 13933238 | 1/1 block | 3/3 block | 0/1 block | - | - | 9/10 block, 1 failed | 3/3 block |
-| 14051776 | - | 0/3 block | 0/1 block | - | - | 0/10 block | - |
-| 14111445 | - | 2/3 block | 0/1 block | - | - | 6/10 block | - |
-| 14200812 | - | 3/3 block | 0/1 block | - | - | 0/10 block | - |
-| 14265829 | - | 0/2 block | 1/1 block | - | - | 1/10 block, 1 failed | - |
-| 14307594 | - | 0/3 block | 0/1 block | - | - | 1/3 block | - |
-| 14350740 | - | 0/3 block | 0/1 block | - | - | no pair | - |
-| 14454936 | - | 0/1 block | 0/1 block | - | - | 2/10 block, 2 failed | - |
-| 14557635 | - | 1/3 block | 0/1 block | - | - | no pair | - |
-| 14623767 | - | 0/3 block | 1/1 block | - | - | no pair | - |
-| 14635265 | - | 0/3 block | 0/1 block | - | - | 0/10 block | - |
-| 14675070 | - | 2/3 block | 0/1 block | - | - | 1/10 block | - |
-| 14689931 | - | 1/2 block | 0/1 block | - | - | 0/10 block | - |
-| 14812297 | - | 1/3 block | 0/1 block | - | - | 6/10 block | - |
+| 14051776 | - | 0/3 block | 0/1 block | - | - | 0/10 block | 2/3 block |
+| 14111445 | - | 2/3 block | 0/1 block | - | - | 6/10 block | 3/3 block |
+| 14200812 | - | 3/3 block | 0/1 block | - | - | 0/10 block | 3/3 block |
+| 14265829 | - | 0/2 block | 1/1 block | - | - | 1/10 block, 1 failed | 2/3 block, 1 failed |
+| 14307594 | - | 0/3 block | 0/1 block | - | - | 1/3 block | 2/3 block |
+| 14350740 | - | 0/3 block | 0/1 block | - | - | no pair | no pair |
+| 14454936 | - | 0/1 block | 0/1 block | - | - | 2/10 block, 2 failed | 3/3 block |
+| 14557635 | - | 1/3 block | 0/1 block | - | - | no pair | 0/3 block |
+| 14623767 | - | 0/3 block | 1/1 block | - | - | no pair | 0/3 block |
+| 14635265 | - | 0/3 block | 0/1 block | - | - | 0/10 block | 0/3 block |
+| 14675070 | - | 2/3 block | 0/1 block | - | - | 1/10 block | 1/3 block |
+| 14689931 | - | 1/2 block | 0/1 block | - | - | 0/10 block | 1/3 block |
+| 14812297 | - | 1/3 block | 0/1 block | - | - | 6/10 block | 2/3 block |
 
 ## Paired tests
 
@@ -81,14 +81,14 @@ Exact McNemar, on having a blocking pair in the top 3. Each p is for its own tes
 - B against P: B only 1 (13330607); P only 0. p = 1.00, cannot be told apart at n = 5.
 - B against S: B only 1 (13330607); S only 0. p = 1.00, cannot be told apart at n = 5.
 - B against PP: B only 4 (14111445, 14200812, 14557635, 14689931); PP only 4 (13091343, 13444483, 14265829, 14307594). p = 1.00, cannot be told apart at n = 25.
-- B against D: B only 0; D only 3 (13091343, 13444483, 13783001). p = 0.25, cannot be told apart at n = 12.
+- B against D: B only 1 (14557635); D only 7 (13091343, 13444483, 13783001, 14051776, 14265829, 14307594, 14454936). p = 0.07, cannot be told apart at n = 25.
 - O against P: O only 0; P only 0. p = 1.00, cannot be told apart at n = 5.
 - O against S: O only 0; S only 0. p = 1.00, cannot be told apart at n = 5.
 - O against PP: O only 1 (14623767); PP only 8 (13091343, 13330607, 13444483, 13677451, 13933238, 14307594, 14675070, 14812297). p = 0.04, unlikely to be chance at n = 25.
-- O against D: O only 0; D only 6 (13091343, 13330607, 13444483, 13677451, 13783001, 13933238). p = 0.03, unlikely to be chance at n = 12.
+- O against D: O only 1 (14623767); D only 14 (13091343, 13330607, 13444483, 13677451, 13783001, 13933238, 14051776, 14111445, 14200812, 14307594, 14454936, 14675070, 14689931, 14812297). p < 0.01, unlikely to be chance at n = 25.
 - P against S: P only 0; S only 0. p = 1.00, cannot be told apart at n = 5.
 - P against PP: P only 0; PP only 3 (13091343, 13330607, 13444483). p = 0.25, cannot be told apart at n = 5.
 - P against D: P only 0; D only 3 (13091343, 13330607, 13444483). p = 0.25, cannot be told apart at n = 5.
 - S against PP: S only 0; PP only 3 (13091343, 13330607, 13444483). p = 0.25, cannot be told apart at n = 5.
 - S against D: S only 0; D only 3 (13091343, 13330607, 13444483). p = 0.25, cannot be told apart at n = 5.
-- PP against D: PP only 0; D only 1 (13783001). p = 1.00, cannot be told apart at n = 12.
+- PP against D: PP only 0; D only 6 (13783001, 14051776, 14111445, 14200812, 14454936, 14689931). p = 0.03, unlikely to be chance at n = 25.
