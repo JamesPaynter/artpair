@@ -5,7 +5,8 @@ python scripts/compare_runs.py [--old results/2026-12-16] [--new results/2026-12
                                [--out results/compare.md]
                                [--names "16 Dec, shallow" "19 Dec, deep"]
 
-python scripts/compare_runs.py --arm NAME FILE [--arm NAME FILE ...] [--common] [--out FILE]
+python scripts/compare_runs.py --arm NAME FILE [--arm NAME FILE ...] [--common]
+                               [--pipeline TARGET SEARCH] [--out FILE]
 
 Two runs: each folder must hold A-eval.json and B-eval.json as obf.eval writes them, unless
 --new-a or --new-b points an arm of the new run at another eval-format file, such as an
@@ -140,34 +141,56 @@ ROWS: tuple[tuple[str, Cell, str], ...] = (
 CELLS = {label: cell for label, cell, _ in ROWS}
 
 
+def sent_slice(record: dict) -> list[str] | None:
+    """The patents an arm put before its picker: `retrieved` (B, S) or the top 40 of `ranked`
+    (P). None for a whole-corpus arm."""
+    if "retrieved" in record:
+        return record["retrieved"]
+    if "ranked" in record:
+        return record["ranked"][:40]
+    return None
+
+
 def in_sent(apps: list[dict], both: bool) -> str:
-    """Examiner references among the patents sent to the picker, as obf.eval scores B."""
-    if not any("retrieved" in a for a in apps):
+    """Examiner references among the 40 sent or picked, as obf.eval scores B."""
+    slices = [sent_slice(a) for a in apps]
+    if all(s is None for s in slices):
         return "whole corpus"
-    found = [set(a["truth"]) & set(a.get("retrieved", ())) for a in apps]
-    k = sum(len(f) == len(set(a["truth"])) if both else bool(f) for f, a in zip(found, apps))
+    k = 0
+    for record, chosen in zip(apps, slices, strict=True):
+        found = set(record["truth"]) & set(chosen or ())
+        k += len(found) == len(set(record["truth"])) if both else bool(found)
     return frac(k, len(apps))
+
+
+def needs(key: str, cell: Cell) -> Cell:
+    """'-' for an arm whose records never carry `key`, instead of a misleading zero."""
+    return lambda apps: cell(apps) if any(key in a for a in apps) else "-"
+
+
+def _sum(key: str) -> Cell:
+    return lambda apps: str(total(apps, key))
 
 
 ARM_ROWS: tuple[tuple[str, Cell], ...] = (
     ("Applications", CELLS["Applications"]),
     ("Both examiner references in the 40 sent", lambda apps: in_sent(apps, True)),
     ("At least one examiner reference in the 40 sent", lambda apps: in_sent(apps, False)),
-    *(
-        (label, CELLS[label])
-        for label in (
-            "single_hit@3",
-            "pair_hit@3",
-            "verified_rate (combinations)",
-            "Failed calls (scored as misses)",
-            "out_of_context (dropped)",
-            "date_violations (dropped)",
-            "Billed input tokens (cached)",
-            "Output tokens",
-            "Cost",
-            "Median seconds per call",
-        )
+    ("single_hit@3", needs("single_hit@3", CELLS["single_hit@3"])),
+    ("pair_hit@3", needs("pair_hit@3", CELLS["pair_hit@3"])),
+    (
+        "verified_rate (combinations)",
+        needs("n_combinations", CELLS["verified_rate (combinations)"]),
     ),
+    ("Failed calls (scored as misses)", CELLS["Failed calls (scored as misses)"]),
+    ("out_of_context (dropped)", needs("out_of_context", _sum("out_of_context"))),
+    ("date_violations (dropped)", needs("date_violations", _sum("date_violations"))),
+    ("Picks outside the corpus (dropped)", needs("out_of_corpus", _sum("out_of_corpus"))),
+    ("Late-filed picks (dropped)", needs("late_filed", _sum("late_filed"))),
+    ("Billed input tokens (cached)", needs("usage", CELLS["Billed input tokens (cached)"])),
+    ("Output tokens", needs("usage", CELLS["Output tokens"])),
+    ("Cost", needs("cost_usd", _cost)),
+    ("Median seconds per call", needs("seconds", _seconds)),
 )
 
 
@@ -280,15 +303,20 @@ def report(
 
 
 def restrict_arms(arms: list[tuple[str, dict]]) -> list[str]:
-    """Keep only the applications present in every arm's file, in place."""
-    keep = set.intersection(*({a["app_id"] for a in data["apps"]} for _, data in arms))
+    """Keep only the applications present in every arm's file, in place. Returns a line per
+    application dropped, naming the arms that lack it (a failed pick call writes no record)."""
+    sets = {name: {a["app_id"] for a in data["apps"]} for name, data in arms}
+    keep = set.intersection(*sets.values())
     for i, (name, data) in enumerate(arms):
         arms[i] = (name, {**data, "apps": [a for a in data["apps"] if a["app_id"] in keep]})
-    return sorted(keep)
+    dropped = sorted(set.union(*sets.values()) - keep)
+    return [
+        f"- {x}: not in {', '.join(n for n, got in sets.items() if x not in got)}" for x in dropped
+    ]
 
 
 def grid_cell(record: dict | None) -> str:
-    """One application under one arm: references in the 40 sent, then what the picker found."""
+    """One application under one arm: references in the 40, then what the picker found."""
     if record is None:
         return "-"
     found = "failed" if "error" in record else "miss"
@@ -296,10 +324,10 @@ def grid_cell(record: dict | None) -> str:
         found = "pair"
     elif record.get("single_hit@3"):
         found = "ref"
-    if "retrieved" not in record:
+    chosen = sent_slice(record)
+    if chosen is None:
         return found
-    k = len(set(record["truth"]) & set(record["retrieved"]))
-    return f"{k}/2 in 40, {found}"
+    return f"{len(set(record['truth']) & set(chosen))}/2 in 40, {found}"
 
 
 def arm_tests(arms: list[tuple[str, dict]]) -> list[str]:
@@ -311,12 +339,9 @@ def arm_tests(arms: list[tuple[str, dict]]) -> list[str]:
             b = {r["app_id"]: r for r in data_j["apps"]}
             common = sorted(a.keys() & b.keys())
             tests = [("single_hit@3", lambda r: bool(r.get("single_hit@3")))]
-            if all("retrieved" in r for r in [*a.values(), *b.values()]):
+            if all(sent_slice(r) is not None for r in [*a.values(), *b.values()]):
                 tests.append(
-                    (
-                        "at least one in the 40",
-                        lambda r: bool(set(r["truth"]) & set(r["retrieved"])),
-                    )
+                    ("at least one in the 40", lambda r: bool(set(r["truth"]) & set(sent_slice(r))))
                 )
             for label, test in tests:
                 only_i = [x for x in common if test(a[x]) and not test(b[x])]
@@ -330,10 +355,56 @@ def arm_tests(arms: list[tuple[str, dict]]) -> list[str]:
     return lines
 
 
-def arms_report(arms: list[tuple[str, dict]], files: list[Path], scope: list[str] | None) -> str:
+def tag(name: str) -> str:
+    """The short label before a colon: "S" for "S: picker on Savant's 40"."""
+    return name.split(":")[0].strip()
+
+
+def pipeline_rows(arms: list[tuple[str, dict]], target: str, search: str) -> list[str]:
+    """Rows that add the search arm's call to the target arm's, application by application."""
+    short = {tag(name): name for name, _ in arms}
+    target, search = (short.get(x, x) for x in (target, search))
+    data = dict(arms)
+    if target not in data or search not in data:
+        raise SystemExit(f"--pipeline {target} {search}: both must name an --arm")
+    first = {r["app_id"]: r for r in data[search]["apps"]}
+    joined = [(r, first[r["app_id"]]) for r in data[target]["apps"] if r["app_id"] in first]
+    unmatched = len(data[target]["apps"]) - len(joined)
+    tail = f" ({unmatched} without a {tag(search)} record, left out)" if unmatched else ""
+    added = [
+        {
+            "usage": {
+                k: used([t, s], k) for k in ("input_tokens", "cached_tokens", "output_tokens")
+            },
+            "cost_usd": t.get("cost_usd", 0) + s.get("cost_usd", 0),
+            **(
+                {"seconds": t["seconds"] + s["seconds"]}
+                if "seconds" in t and "seconds" in s
+                else {}
+            ),
+        }
+        for t, s in joined
+    ]
+    labels = (
+        ("Billed input tokens (cached)", CELLS["Billed input tokens (cached)"]),
+        ("Cost", _cost),
+        ("Seconds per application, median", _seconds),
+    )
+    lines = []
+    for label, cell in labels:
+        cells = [cell(added) + tail if name == target else "-" for name, _ in arms]
+        lines.append(f"| {label}, {tag(search)} + {tag(target)} | " + " | ".join(cells) + " |")
+    return lines
+
+
+def arms_report(
+    arms: list[tuple[str, dict]],
+    files: list[Path],
+    dropped: list[str] | None,
+    pipeline: tuple[str, str] | None = None,
+) -> str:
     """Several arms side by side on the same applications, with a per-application grid."""
     counts = {len(data["apps"]) for _, data in arms}
-    n = next(iter(counts)) if len(counts) == 1 else None
     names = [name for name, _ in arms]
     lines = [
         "# Arms compared",
@@ -343,38 +414,55 @@ def arms_report(arms: list[tuple[str, dict]], files: list[Path], scope: list[str
         + ". Every cell is computed from those files.",
         "",
         (
-            f"**n = {n}** applications, the same ones for every arm"
-            if n is not None
+            f"**n = {next(iter(counts))}** applications, the same ones for every arm"
+            if len(counts) == 1
             else "**The arms cover different numbers of applications.** Rerun with `--common`"
         )
-        + (" (`--common`)." if scope is not None else "."),
+        + (" (`--common`)." if dropped is not None else "."),
         "",
-        '"In the 40 sent" counts the examiner\'s references among the patents the arm sent to'
-        " the picker, as obf.eval scores retrieval. `single_hit@3`: an examiner reference in a"
-        " top-three pair. `pair_hit@3`: the exact pair. Each arm ran once at temperature 1.",
+        *ARMS_NOTE,
         "",
         "| Metric | " + " | ".join(names) + " |",
         "| --- |" + " --- |" * len(arms),
     ]
     for label, cell in ARM_ROWS:
         lines.append(f"| {label} | " + " | ".join(cell(data["apps"]) for _, data in arms) + " |")
-    lines += [
+    if pipeline:
+        lines += pipeline_rows(arms, *pipeline)
+    if dropped:
+        lines += ["", "Dropped by `--common`:", "", *dropped]
+    return "\n".join(lines + grid(arms) + ["", "## Paired tests", "", *arm_tests(arms)]) + "\n"
+
+
+ARMS_NOTE = (
+    '"In the 40 sent": the examiner\'s references among the patents an arm put before its'
+    " picker (`retrieved`, or the top 40 of a `ranked` list), scored as obf.eval scores"
+    " retrieval. `single_hit@3`: an examiner reference in a top-three pair. `pair_hit@3`: the"
+    " exact pair. For an arm with a `ranked` list, those two score the pairs its request named,"
+    ' which carry no quotes. "-": the arm\'s records do not have that field. Each arm ran once'
+    " at temperature 1.",
+)
+
+
+def grid(arms: list[tuple[str, dict]]) -> list[str]:
+    """Per-application table: one row per application, one column per arm."""
+    names = [name for name, _ in arms]
+    by_arm = [{r["app_id"]: r for r in data["apps"]} for _, data in arms]
+    lines = [
         "",
         "## Per application",
         "",
-        "`k/2 in 40`: examiner references among the 40 sent."
-        " `ref`: one in a top-three pair. `pair`: the exact pair.",
+        "`k/2 in 40`: examiner references among the 40. `ref`: one in a top-three pair."
+        " `pair`: the exact pair.",
         "",
+        "| Application | Examiner pair | " + " | ".join(names) + " |",
+        "| --- | --- |" + " --- |" * len(arms),
     ]
-    lines += ["| Application | Examiner pair | " + " | ".join(names) + " |"]
-    lines.append("| --- | --- |" + " --- |" * len(arms))
-    by_arm = [{r["app_id"]: r for r in data["apps"]} for _, data in arms]
     for app_id in sorted(set().union(*by_arm)):
         truth = next(r[app_id]["truth"] for r in by_arm if app_id in r)
         cells = " | ".join(grid_cell(r.get(app_id)) for r in by_arm)
         lines.append(f"| {app_id} | {' + '.join(truth)} | {cells} |")
-    lines += ["", "## Paired tests", ""] + arm_tests(arms)
-    return "\n".join(lines) + "\n"
+    return lines
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -389,6 +477,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--arm", nargs=2, action="append", metavar=("NAME", "FILE"), help="one arm's eval file"
     )
+    parser.add_argument(
+        "--pipeline",
+        nargs=2,
+        metavar=("TARGET", "SEARCH"),
+        help="add arm SEARCH's call to arm TARGET's, per application (S P)",
+    )
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument(
         "--names", nargs=2, metavar=("OLD", "NEW"), help="column names, default the folder names"
@@ -398,8 +492,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         files = [Path(f) for _, f in args.arm]
         loaded = load_run({str(i): f for i, f in enumerate(files)})
         arms = [(name, loaded[str(i)]) for i, (name, _) in enumerate(args.arm)]
-        scope = restrict_arms(arms) if args.common else None
-        write(arms_report(arms, files, scope), args.out)
+        dropped = restrict_arms(arms) if args.common else None
+        pipeline = tuple(args.pipeline) if args.pipeline else None
+        write(arms_report(arms, files, dropped, pipeline), args.out)
         return
     old_files = {arm: args.old / f"{arm}-eval.json" for arm in ARMS}
     new_files = {

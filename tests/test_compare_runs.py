@@ -183,51 +183,85 @@ class CompareRuns(unittest.TestCase):
             )
             self.assertTrue(compare_runs.grid_cell(record).startswith(f"{k}/2 in 40, "))
 
-    def test_three_arms_on_common_applications(self) -> None:
-        def arm(path: Path, apps: list[dict]) -> str:
-            path.write_text(json.dumps({"apps": apps}))
+    def test_arms_a_b_p_s(self) -> None:
+        """Records shaped as obf.eval (A, B) and obf.pick (P, S) write them."""
+
+        def arm(name: str, apps: list[dict]) -> str:
+            path = self.dir / f"{name}.json"
+            path.write_text(json.dumps({"condition": name, "apps": apps}))
             return str(path)
 
         truth = {"truth": ["1", "2"]}
-        a_apps = [app(x, int(x == APP1), **truth) for x in (APP1, APP2, "99999999")]
-        for r in a_apps:
-            del r["retrieved"]  # a whole-corpus arm sends no slice
-        a = arm(self.dir / "A.json", a_apps)
-        a2 = arm(
-            self.dir / "A2.json",
-            [
-                app(APP1, 1, pair=1, retrieved=["1", "2", "7"], **truth),
-                app(APP2, 1, retrieved=["2", "8"], **truth),
-            ],
-        )
-        b = arm(
-            self.dir / "B.json",
-            [
-                app(APP1, 0, retrieved=["5", "6"], **truth),
-                app(APP2, 0, retrieved=["5", "6"], **truth),
-            ],
-        )
+        one_shot = [app(x, int(x == APP1), **truth) for x in (APP1, APP2, "99999999")]
+        for r in one_shot:
+            del r["retrieved"]  # the whole corpus was sent
+        ranked = {APP1: ["1", "7", "2"], APP2: ["9", "2"]}
+        picks = [
+            {
+                "app_id": x,
+                **truth,
+                "ranked": ranked[x],
+                "single_hit@3": 1,
+                "pair_hit@3": 0,
+                "out_of_corpus": 2,
+                "late_filed": 0,
+                "usage": {
+                    "input_tokens": 3_840_000,
+                    "cached_tokens": 3_000_000,
+                    "output_tokens": 9,
+                },
+                "cost_usd": 0.05,
+                "seconds": 400.0,
+            }
+            for x in (APP1, APP2)  # 99999999's pick call failed: no record
+        ]
+        short = [app(x, int(x == APP1), retrieved=ranked[x], **truth) for x in (APP1, APP2)]
+        short[1]["seconds"] = 30.0
+        retriever = [app(x, 0, retrieved=["5", "6"], **truth) for x in (APP1, APP2, "99999999")]
+        files = {"A": one_shot, "B": retriever, "P": picks, "S": short}
+        args = [x for name, apps in files.items() for x in ("--arm", name, arm(name, apps))]
+        args[args.index("S") - 1 : args.index("S") + 1] = ["--arm", "S: picker on P's 40"]
         out = str(self.dir / "arms.md")
-        args = ["--arm", "A", a, "--arm", "A2", a2, "--arm", "B", b, "--out", out]
-        self.assertIn("**The arms cover different numbers of applications.**", run(*args))
-        text = run(*args, "--common")
+        mixed = run(*args, "--out", out)
+        self.assertIn("**The arms cover different numbers of applications.**", mixed)
+        text = run(*args, "--common", "--pipeline", "S", "P", "--out", out)
         self.assertIn("**n = 2** applications, the same ones for every arm (`--common`).", text)
+        self.assertIn("- 99999999: not in P, S", text)
         self.assertIn(
-            "| Both examiner references in the 40 sent | whole corpus | 1/2 (50%) | 0/2 (0%) |",
+            "| Both examiner references in the 40 sent | whole corpus | 0/2 (0%) | 1/2 (50%)"
+            " | 1/2 (50%) |",
             text,
         )
         self.assertIn(
-            "| At least one examiner reference in the 40 sent | whole corpus | 2/2 (100%) | 0/2 (0%) |",
+            "| At least one examiner reference in the 40 sent | whole corpus | 0/2 (0%)"
+            " | 2/2 (100%) | 2/2 (100%) |",
             text,
         )
-        self.assertIn(f"| {APP1} | 1 + 2 | ref | 2/2 in 40, pair | 0/2 in 40, miss |", text)
-        self.assertNotIn("99999999", text)
         self.assertIn(
-            f"- at least one in the 40, A2 against B: A2 only 2 ({APP1}, {APP2}); B only 0."
-            " p = 0.50, cannot be told apart at n = 2.",
+            "| verified_rate (combinations) | 4/6 (67%) | 4/6 (67%) | - | 4/6 (67%) |", text
+        )
+        self.assertIn("| out_of_context (dropped) | 0 | 0 | - | 0 |", text)
+        self.assertIn("| Picks outside the corpus (dropped) | - | - | 4 | - |", text)
+        self.assertIn(
+            "| Cost, P + S | - | - | - | $0.12 ($0.060/app) |",
             text,
         )
+        self.assertIn(
+            "| Billed input tokens (cached), P + S | - | - | - | 7,682,000 (6,001,200) |",
+            text,
+        )
+        self.assertIn(
+            "| Seconds per application, median, P + S | - | - | - | 420 |",
+            text,
+        )
+        self.assertIn(
+            f"| {APP2} | 1 + 2 | miss | 0/2 in 40, miss | 1/2 in 40, ref | 1/2 in 40, miss |", text
+        )
+        self.assertNotIn("| 99999999 |", text)
+        self.assertIn("at least one in the 40, B against P: B only 0; P only 2", text)
         self.assertNotIn("at least one in the 40, A against", text)  # A sends the whole corpus
+        with self.assertRaises(SystemExit):
+            compare_runs.main([*args, "--pipeline", "S", "X", "--out", out])
 
     def test_missing_run_exits_with_a_message(self) -> None:
         out = self.dir / "compare.md"
