@@ -163,6 +163,72 @@ class CompareRuns(unittest.TestCase):
         self.assertIn("| single_hit@3 | 0/1 (0%) | 1/1 (100%) |", same)
         self.assertNotIn(APP2, same.partition("## Hits gained")[2])
 
+    def test_arms_on_16_dec(self) -> None:
+        out = str(self.dir / "arms.md")
+        a, b = str(DEC16 / "A-eval.json"), str(DEC16 / "B-eval.json")
+        text = run("--arm", "A: one-shot", a, "--arm", "B: retriever", b, "--common", "--out", out)
+        self.assertIn("**n = 25** applications, the same ones for every arm (`--common`).", text)
+        self.assertIn(
+            "| Both examiner references in the 40 sent | whole corpus | 0/25 (0%) |", text
+        )
+        self.assertIn(
+            "| At least one examiner reference in the 40 sent | whole corpus | 6/25 (24%) |", text
+        )
+        self.assertIn("| 13330607 | 7565702 + 8494169 | ref | 0/2 in 40, miss |", text)
+        # Computed from truth and retrieved, it agrees with the fields obf.eval wrote for B.
+        for record in json.loads(Path(b).read_text())["apps"]:
+            k = len(set(record["truth"]) & set(record["retrieved"]))
+            self.assertEqual(
+                (k == 2, k >= 1), (bool(record["retrievable"]), bool(record["single_retrievable"]))
+            )
+            self.assertTrue(compare_runs.grid_cell(record).startswith(f"{k}/2 in 40, "))
+
+    def test_three_arms_on_common_applications(self) -> None:
+        def arm(path: Path, apps: list[dict]) -> str:
+            path.write_text(json.dumps({"apps": apps}))
+            return str(path)
+
+        truth = {"truth": ["1", "2"]}
+        a_apps = [app(x, int(x == APP1), **truth) for x in (APP1, APP2, "99999999")]
+        for r in a_apps:
+            del r["retrieved"]  # a whole-corpus arm sends no slice
+        a = arm(self.dir / "A.json", a_apps)
+        a2 = arm(
+            self.dir / "A2.json",
+            [
+                app(APP1, 1, pair=1, retrieved=["1", "2", "7"], **truth),
+                app(APP2, 1, retrieved=["2", "8"], **truth),
+            ],
+        )
+        b = arm(
+            self.dir / "B.json",
+            [
+                app(APP1, 0, retrieved=["5", "6"], **truth),
+                app(APP2, 0, retrieved=["5", "6"], **truth),
+            ],
+        )
+        out = str(self.dir / "arms.md")
+        args = ["--arm", "A", a, "--arm", "A2", a2, "--arm", "B", b, "--out", out]
+        self.assertIn("**The arms cover different numbers of applications.**", run(*args))
+        text = run(*args, "--common")
+        self.assertIn("**n = 2** applications, the same ones for every arm (`--common`).", text)
+        self.assertIn(
+            "| Both examiner references in the 40 sent | whole corpus | 1/2 (50%) | 0/2 (0%) |",
+            text,
+        )
+        self.assertIn(
+            "| At least one examiner reference in the 40 sent | whole corpus | 2/2 (100%) | 0/2 (0%) |",
+            text,
+        )
+        self.assertIn(f"| {APP1} | 1 + 2 | ref | 2/2 in 40, pair | 0/2 in 40, miss |", text)
+        self.assertNotIn("99999999", text)
+        self.assertIn(
+            f"- at least one in the 40, A2 against B: A2 only 2 ({APP1}, {APP2}); B only 0."
+            " p = 0.50, cannot be told apart at n = 2.",
+            text,
+        )
+        self.assertNotIn("at least one in the 40, A against", text)  # A sends the whole corpus
+
     def test_missing_run_exits_with_a_message(self) -> None:
         out = self.dir / "compare.md"
         with self.assertRaises(SystemExit) as stop:

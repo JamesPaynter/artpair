@@ -5,11 +5,19 @@ python scripts/compare_runs.py [--old results/2026-12-16] [--new results/2026-12
                                [--out results/compare.md]
                                [--names "16 Dec, shallow" "19 Dec, deep"]
 
-Each folder must hold A-eval.json and B-eval.json as obf.eval writes them, unless --new-a or
---new-b points an arm of the new run at another eval-format file, such as an interim with
-fewer applications. --common then keeps only the applications present in all four files, so
-both runs are counted over the same applications. Every cell in the output is computed from
-the files. Standard library only.
+python scripts/compare_runs.py --arm NAME FILE [--arm NAME FILE ...] [--common] [--out FILE]
+
+Two runs: each folder must hold A-eval.json and B-eval.json as obf.eval writes them, unless
+--new-a or --new-b points an arm of the new run at another eval-format file, such as an
+interim with fewer applications.
+
+Arms: each --arm is one eval-format file, shown side by side on the same applications. An arm
+whose records carry `retrieved` (the patents sent to the picker) gets "examiner references in
+the 40 sent", computed from `truth` and `retrieved` exactly as obf.eval computes B's
+retrievable and single_retrievable.
+
+--common keeps only the applications present in every file. Every cell in the output is
+computed from the files. Standard library only.
 """
 
 import argparse
@@ -129,6 +137,40 @@ ROWS: tuple[tuple[str, Cell, str], ...] = (
 )
 
 
+CELLS = {label: cell for label, cell, _ in ROWS}
+
+
+def in_sent(apps: list[dict], both: bool) -> str:
+    """Examiner references among the patents sent to the picker, as obf.eval scores B."""
+    if not any("retrieved" in a for a in apps):
+        return "whole corpus"
+    found = [set(a["truth"]) & set(a.get("retrieved", ())) for a in apps]
+    k = sum(len(f) == len(set(a["truth"])) if both else bool(f) for f, a in zip(found, apps))
+    return frac(k, len(apps))
+
+
+ARM_ROWS: tuple[tuple[str, Cell], ...] = (
+    ("Applications", CELLS["Applications"]),
+    ("Both examiner references in the 40 sent", lambda apps: in_sent(apps, True)),
+    ("At least one examiner reference in the 40 sent", lambda apps: in_sent(apps, False)),
+    *(
+        (label, CELLS[label])
+        for label in (
+            "single_hit@3",
+            "pair_hit@3",
+            "verified_rate (combinations)",
+            "Failed calls (scored as misses)",
+            "out_of_context (dropped)",
+            "date_violations (dropped)",
+            "Billed input tokens (cached)",
+            "Output tokens",
+            "Cost",
+            "Median seconds per call",
+        )
+    ),
+)
+
+
 def ids(apps: Sequence[str]) -> str:
     return f"{len(apps)} ({', '.join(apps)})" if apps else "0"
 
@@ -237,6 +279,104 @@ def report(
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
+def restrict_arms(arms: list[tuple[str, dict]]) -> list[str]:
+    """Keep only the applications present in every arm's file, in place."""
+    keep = set.intersection(*({a["app_id"] for a in data["apps"]} for _, data in arms))
+    for i, (name, data) in enumerate(arms):
+        arms[i] = (name, {**data, "apps": [a for a in data["apps"] if a["app_id"] in keep]})
+    return sorted(keep)
+
+
+def grid_cell(record: dict | None) -> str:
+    """One application under one arm: references in the 40 sent, then what the picker found."""
+    if record is None:
+        return "-"
+    found = "failed" if "error" in record else "miss"
+    if record.get("pair_hit@3"):
+        found = "pair"
+    elif record.get("single_hit@3"):
+        found = "ref"
+    if "retrieved" not in record:
+        return found
+    k = len(set(record["truth"]) & set(record["retrieved"]))
+    return f"{k}/2 in 40, {found}"
+
+
+def arm_tests(arms: list[tuple[str, dict]]) -> list[str]:
+    """Exact McNemar test for each pair of arms, per application."""
+    lines = []
+    for i, (name_i, data_i) in enumerate(arms):
+        for name_j, data_j in arms[i + 1 :]:
+            a = {r["app_id"]: r for r in data_i["apps"]}
+            b = {r["app_id"]: r for r in data_j["apps"]}
+            common = sorted(a.keys() & b.keys())
+            tests = [("single_hit@3", lambda r: bool(r.get("single_hit@3")))]
+            if all("retrieved" in r for r in [*a.values(), *b.values()]):
+                tests.append(
+                    (
+                        "at least one in the 40",
+                        lambda r: bool(set(r["truth"]) & set(r["retrieved"])),
+                    )
+                )
+            for label, test in tests:
+                only_i = [x for x in common if test(a[x]) and not test(b[x])]
+                only_j = [x for x in common if test(b[x]) and not test(a[x])]
+                p = mcnemar(len(only_i), len(only_j))
+                verdict = "cannot be told apart" if p >= 0.05 else "unlikely to be chance"
+                lines.append(
+                    f"- {label}, {name_i} against {name_j}: {name_i} only {ids(only_i)};"
+                    f" {name_j} only {ids(only_j)}. p = {p:.2f}, {verdict} at n = {len(common)}."
+                )
+    return lines
+
+
+def arms_report(arms: list[tuple[str, dict]], files: list[Path], scope: list[str] | None) -> str:
+    """Several arms side by side on the same applications, with a per-application grid."""
+    counts = {len(data["apps"]) for _, data in arms}
+    n = next(iter(counts)) if len(counts) == 1 else None
+    names = [name for name, _ in arms]
+    lines = [
+        "# Arms compared",
+        "",
+        "Generated by `python scripts/compare_runs.py` from "
+        + ", ".join(f"`{f}`" for f in files)
+        + ". Every cell is computed from those files.",
+        "",
+        (
+            f"**n = {n}** applications, the same ones for every arm"
+            if n is not None
+            else "**The arms cover different numbers of applications.** Rerun with `--common`"
+        )
+        + (" (`--common`)." if scope is not None else "."),
+        "",
+        '"In the 40 sent" counts the examiner\'s references among the patents the arm sent to'
+        " the picker, as obf.eval scores retrieval. `single_hit@3`: an examiner reference in a"
+        " top-three pair. `pair_hit@3`: the exact pair. Each arm ran once at temperature 1.",
+        "",
+        "| Metric | " + " | ".join(names) + " |",
+        "| --- |" + " --- |" * len(arms),
+    ]
+    for label, cell in ARM_ROWS:
+        lines.append(f"| {label} | " + " | ".join(cell(data["apps"]) for _, data in arms) + " |")
+    lines += [
+        "",
+        "## Per application",
+        "",
+        "`k/2 in 40`: examiner references among the 40 sent."
+        " `ref`: one in a top-three pair. `pair`: the exact pair.",
+        "",
+    ]
+    lines += ["| Application | Examiner pair | " + " | ".join(names) + " |"]
+    lines.append("| --- | --- |" + " --- |" * len(arms))
+    by_arm = [{r["app_id"]: r for r in data["apps"]} for _, data in arms]
+    for app_id in sorted(set().union(*by_arm)):
+        truth = next(r[app_id]["truth"] for r in by_arm if app_id in r)
+        cells = " | ".join(grid_cell(r.get(app_id)) for r in by_arm)
+        lines.append(f"| {app_id} | {' + '.join(truth)} | {cells} |")
+    lines += ["", "## Paired tests", ""] + arm_tests(arms)
+    return "\n".join(lines) + "\n"
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     parser.add_argument("--old", type=Path, default=OLD)
@@ -246,11 +386,21 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--common", action="store_true", help="count only applications in all four files"
     )
+    parser.add_argument(
+        "--arm", nargs=2, action="append", metavar=("NAME", "FILE"), help="one arm's eval file"
+    )
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument(
         "--names", nargs=2, metavar=("OLD", "NEW"), help="column names, default the folder names"
     )
     args = parser.parse_args(argv)
+    if args.arm:
+        files = [Path(f) for _, f in args.arm]
+        loaded = load_run({str(i): f for i, f in enumerate(files)})
+        arms = [(name, loaded[str(i)]) for i, (name, _) in enumerate(args.arm)]
+        scope = restrict_arms(arms) if args.common else None
+        write(arms_report(arms, files, scope), args.out)
+        return
     old_files = {arm: args.old / f"{arm}-eval.json" for arm in ARMS}
     new_files = {
         "A": args.new_a or args.new / "A-eval.json",
@@ -260,11 +410,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     scope = restrict(old, new) if args.common else None
     names = tuple(args.names) if args.names else (args.old.name, args.new.name)
     files = [*old_files.values(), *new_files.values()]
-    text = report(old, new, files, names, scope)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(text, encoding="utf-8")
+    write(report(old, new, files, names, scope), args.out)
+
+
+def write(text: str, out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
     print(text, end="")
-    print(f"-> {args.out}")
+    print(f"-> {out}")
 
 
 if __name__ == "__main__":
