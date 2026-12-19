@@ -32,6 +32,40 @@ class Pick(smoke.Smoke):
 
         return reply
 
+    def test_pairs_only(self) -> None:
+        answer = {
+            "pairs": [
+                {"primary": "US6925182", "secondary": "US7536012"},
+                {"primary": "US7747023", "secondary": "US7536012"},
+                {"primary": "US7536012", "secondary": "US7747023"},
+                {"primary": "US7536012", "secondary": "US0000001"},
+                {"primary": "US7536012", "secondary": "US9471796"},
+            ]
+        }
+        bodies = []
+
+        def reply(request: httpx.Request) -> httpx.Response:
+            bodies.append(json.loads(request.content))
+            message = {"type": "message", "content": [{"type": "output_text", "text": json.dumps(answer)}]}
+            done = {"status": "completed", "output": [message], "usage": USAGE}
+            return httpx.Response(200, text=sse({"type": "response.completed", "response": done}))
+
+        with fake_api(reply) as network, redirect_stdout(io.StringIO()) as out:
+            pick.run("tune", pairs=True, limit=2)
+            self.assertEqual(network.call_count, 2)
+        self.assertIn("PP 14282150", out.getvalue())
+        self.assertEqual(bodies[0]["text"]["format"]["name"], "artpair_pairs")
+        self.assertIn("every such pair you can find, up to 30", bodies[0]["input"])
+        hit = json.loads(Path("runs/pick/PP-14282150.json").read_text())
+        # The repeat of pair 2 is dropped, 0000001 is not in the corpus, 9471796 was filed in 2016.
+        self.assertEqual(hit["pairs"], [["6925182", "7536012"], ["7747023", "7536012"]])
+        self.assertEqual((hit["exact_pair_rank"], hit["out_of_corpus"], hit["late_filed"]), (2, 1, 1))
+        self.assertEqual(hit["truth_first_pair"], {"7536012": 1, "7747023": 2})
+        self.assertEqual((hit["pair@1"], hit["pair@3"], hit["any@1"], hit["both@1"], hit["both@3"]), (0, 1, 1, 0, 1))
+        self.assertFalse(list(Path("runs/pick").glob("P-*.json")))  # the short-request watcher ignores these
+        table = Path("runs/eval/pick.md").read_text()
+        self.assertIn("| the examiner's exact pair | 0/2 | 1/2 | 1/2 | 1/2 |", table)
+
     def test_pick_then_second(self) -> None:
         self.pick_bodies: list[dict] = []
         api = FakeSubQ()
