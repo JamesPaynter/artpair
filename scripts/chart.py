@@ -218,17 +218,6 @@ def case_figure(title: str, lines: list[str], grid: dict, notes: dict[str, str],
     plt.close(fig)
 
 
-def rank_note(app: dict, pn: str) -> str:
-    """How the model's top three used one patent: the rank and the quote check, or not at all."""
-    for combo in top_three(app):
-        if pn in (combo["ref_a"], combo["ref_b"]):
-            quotes = combo["element_map"]
-            checked = sum(e["verified"] for e in quotes)
-            return (f"examiner's reference, proposed at rank {combo['rank']},\n"
-                    f"{checked} of {len(quotes)} quotes found in the patent text")
-    return "examiner's reference, not proposed"
-
-
 def application_line(app: dict) -> str:
     filed = app["filing_date"]
     return f"Application {app['app_id']}, filed {filed[:4]}-{filed[4:6]}-{filed[6:]}: {app['title']}."
@@ -246,13 +235,10 @@ def one_request(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
         f"({usage['cached_tokens']:,} read from the prompt cache).",
         f"It took {app['seconds']:.0f} seconds and cost ${app['cost_usd']:.3f}.",
     ]
-    keys = [(SENT, "sent"), (PROPOSED, "proposed in the top three"),
-            (TRUTH, "examiner's reference")]
+    keys = [(SENT, "sent"), (PROPOSED, "in a proposed pair")]
     case_figure("1  What was fed to Savant in one request", lines,
                 {"corpus": corpus, "sent": sent_to_model(app, corpus), "proposed": proposed,
-                 "truth": app["truth"]},
-                {pn: rank_note(app, pn) for pn in app["truth"]}, keys,
-                f"{run.folder}/A-eval.json", out / "1-one-request.png")
+                 "truth": []}, {}, keys, f"{run.folder}/A-eval.json", out / "1-one-request.png")
 
 
 def split(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
@@ -267,15 +253,13 @@ def split(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
         application_line(app),
         f"An embedding retriever keeps the {len(sent)} patents closest to the claim; "
         f"only those are sent: {app['usage']['input_tokens']:,} input tokens billed.",
-        f"{held} of the examiner's {len(app['truth'])} references are in the {len(sent)}, "
-        f"so no answer from this request can name {'one' if held == 0 else 'the other'}.",
-        f"Across the {len(arm)} eval applications the slice held at least one examiner "
-        f"reference for {any_sent} and both for {both_sent}.",
+        f"Context, not a score: {held} of the examiner's {len(app['truth'])} patents "
+        f"{'is' if held == 1 else 'are'} in this {len(sent)}. Across the {len(arm)} eval "
+        f"applications the slice held at least one for {any_sent} and both for {both_sent}.",
     ]
-    notes = {pn: rank_note(app, pn) + ("" if pn in sent else f",\nnot among the {len(sent)} sent")
-             for pn in app["truth"]}
-    keys = [(SENT, "sent"), (NOT_SENT, "not sent"), (PROPOSED, "proposed in the top three"),
-            (TRUTH, "examiner's reference")]
+    notes = {pn: forty_note(app["retrieved"], pn, "the retriever") for pn in app["truth"]}
+    keys = [(SENT, "sent"), (NOT_SENT, "not sent"), (PROPOSED, "in a proposed pair"),
+            (TRUTH, "examiner's patent (context)")]
     case_figure("2  The same input, split down to a retrieved slice", lines,
                 {"corpus": corpus, "sent": sent, "proposed": proposed, "truth": app["truth"]},
                 notes, keys, f"{run.folder}/B-eval.json", out / "2-split.png")
