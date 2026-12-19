@@ -58,7 +58,7 @@ The table below covers the first three pairs per claim for all 25 claims. Every 
 - Savant and the embedding-search baseline performed equally. Each found a blocking pair for 12 of the 25 claims.
 - GPT Astra 6.3 performed better. It found a blocking pair for 6 claims where Savant found none, and there was no claim where Savant found one and Astra did not (paired test, p = 0.03, not corrected for the 21 tests reported in `results/2026-12-19/blocks-common.md`).
 - Savant was faster and cheaper. It used one request per claim, compared with an average of 47 shell commands for Astra. It read 3.84 million input tokens per claim, compared with 5.0 million. It cost about $0.05 per claim, compared with about $4.00.
-- The verification step is strict. The examiner's own pair passes it for 5 of the 25 claims, because the step accepts only exact quotations and cannot credit figures or inferences.
+- For reference, we ran the pairs cited by the real examiners through the same verification step. They passed for only 5 of the 25 claims. The step accepts only word-for-word quotations, and examiners often rely on drawings or on what a skilled reader would infer. A pair that fails verification is therefore not necessarily a poor pair.
 
 Savant returns up to 30 pairs per claim. When the first 10 pairs are verified instead of the first 3, 54 of 178 pairs are blocking, and they cover 14 claims.
 
