@@ -80,6 +80,21 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 - `results/2026-12-19/blocks-all-pairs.md`: the same over all checked pairs (pairs-only was checked on up to 10).
 - `results/2026-12-19/split_check.md`: the blocking-pair split for every arm, then the examiner pairs as context.
 
+- `results/2026-12-19/blocks-common.md`: one section per Savant route (PP, S, P, A) beside B and O on only the applications in all three files, first 3 pairs per application. Counting rules are stated in the file: an application with no pair stays in, and a failed stage 2 call counts as not blocking. **All four sections: every paired test says the arms cannot be told apart.** PP: 8 of 15 pairs block and 5 of 6 applications have one, against B's 5 of 16 and 3 of 6 (n = 6). A: 7 of 20 and 5 of 12, against B's 10 of 29 and 6 of 12 (n = 12). P and S: 1 of 14 and 1 of 9, each on 1 of 5 applications, against B's 4 of 13 and 2 of 5 (n = 5).
+
+**To regenerate all four files when the final PP files land**, from the repository root:
+
+```sh
+R=results/2026-12-19
+set -- --arm "A: one-shot (12)" $R/A-interim.requote.json --arm "B: retriever's 40" $R/B-eval.requote.json \
+  --arm "O: examiner's pair" $R/O-eval.requote.json --arm "P: Savant's ranked list" $R/P-pairs.requote.json \
+  --arm "S: Savant's 40" $R/S-pairs.requote.json --arm "PP: Savant pairs only" $R/PP-pairs.requote.json
+python scripts/block_table.py "$@" --top 3 --reach $R/B-eval.json --pool A P S PP --out $R/blocks.md
+python scripts/block_table.py "$@" --reach $R/B-eval.json --pool A P S PP --out $R/blocks-all-pairs.md
+python scripts/block_table.py "$@" --top 3 --each PP S P A --against B O --out $R/blocks-common.md
+python scripts/split_check.py "$@"
+```
+
 **Blocking pairs the retriever route can't reach** (a patent outside B's `retrieved` 40 for that application):
 
 | | First 3 pairs per application | All checked pairs |
