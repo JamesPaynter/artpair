@@ -149,6 +149,26 @@ class BlockTable(unittest.TestCase):
         with self.assertRaises(SystemExit):
             block_table.main([*args, "--pool", "X", "--out", str(self.dir / "x.md")])
 
+    def test_each_route_beside_the_others(self) -> None:
+        args = [
+            "--arm",
+            "B: retriever",
+            self.arm("B", ARM),
+            "--arm",
+            "O: examiner",
+            self.arm("O", YARDSTICK),
+        ]
+        text = self.run_table(*args, "--top", "3", "--each", "B", "--against", "O")
+        self.assertIn("an application in the file with no pair to check stays in", text)
+        self.assertIn("A pair whose stage 2 call failed counts as checked and not blocking.", text)
+        self.assertIn("- B: all 1 paired tests say the arms cannot be told apart at this n.", text)
+        self.assertIn("## B against O\n\n**n = 2** applications.", text)
+        self.assertIn("| **Pairs that block the claim** | 1/3 (33%) | 1/2 (50%) |", text)
+        self.assertIn("- B against O: B only 1 (100); O only 1 (200).", text)  # short labels
+        self.assertIn("Left out: 1 applications not in every file.", text)
+        with self.assertRaises(SystemExit):
+            block_table.main([*args, "--each", "X", "--against", "O", "--out", str(self.dir / "x")])
+
     def test_missing_file(self) -> None:
         with self.assertRaises(SystemExit) as stop:
             block_table.main(["--arm", "B", str(self.dir / "none.json")])
