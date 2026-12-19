@@ -9,20 +9,21 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 - **There is no cut-off.** James's ruling, 15:23. Everyone waits for the full files: all 25 whole-corpus applications, both arms' stage 2. Nothing ships on partial numbers.
 - The only fixed time is the contest deadline: **18:59 Sydney, Sat 19 Dec**. Whole-corpus arm expected to finish about 17:10 to 17:20, its stage 2 about 17:35; then stage 2, the number swap, the video rebuild and the fresh-clone check. Each of those takes minutes, so get them ready now.
 - **16:00 interim** (`A-interim.json` and `interim.md`, about 14 of 25): only for drafting and dry runs of the swap. It does not go into the README, post or video.
-- **Pending, James's call: a Codex arm** (lane 1 proposed it at 15:28; it's the judges' first question and was never run). Codex CLI is on the Mac. If yes: lane 1 copies the packed deep corpus to Drive and writes `docs/agents/06-codex.md`; the orchestrator runs 25 `codex exec` runs in a clean folder (no answer key), scored by the same checker.
+- **Codex arms are on** (James, 15:3x, in lane 1's chat). Brief `06-codex.md` (62f1d7d). Lane 6 runs as the orchestrator's subagent: phase A (scripts, tests, a format check on two tune applications) now; arm D on the 25 eval applications as soon as the deep corpus from Drive is on the Mac (waiting on James's OK to fetch it); then arm C if the rate limit allows.
 - Speed-up option, James's call: $100 of SubQ credits (Build tier) would run two full requests at a time. Nothing is bought.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:32) |
+| Lane | Status (as of 15:35) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
 | 5 app and video | Phase 1 done (9025d32, b8e0b4d, ac3292d): replay app, storyboard, `build.sh`, poster; test build 1:47 plus the 15 s cut. Phase 2 after the batch: `RUN=results/2026-12-19 demo/video/build.sh`. |
+| 6 Codex arms | Started as the orchestrator's subagent. Phase A: `scripts/codex_arm.py`, `score_arm.py`, `arms_table.py`, tests, format check. Codex works in `/private/tmp/artpair-codex/`, outside every checkout; each run's log is audited for reads outside its folder. |
 
 ## Reassigned files
 
