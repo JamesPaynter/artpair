@@ -1,6 +1,6 @@
 """Write demo/app/data.js, the only file the demo app reads, from the archived result files.
 
-python demo/app/build_data.py [--app 13330607] [--route A] [--own FILE] [--response FILE]
+python demo/app/build_data.py [--app 13444483] [--route PP] [--final] [--own FILE] [--response FILE]
 
 The score is pairs that block the claim: stage 2 (obf.requote) gave every claim element a quote
 from one of the pair's two patents, verified against the patent text. The worked case is a pair
@@ -26,7 +26,8 @@ sys.path.insert(0, str(ROOT))
 from obf.ingest import load_corpus, load_truth  # noqa: E402
 from obf.report import LEGEND, NOTE, STYLE, _pair  # noqa: E402
 
-APP = "13330607"
+APP = "13444483"  # lane 4's worked case
+ROUTE = "PP"  # the pairs-only whole-corpus request
 DEEP = ROOT / "results/2026-12-19"
 SHALLOW = ROOT / "results/2026-12-16"
 OUT = Path(__file__).resolve().parent / "data.js"
@@ -40,6 +41,8 @@ ROUTES = {
     "P": "one request that ranks 40 and proposes 3 pairs",
     "S": "one request that picks 40, then the short request on them",
 }
+# The file holding each route's whole-corpus request (usage, seconds, start time) per application.
+REQUEST_FILE = {"A": "A-interim.json", "PP": "PP-eval.json", "P": "P-eval.json", "S": "P-eval.json"}
 WHOLE_MIN = 1_000_000  # billed input tokens above this mean the request held the whole corpus
 
 
@@ -69,7 +72,10 @@ def rel(path: Path) -> str:
 
 
 def started(record: dict, response: Path | None) -> datetime | None:
-    """Start of the archived request in Sydney time, from created_at in its response.json."""
+    """Start of the archived request in Sydney time: the record's `started` (UTC), else
+    created_at in its archived response.json."""
+    if record.get("started") and not response:
+        return datetime.fromisoformat(record["started"].replace("Z", "+00:00")).astimezone(SYDNEY)
     path = response or ROOT / record.get("run", "-") / "response.json"
     if not path.is_file():
         return None
@@ -175,8 +181,28 @@ def refs_for(pns: set[str]) -> dict:
             for pn in sorted(pns) if pn in by_pn}
 
 
+def whole_request(route: str, path: Path, record: dict) -> tuple[dict, Path]:
+    """The record of the route's whole-corpus request for this application, and its file.
+
+    Stage 2 files of the pick routes carry no usage or timing; those sit in the route's own
+    eval file (REQUEST_FILE). Falls back to the stage 2 record itself.
+    """
+    name = REQUEST_FILE.get(route)
+    source = path.parent / name if name else None
+    if source and source.is_file() and source != path:
+        found = next((a for a in json.loads(source.read_text(encoding="utf-8"))["apps"]
+                      if a["app_id"] == record["app_id"]), None)
+        if found and found.get("usage"):
+            return found, source
+    return record, path
+
+
 def case(route: str, path: Path, record: dict, combo: dict, response: Path | None) -> dict:
     """One searched claim and its pair: what the app shows, and the pair's report markup."""
+    req_record, req_path = whole_request(route, path, record)
+    record = {**{k: req_record[k] for k in ("title", "publication") if k in req_record}, **record}
+    checked = [c for c in record.get("combinations", []) if "verified_v2" in c]
+    winners = [c for c in checked if blocks(c)]
     stage2 = "element_map_v2" in combo
     mapping = combo["element_map_v2"] if stage2 else combo["element_map"]
     ok = sum(bool(e.get("verified") and e.get("quote")) for e in mapping)
@@ -193,13 +219,15 @@ def case(route: str, path: Path, record: dict, combo: dict, response: Path | Non
         "claim": record["claim"],
         "elements": record["claim1_elements"],
         "n_patents": len(load_corpus()),
-        "model": json.loads(path.read_text(encoding="utf-8")).get("model", ""),
-        "request": request(record, path, response),
+        "model": json.loads(req_path.read_text(encoding="utf-8")).get("model", ""),
+        "request": request(req_record, req_path, response),
         "pair": {"rank": combo["rank"], "a": combo["ref_a"], "b": combo["ref_b"],
                  "stage": 2 if stage2 else 1, "blocks": stage2 and blocks(combo),
                  "checked": ok, "elements": len(mapping), "route": route,
                  "route_label": ROUTES[route], "file": rel(path),
-                 "day": folder_day(path.parent)},
+                 "day": folder_day(path.parent), "app_blocking": len(winners),
+                 "app_checked": len(checked)},
+        "blocking_pns": sorted({pn for c in winners for pn in (c["ref_a"], c["ref_b"])}),
         "pair_html": html,
         "truth": record.get("truth", []),
     }
@@ -216,8 +244,21 @@ def retrieval(app_id: str) -> dict | None:
         if record and "retrieved" in record:
             titles = {p.pn: p.title for p in load_corpus()}
             return {"sent": [{"pn": pn, "title": titles[pn]} for pn in record["retrieved"]],
-                    "source": rel(path), "corpus": len(titles)}
+                    "source": rel(path), "corpus": len(titles), "blocking": b_blocking(app_id)}
     return None
+
+
+def b_blocking(app_id: str) -> dict | None:
+    """Pairs proposed from the retriever's 40 for this application that block, from stage 2."""
+    path = DEEP / "B-eval.requote.json"
+    if not path.is_file():
+        return None
+    record = next((a for a in json.loads(path.read_text(encoding="utf-8"))["apps"]
+                   if a["app_id"] == app_id), None)
+    if record is None:
+        return None
+    checked = [c for c in record.get("combinations", []) if "verified_v2" in c]
+    return {"blocks": sum(blocks(c) for c in checked), "checked": len(checked), "source": rel(path)}
 
 
 def split_tables(path: Path) -> dict:
@@ -238,20 +279,43 @@ def split_tables(path: Path) -> dict:
     return {"source": rel(path), "arms": arms, "context": ctx}
 
 
-def blocking_table(folder: Path) -> dict | None:
-    """The per-route blocking table: blocking.md when the final file is in, else the interim one."""
-    path = next((p for p in (folder / "blocking.md", folder / "blocking_interim.md") if p.is_file()), None)
+SHOWN = ("Applications", "Pairs checked by stage 2", "Pairs that block the claim",
+         "Applications with a blocking pair in their top 3")
+REACH = "## Blocking pairs the retriever route can't reach"
+
+
+def first_table(text: str) -> tuple[list[str], list[list[str]]]:
+    """Header and rows of the first markdown table in `text`, bold and code marks removed."""
+    block = re.search(r"((?:^\|.*\n?)+)", text, re.MULTILINE)
+    rows = [[c.replace("**", "").replace("`", "") for c in r] for r in table_rows(block[1])]
+    return rows[0], [r for r in rows[1:] if len(r) == len(rows[0])]
+
+
+def blocking_table(folder: Path, final: bool) -> dict | None:
+    """The blocking table: blocks.md (lane 2), else blocking.md, else blocking_interim.md.
+
+    blocks.md has one column per arm; only the SHOWN rows are kept. The table is labelled
+    interim unless `final` is set, and always when the file is the interim one.
+    """
+    names = ("blocks.md", "blocking.md", "blocking_interim.md")
+    path = next((folder / n for n in names if (folder / n).is_file()), None)
     if path is None:
         return None
     text = path.read_text(encoding="utf-8")
-    rows = table_rows(text)
-    head, body = rows[0], rows[1:]
+    head, body = first_table(text)
+    if head[0] == "Metric":
+        body = [r for r in body if r[0] in SHOWN]
     keep = [i for i, h in enumerate(head) if h.lower() != "file"]
     read = re.search(r"^Read [^\n]*", text, re.MULTILINE)
-    return {"source": rel(path), "interim": "interim" in path.name,
-            "head": [head[i] for i in keep],
-            "rows": [[re.sub(r"`", "", r[i]) for i in keep] for r in body if len(r) == len(head)],
-            "read": read[0].split(" from ")[0].rstrip(", ") if read else None}
+    reach = None
+    if REACH in text:
+        rh, rr = first_table(text.split(REACH, 1)[1])
+        reach = {"head": rh, "rows": rr}
+    warn = re.search(r"\*\*(The arms cover different numbers of applications\.)\*\*", text)
+    return {"source": rel(path), "interim": "interim" in path.name or not final,
+            "head": [head[i] for i in keep], "rows": [[r[i] for i in keep] for r in body],
+            "read": read[0].split(" from ")[0].rstrip(", ") if read else None,
+            "reach": reach, "warning": warn[1] if warn else None}
 
 
 def coverage(path: Path) -> dict | None:
@@ -298,14 +362,19 @@ def captions(main: dict, split: dict, retr: dict | None, table: dict | None,
     if p["blocks"]:
         out["verdict"] = (f"All {p['elements']} elements quoted, every quote checked against the "
                           "patent text: this pair blocks the claim.")
+        out["tally"] = (f"Of the first {p['app_checked']} pairs the request returned for this claim, "
+                        f"{p['app_blocking']} block it. This one was ranked {p['rank']}.")
     else:
         out["verdict"] = (f"Stage 1 quotes from the {p['day']} run: {p['checked']} of "
                           f"{p['elements']} found word for word. Stage 2 has not checked this pair.")
-    arm = next((a for a in split["arms"] if a["rows"]), None)
+    arm = next((a for a in split["arms"] if a["rows"] and a["name"].startswith(f"{p['route']}:")),
+               next((a for a in split["arms"] if a["rows"]), None))
     row = arm and next((r for r in arm["rows"] if r["size"] == PIECE), None)
     if row:
-        k, n = re.match(r"(\d+)/(\d+)", row["together"]).groups()
-        out["split"] = f"{arm['name']}: in pieces of {PIECE}, {k} of {n} blocking pairs stay in one piece."
+        k, n = re.match(r"(\d+)/(\d+)", row["apps"]).groups()
+        short = arm["name"].split(": ", 1)[-1]
+        out["split"] = (f"Cut the pile into pieces of {PIECE} and {k} of {n} applications keep a "
+                        f"blocking pair in one piece ({short}).")
     else:
         c = next(r for r in split["context"] if r["size"] == PIECE)
         out["split"] = (f"Context: the examiner's own two patents share a piece of {PIECE} "
@@ -316,6 +385,15 @@ def captions(main: dict, split: dict, retr: dict | None, table: dict | None,
         word = {0: "neither", 1: "one", 2: "both"}[held]
         out["retrieval"] = (f"The retriever's {len(retr['sent'])} for this claim held {word} of "
                             "this pair's patents.")
+        bb = retr.get("blocking")
+        if bb and bb["checked"]:
+            out["retrieval"] += f" Of the {bb['checked']} pairs proposed from them, {bb['blocks']} block."
+    together = table and table["reach"] and next(
+        (r for r in table["reach"]["rows"] if "together" in r[0]), None)
+    if together:
+        k, n = re.match(r"(\d+)/(\d+)", together[-1]).groups()
+        out["reach"] = (f"Across the Savant routes, {k} of {n} blocking pairs have a patent the "
+                        "retriever's 40 did not hold.")
     out["results"] = "Pairs that block the claim, route by route" + (
         ": interim numbers, the run is still going." if table and table["interim"] else ".")
     if cov:
@@ -327,13 +405,14 @@ def captions(main: dict, split: dict, retr: dict | None, table: dict | None,
     return out
 
 
-def build(app: str, route: str | None, own: Path | None, response: Path | None) -> dict:
+def build(app: str, route: str | None, own: Path | None, response: Path | None,
+          final: bool = False) -> dict:
     """Everything the app reads, as one dict."""
     chosen = choose(DEEP, app, route) or fallback(app)
     main = case(*chosen, response)
     split = split_tables(DEEP / "split_check.md")
     retr = retrieval(main["app_id"])
-    table = blocking_table(DEEP)
+    table = blocking_table(DEEP, final)
     cov = coverage(DEEP / "coverage.md")
     extra = None
     if own:
@@ -359,13 +438,14 @@ def build(app: str, route: str | None, own: Path | None, response: Path | None) 
 def main(argv: list[str] | None = None) -> Path:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--app", default=APP, help="application to prefer for the worked case")
-    parser.add_argument("--route", choices=sorted(ROUTES), help="whole-corpus route to prefer")
+    parser.add_argument("--route", choices=sorted(ROUTES), default=ROUTE, help="whole-corpus route to prefer")
     parser.add_argument("--own", type=Path, help="eval-format file with a claim from outside the test set")
     parser.add_argument("--response", type=Path, help="archived response.json of the worked case's request")
+    parser.add_argument("--final", action="store_true", help="the results are final: no interim badge")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
     os.chdir(ROOT)  # obf.ingest reads data/ relative to the working directory
-    data = build(args.app, args.route, args.own and args.own.resolve(), args.response)
+    data = build(args.app, args.route, args.own and args.own.resolve(), args.response, args.final)
     text = json.dumps(data, ensure_ascii=True, separators=(",", ":"))
     args.out.write_text(f"window.ARTPAIR = {text};\n", encoding="utf-8")
     m, p = data["main"], data["main"]["pair"]

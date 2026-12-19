@@ -6,7 +6,8 @@
 #
 # Settings, all optional:
 #   APP=13330607             application to prefer for the blocking pair (default: build_data.py's)
-#   ROUTE=A|PP|P|S           whole-corpus route to prefer for the blocking pair
+#   ROUTE=A|PP|P|S           whole-corpus route to prefer for the blocking pair (default: PP)
+#   FINAL=1                  the result files are final: drop the interim badge
 #   OWN=path.json            eval-format file with a claim from outside the test set; adds shot 5
 #   RESPONSE=path.json       archived response.json of the worked case, for the run's start time
 #   WORK=dir                 intermediate files (default scratchpad/lane5 beside the repo, else $TMPDIR)
@@ -35,6 +36,7 @@ echo "1/5 data.js from the result files"
 args=()
 [ -n "${APP:-}" ] && args+=(--app "$APP")
 [ -n "${ROUTE:-}" ] && args+=(--route "$ROUTE")
+[ -n "${FINAL:-}" ] && args+=(--final)
 [ -n "${OWN:-}" ] && args+=(--own "$OWN")
 [ -n "${RESPONSE:-}" ] && args+=(--response "$RESPONSE")
 "$PYTHON" demo/app/build_data.py ${args[@]+"${args[@]}"}

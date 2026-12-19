@@ -30,9 +30,9 @@ nav{display:flex;gap:4px}
 main{position:absolute;top:56px;left:0;right:0;bottom:0;padding:24px 32px 20px}
 .capture main{bottom:var(--cap)}
 .view,.screen{display:none;height:100%}
-.view.on,.screen.on{display:flex;gap:32px}
-.left{flex:1.55;min-width:0;display:flex;flex-direction:column}
-.right{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.view.on,.screen.on{display:flex;gap:32px}.screen{width:100%}
+.left{flex:1.55 1 0%;min-width:0;display:flex;flex-direction:column}
+.right{flex:1 1 0%;min-width:0;display:flex;flex-direction:column;gap:14px}
 .kicker{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 h1{font:500 29px/1.2 var(--serif);margin:0 0 18px;max-width:30ch}
 h2{font:500 22px/1.25 var(--serif);margin:0 0 12px}
@@ -122,9 +122,14 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
 .btable{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--card);margin-top:6px}
 .btable th,.btable td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
 .btable th{font-size:12px;color:var(--muted);font-weight:600}.btable td.n{font:600 17px var(--serif);white-space:nowrap}
-.yards{list-style:none;padding:0;margin:10px 0 0;font-size:15px}.yards li{margin:2px 0}
+.yards{list-style:none;padding:0;margin:8px 0 0;font-size:14.5px}.yards li{margin:2px 0}.warn-line{color:var(--exam-ink);font-weight:600}
 .interim{font:600 11px var(--mono);background:var(--exam);color:#fff;padding:2px 6px;border-radius:3px;letter-spacing:.04em;vertical-align:1px}
 #s-result .right{gap:10px}#s-result .panel{padding:12px 16px}
+.seg{flex-shrink:0}#v-split .right{gap:10px}#p-pieces{padding:12px 16px}#p-pieces .sizes td{padding:3px 0}
+#p-pieces .sizes td:nth-child(2),#p-pieces .sizes th:nth-child(2){padding-left:8px}
+.btable td,.btable th{padding:6px 8px}.btable td.n{font-size:15.5px}.btable td:first-child{min-width:150px}
+#v-results h2{font-size:19px;margin-bottom:6px}#v-results .steps-col .note{font-size:15px;margin:4px 0}
+#v-results .repo{font-size:16px;margin:4px 0}.ctx-line{font-size:13px;color:var(--muted);margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -213,11 +218,11 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
       <table class="btable" id="btable"></table>
       <p class="src" id="btable-src"></p>
       <ul class="yards" id="yards"></ul>
-      <p class="note" id="note"></p>
-      <p class="repo">github.com/JamesPaynter/artpair</p>
     </div>
     <div class="right steps-col">
       <div class="panel" id="steps"></div>
+      <p class="note" id="note"></p>
+      <p class="repo">github.com/JamesPaynter/artpair</p>
     </div>
   </section>
 </main>
@@ -397,14 +402,14 @@ const App = {
     if (S.stage === n) return;
     S.stage = n;
     const p = piles.split, m = D.main, sent = new Set((D.retrieval ? D.retrieval.sent : []).map((x) => x.pn));
-    const pair = [m.pair.a, m.pair.b];
+    const pair = [m.pair.a, m.pair.b, ...(m.blocking_pns || [])];
     for (const [pn, q] of p.rects) {
       const fill = n >= 1 && pair.includes(pn) ? "var(--ok)" : n >= 1 && m.truth.includes(pn) ? "var(--exam)"
         : n >= 2 && sent.has(pn) ? "var(--pick)" : "var(--dot)";
       q.setAttribute("fill", fill);
     }
     for (const box of p.outlines.values()) box.setAttribute("stroke", "none");
-    if (n >= 1) for (const pn of pair) {
+    if (n >= 1) for (const pn of [m.pair.a, m.pair.b]) {
       const box = p.outlines.get(Math.floor(D.split.order.indexOf(pn) / p.per));
       box.setAttribute("stroke", "var(--ok)"); box.setAttribute("stroke-width", "1.5");
     }
@@ -458,6 +463,10 @@ function renderPair(c) {
   // pair_html is obf.report's own pair markup, which escapes every string it is given
   shadow.innerHTML = `<style>${D.report_style}${REPORT_EXTRA}</style><div class="doc"><p class="legend"></p>${c.pair_html}</div>`;
   shadow.querySelector("p.legend").textContent = D.legend;
+  for (const para of shadow.querySelectorAll("section.pair > p")) {
+    const strong = para.querySelector("strong");
+    if (strong && para.textContent.trim() === strong.textContent.trim()) para.remove(); // no reason given
+  }
 }
 
 function renderVerdict(c) {
@@ -467,7 +476,8 @@ function renderVerdict(c) {
   box.classList.toggle("stage1", !p.blocks);
   if (p.blocks) {
     box.append(el("p", "Blocks the claim", "big-word"),
-      el("p", `Every one of the ${p.elements} elements has a quote from US${p.a} or US${p.b} that checks out word for word against the patent text (stage 2).`));
+      el("p", `Every one of the ${p.elements} elements has a quote from US${p.a} or US${p.b} that checks out word for word against the patent text (stage 2).`),
+      el("p", `${p.app_blocking} of the ${p.app_checked} pairs checked for this claim block it.`));
   } else if (p.stage === 1) {
     box.append(el("p", "Stage 1 quotes only", "big-word"),
       el("p", `${p.checked} of ${p.elements} quotes found word for word by the ${p.day} one-request run. Stage 2 has not checked this pair, so it does not count as blocking.`));
@@ -489,7 +499,7 @@ function buildSplit() {
     ...m.truth.filter((pn) => pn !== m.pair.a && pn !== m.pair.b).map((pn) => [pn, `US${pn}`, "var(--exam-ink)"])]);
   const lg = $("split-legend");
   const item = (color, text, cls) => { const s = el("span", null, cls); const i = el("i"); i.style.background = color; s.append(i, text); return s; };
-  const pairWord = m.pair.blocks ? "the pair that blocks the claim" : "the pair from the result screen";
+  const pairWord = m.pair.blocks ? `patents in this claim's blocking pairs (outlined: the pair shown, ranked ${m.pair.rank})` : "the pair from the result screen";
   lg.append(item("var(--dot)", "one patent"), item("var(--ok)", pairWord, "lg-1"),
     item("var(--exam)", `context: the examiner's pair for ${m.app_id}`, "lg-1"));
   if (D.retrieval) lg.append(item("var(--pick)", `the ${D.retrieval.sent.length} the retriever sent for the same claim`, "lg-2"));
@@ -515,6 +525,11 @@ function buildPieces(ctx) {
     box.append(t);
   } else {
     box.append(el("p", "Blocking-pair tables: not in split_check.md yet.", "pending"));
+  }
+  if (arms.length) {
+    box.append(el("p", `Context, not a score: the examiner's own two patents share a piece of ${D.split.piece} for ${ctx.together} of ${ctx.pairs} applications.`, "ctx-line"),
+      el("p", D.split.source, "src"));
+    return;
   }
   box.append(el("p", "Context, not a score: the examiner's own pairs in one piece", "kicker ctx"));
   const t = el("table", null, "sizes");
@@ -549,7 +564,10 @@ function buildRetrieval() {
     const li = el("li", null, "ctx"); li.append(el("span", `US${pn}, examiner's pair (context)`), el("span", sent.has(pn) ? `in the ${b.sent.length}` : `not in the ${b.sent.length}`));
     v.append(li);
   }
-  box.append(v, el("p", b.source, "src"));
+  box.append(v);
+  if (b.blocking && b.blocking.checked) box.append(el("p", `Pairs proposed from these ${b.sent.length}: ${b.blocking.blocks} of ${b.blocking.checked} block the claim.`, "lead"));
+  if (D.captions.reach) box.append(el("p", D.captions.reach, "lead"));
+  box.append(el("p", [b.source, b.blocking && b.blocking.source, D.blocking && D.blocking.reach ? D.blocking.source : null].filter(Boolean).join(" · "), "src"));
 }
 
 function buildResults() {
@@ -566,11 +584,11 @@ function buildResults() {
     $("btable-src").textContent = "No blocking table in results/2026-12-19 yet.";
   }
   const y = $("yards");
+  if (t && t.warning) y.append(el("li", t.warning, "warn-line"));
+  if (D.captions.reach) y.append(el("li", D.captions.reach));
   if (D.coverage) {
-    const c = D.coverage;
-    y.append(el("li", `The retriever route on all 25 applications: ${c.B[0]} of ${c.B[1]} pairs block.`),
-      el("li", `Yardstick: the examiner's own pair passes the same check for ${c.O[0]} of ${c.O[1]}.`),
-      el("li", c.source, "src"));
+    const c = D.coverage, li = el("li", `Yardstick: the examiner's own pair passes the same check for ${c.O[0]} of ${c.O[1]}. `);
+    li.append(el("span", c.source, "src")); y.append(li);
   }
   $("note").textContent = D.note;
   buildSteps();
