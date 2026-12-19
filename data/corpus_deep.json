@@ -1,0 +1,9 @@
+{
+ "n_patents": 1199,
+ "description_cut_chars": 8528,
+ "shortest_description_chars": 9105,
+ "bytes": 20105942,
+ "token_estimate": 3837012,
+ "sha256": "947997927b8c8963b04b3891398255f7a9ff4c2aeb468272140236897be3b7dd",
+ "source_corpus_sha256": "8d1ce00f0d29a6ce1f98d43017b1056b5b5af7a2e4c482d3d91e23179b8bb785"
+}
