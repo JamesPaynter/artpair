@@ -308,9 +308,9 @@ class Scoring(unittest.TestCase):
         self.assertEqual((data["condition"], data["model"], data["effort"]), ("D", "m", "max"))
         self.assertEqual(sources(CORPUS).keys(), BY_PN.keys())
 
-    def test_table_has_every_arm_and_plain_words(self) -> None:
+    def test_table_has_every_arm_and_only_run_facts(self) -> None:
         self.write_run(HIT, "ok", answer("6009173", "6381331"))
-        self.write_run(VOID, "ok", answer("6009173", "7536012"))
+        self.write_run(VOID, "void", None)
         out = self.tmp / "results"
         out.mkdir()
         for arm in "AB":
@@ -320,44 +320,18 @@ class Scoring(unittest.TestCase):
         (out / "D-tune.json").write_text(json.dumps(score_arm.evaluate(self.args())))
         arms_table.main(["--dir", str(out), "--split", "tune"])
         text = (out / "arms.md").read_text()
-        header = next(line for line in text.splitlines() if line.startswith("| Metric"))
-        self.assertEqual(header.count("|"), 5)
-        self.assertIn("| Cost | $", text)
-        self.assertIn("subscription, not comparable |", text)
-        self.assertIn("| Patent files opened by name per application (median) | - | - | 1 |", text)
+        rows = [line.split(" | ") for line in text.splitlines() if " | " in line]
+        row = {cells[0][2:]: cells[1:] for cells in rows}
+        self.assertEqual(row["Metric"][-1], arms_table.ARMS["D"] + " |")
+        self.assertTrue(row["Cost"][0].startswith("$"))
+        self.assertEqual(row["Cost"][2], "subscription, not comparable |")
+        self.assertEqual(row["Valid answers"], ["25 of 25", "25 of 25", "1 of 2 |"])
+        self.assertEqual(row["Runs void (named a path outside their folder)"], ["-", "-", "1 |"])
+        self.assertEqual(row["Patent files opened by name per application (median)"][2], "1 |")
         self.assertIn(arms_table.LEAD, text)
-        self.assertNotIn("In plain words", text)
-        for label, _ in arms_table.ROWS:
-            self.assertIn(f"| {label} |", text)
-
-    def test_pick_and_short_request_columns(self) -> None:
-        dec16 = ROOT / "results" / "2026-12-16"
-        b = json.loads((dec16 / "B-eval.json").read_text())
-        picks = [
-            {"app_id": a["app_id"], "truth": a["truth"], "ranked": a["retrieved"],
-             "usage": a["usage"], "cost_usd": 0.2, "seconds": 300.0, "out_of_corpus": 1,
-             "late_filed": 2, "any@40": a["single_retrievable"], "both@40": a["retrievable"],
-             "pairs": [], "single_hit@3": a["single_hit@3"], "pair_hit@3": 0}
-            for a in b["apps"][:12]
-        ]  # fmt: skip
-        (self.tmp / "P-eval.json").write_text(json.dumps({"condition": "P", "apps": picks}))
-        short = {k: v for k, v in b.items() if k not in ("effort", "metrics")}
-        (self.tmp / "S-eval.json").write_text(json.dumps({**short, "condition": "S"}))
-        shutil.copy(dec16 / "B-eval.json", self.tmp / "B-eval.json")
-        arms_table.main(["--dir", str(self.tmp), "--common"])
-        lines = (self.tmp / "arms.md").read_text().splitlines()
-        row = {line.split(" | ")[0][2:]: line.split(" | ")[1:] for line in lines if " | " in line}
-        self.assertEqual(row["Metric"][:2], [arms_table.ARMS["B"], arms_table.ARMS["P"]])
-        self.assertEqual(row["Applications"], ["12", "12", "12 |"])
-        self.assertEqual(row["verified_rate (combinations)"][1], "no quotes")
-        both = sum(p["both@40"] for p in picks)
-        self.assertEqual(row["Both truth refs in context"][1], f"{both}/12 ({both / 12:.0%})")
-        self.assertEqual(
-            row["Both truth refs in context"][0], row["Both truth refs in context"][2][:-2]
-        )
-        self.assertEqual(row["Effort"], ["high", "-", "- |"])
-        self.assertEqual(row["Cost"][1], "$2.40 ($0.200/app)")
-        self.assertEqual(row["date_violations (dropped)"][1], "24")
+        self.assertIn("blocks.md", arms_table.LEAD)
+        for word in ("pair_hit", "single_hit", "truth ref", "verified_rate"):
+            self.assertNotIn(word, text)
 
     def test_common_counts_the_same_applications(self) -> None:
         dec16 = ROOT / "results" / "2026-12-16"
@@ -375,6 +349,28 @@ class Scoring(unittest.TestCase):
         self.assertIn("| Applications | 10 | 10 |", text)
         with self.assertRaises(SystemExit):
             arms_table.main(["--dir", str(dec16), "--file", "E=x.json"])
+
+    def test_pick_and_short_request_columns(self) -> None:
+        dec16 = ROOT / "results" / "2026-12-16"
+        b = json.loads((dec16 / "B-eval.json").read_text())
+        picks = [
+            {"app_id": a["app_id"], "truth": a["truth"], "ranked": a["retrieved"],
+             "usage": a["usage"], "cost_usd": 0.2, "seconds": 300.0}
+            for a in b["apps"][:12]
+        ]  # fmt: skip
+        (self.tmp / "P-eval.json").write_text(json.dumps({"condition": "P", "apps": picks}))
+        short = {k: v for k, v in b.items() if k not in ("effort", "metrics")}
+        (self.tmp / "S-eval.json").write_text(json.dumps({**short, "condition": "S"}))
+        shutil.copy(dec16 / "B-eval.json", self.tmp / "B-eval.json")
+        arms_table.main(["--dir", str(self.tmp), "--common"])
+        lines = (self.tmp / "arms.md").read_text().splitlines()
+        row = {line.split(" | ")[0][2:]: line.split(" | ")[1:] for line in lines if " | " in line}
+        self.assertEqual(row["Metric"][:2], [arms_table.ARMS["B"], arms_table.ARMS["P"]])
+        self.assertEqual(row["Applications"], ["12", "12", "12 |"])
+        self.assertEqual(row["Valid answers"][1], "12 (failed calls not recorded)")
+        self.assertEqual(row["Effort"], ["high", "-", "- |"])
+        self.assertEqual(row["Cost"][1], "$2.40 ($0.200/app)")
+        self.assertEqual(row["Wall seconds per application (median)"][1], "300")
 
 
 if __name__ == "__main__":
