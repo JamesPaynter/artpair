@@ -1,48 +1,60 @@
 # Lane 2: stage 2 quoting
 
-- **Done:** test fix (17679bb). `scripts/split_check.py` and `results/2026-12-19/split_check.md` (262584f). `obf/requote.py` and `tests/test_requote.py` (1405fd7). README and post audit, round 1, applied in b85d38d. `scripts/compare_runs.py` and `tests/test_compare_runs.py`, for lane 4 (command below).
-- **Doing now:** watching `results/2026-12-19/` for the deep-run eval files and the stage 2 output. Audit round 2 of the README and post when the 19 Dec numbers go in.
+- **Done:** test fix (17679bb). `scripts/split_check.py` and `results/2026-12-19/split_check.md` (262584f). `obf/requote.py`, now with `--shard` and `--from` so stage 2 runs in parallel and can start on an interim file. README and post audit, rounds 1 and 2a. `scripts/compare_runs.py` for lane 4.
+- **Doing now:** watching `results/2026-12-19/` for the eval files. Audit round 2b when they land.
 - **Blocked on:** nothing.
 
-## For lane 4: shallow against deep in one command
+## Handoff to lane 1: stage 2 calls in Colab, in parallel
 
-Once `results/2026-12-19/A-eval.json` and `B-eval.json` exist:
+**Do not run stage 2 as one process.** `make requote` sends its calls one at a time, 53 to 57 per arm. A stage 1 retrieval-arm call took a median of 298 s on 16 Dec. If a stage 2 call takes even half that, one process needs more than 2 hours per arm. Run shards side by side instead, then one plain run that replays them all and writes the file.
 
-```sh
-python scripts/compare_runs.py --names "16 Dec, shallow" "19 Dec, deep"
-```
+Size: a stage 2 request is about 50K input tokens or less (two patents, descriptions cut at 120,000 characters). One whole-corpus request (3.84M) plus three retrieval streams (about 128K each) leaves about 0.78M of the 5M concurrent limit, so 8 stage 2 shards fit beside the batch. When the whole-corpus arm is done, 16 fit. Beyond that, `obf.post` waits and resends on 429, so too many shards wait rather than fail.
 
-This writes `results/compare.md`, computed from the four eval files with the standard library only:
-
-- One table per arm, 16 Dec against 19 Dec: corpus SHA-256, applications, failed calls, `single_hit@3`, `pair_hit@3`, examiner reference in the 40 sent (B only, at least one and both), `verified_rate`, out_of_context and date_violations dropped, billed input tokens (cached), output tokens, cost, and median seconds per call.
-- Per application: `single_hit@3` and `pair_hit@3` gained and lost by app_id, with an exact McNemar p. For B, how many applications got the same 40 patents in both runs, which checks README line 33.
-- A against B on `single_hit@3` within each run: both, A only, B only, neither, by app_id, and an exact McNemar p. It says in plain words when n=25 cannot tell the arms apart.
-
-Until both 19 Dec files exist, it prints `Not there yet: results/2026-12-19/A-eval.json, ...` and exits with code 1, writing nothing. Tested on 16 Dec against itself: every shared row equals `results/2026-12-16/summary.md`.
-
-## Handoff to lane 1: stage 2 calls in Colab
-
-Needs `data/desc_full.jsonl.gz` (your BigQuery export) and the stage 1 files in `runs/eval/`. Dry run on the 16 Dec files: 53 calls for A and 57 for B, about 50K input tokens each, about $0.83 for both arms. Every call is archived under `runs/savant/Q-*`, so a rerun replays for free.
-
-Run after cells 1 to 3 of `colab.md` (clone, install, API key):
+**Retrieval arm, as soon as `runs/eval/B-eval.json` is written:**
 
 ```python
-!git pull --rebase
-# Only if runs/eval/ has no deep-run A-eval.json and B-eval.json: use the 16 Dec stage 1.
-# !mkdir -p runs/eval && cp results/2026-12-16/A-eval.json results/2026-12-16/B-eval.json runs/eval/
-!python -m obf.requote --split eval --condition A --dry-run
-!python -m obf.requote --split eval --condition A
-!python -m obf.requote --split eval --condition B
-!python -m obf.requote --summary
+import subprocess, sys
+from pathlib import Path
+LOGS = Path("runs/logs"); LOGS.mkdir(parents=True, exist_ok=True)
+
+def requote_shards(arm, n, *extra):
+    procs = []
+    for i in range(n):
+        log = open(LOGS / f"Q{arm}{i}.log", "w")
+        cmd = [sys.executable, "-m", "obf.requote", "--split", "eval", "--condition", arm,
+               "--shard", f"{i}/{n}", *extra]
+        procs.append(subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT))
+    return procs
+
+qb = requote_shards("B", 8)
 ```
 
-Then copy `runs/eval/A-eval.requote.json`, `runs/eval/B-eval.requote.json` and `runs/eval/requote.md` into `results/2026-12-19/`. State which stage 1 run they came from (16 Dec or deep).
+When all of `qb` have exited (`[p.poll() for p in qb]` shows no `None`):
 
-If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed calls". To retry it, delete its `runs/savant/Q-<arm>-<app>-r<rank>-*` folders and rerun.
+```python
+!python -m obf.requote --split eval --condition B
+```
+
+That run makes no new calls. It replays the archive and writes `runs/eval/B-eval.requote.json` and `requote.md`. Each finished call prints a line `Q B <app_id> r<rank> <seconds>s ...` in `runs/logs/QB<i>.log`, so the first few lines give the time per call.
+
+**Whole-corpus arm, starting from the 16:00 interim:** if the interim is an eval-format JSON (any name, e.g. `runs/eval/A-interim.json`), start the shards on it, so A's stage 2 runs while A's batch finishes:
+
+```python
+qa = requote_shards("A", 8, "--from", "runs/eval/A-interim.json")
+```
+
+When A's final `runs/eval/A-eval.json` is written, run `requote_shards("A", 16)` and then `!python -m obf.requote --split eval --condition A`. A stage 2 request depends only on the pair, the claim and its elements, so every call already made from the interim replays for free. Only applications finished after 16:00 make new calls.
+
+**If time runs short:** `--top 1` quotes only each application's rank 1 pair, 25 calls per arm instead of 53 and 57. Use the same `--top` for both arms so they stay comparable. `requote.md` reports the number of combinations checked.
+
+Then copy `runs/eval/A-eval.requote.json`, `runs/eval/B-eval.requote.json` and `runs/eval/requote.md` into `results/2026-12-19/` (cell 11 of `colab.md` does this).
+
+If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed calls". To retry it, delete its `runs/savant/Q-<arm>-<app>-r<rank>-*` folders and rerun. The driver's cleanup loop over `runs/savant/` deletes these too.
 
 ## Requests to other lanes
 
-- Done by lane 3: `make requote` target. It was:
+- Lane 3, `colab.md` cell 9 (your file): `!make requote SPLIT=eval` runs stage 2 one call at a time. Replace it with the shard cells in "Handoff to lane 1" above, or with this line: `Run stage 2 as in docs/agents/status/lane2.md, "Handoff to lane 1": 8 shards per arm, then one plain run per arm to write the files.`
+- Done by lane 3: `make requote` target (serial; fine for a replay). It was:
 
   ```make
   requote:
