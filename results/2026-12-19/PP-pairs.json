@@ -889,6 +889,2333 @@
      "in_context": true
     }
    ]
+  },
+  {
+   "app_id": "13677451",
+   "filing_date": "20121115",
+   "claim_number": "1",
+   "claim": "1. A method of operating a first node to generate a security context for a client in a cellular communication system, wherein the first node comprises processing circuitry, the method comprising:\nthe first node performing: receiving at least one cryptographic key from a second node; receiving identities of security algorithms supported by the client from a third node; and using the at least one cryptographic key and the identities to generate the security context for the client.",
+   "claim1_elements": [
+    "A method of operating a first node to generate a security context for a client in a cellular communication system",
+    "wherein the first node comprises processing circuitry",
+    "the first node performing: receiving at least one cryptographic key from a second node",
+    "receiving identities of security algorithms supported by the client from a third node",
+    "using the at least one cryptographic key and the identities to generate the security context for the client"
+   ],
+   "truth": [
+    "8094817",
+    "8954739"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "9002357",
+     "ref_b": "8027304",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "8027304",
+     "ref_b": "9106409",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "8948395",
+     "ref_b": "8027304",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "8126145",
+     "ref_b": "9002357",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "9106409",
+     "ref_b": "9002357",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "8126145",
+     "ref_b": "8027304",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "13783001",
+   "filing_date": "20130301",
+   "claim_number": "1",
+   "claim": "1. A non-transitory computer-readable medium comprising instructions which, when executed by one or more hardware processors, causes performance of operations comprising:\nscanning a label associated with a networking device; based on the scanned label, determining a public key associated with the networking device; and initiating a configuration process for the networking device using the public key associated with the networking device that was determined based on the scanned label.",
+   "claim1_elements": [
+    "scanning a label associated with a networking device",
+    "based on the scanned label, determining a public key associated with the networking device",
+    "initiating a configuration process for the networking device using the public key associated with the networking device that was determined based on the scanned label"
+   ],
+   "truth": [
+    "4956863",
+    "7711120"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "9026797",
+     "ref_b": "8464061",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "8818017",
+     "ref_b": "9026797",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "9026797",
+     "ref_b": "8904180",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "8818017",
+     "ref_b": "8464061",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "13791462",
+   "filing_date": "20130308",
+   "claim_number": "1",
+   "claim": "1. A method comprising the acts of:\nstoring a master key value; providing a descriptor value; combining the master key with descriptor value to form a combination by replacing a portion of the master key with bits derived from the descriptor value; seeding a PRNG with the combination; applying a PRNG for a plurality of cycles, and after the plurality of cycles, using the output of one or more subsequent cycles from the PRNG to derive a public and private key pair.",
+   "claim1_elements": [
+    "storing a master key value",
+    "providing a descriptor value",
+    "combining the master key with the descriptor value to form a combination by replacing a portion of the master key with bits derived from the descriptor value",
+    "seeding a pseudorandom number generator (PRNG) with the combination",
+    "applying the PRNG for a plurality of cycles",
+    "after the plurality of cycles, using the output of one or more subsequent PRNG cycles to derive a public/private key pair"
+   ],
+   "truth": [
+    "6687375",
+    "6940976"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "5963646",
+     "ref_b": "7372961",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "6049612",
+     "ref_b": "7372961",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "5963646",
+     "ref_b": "6940976",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "6049612",
+     "ref_b": "6940976",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "6687375",
+     "ref_b": "7372961",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "6687375",
+     "ref_b": "6628786",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "6628786",
+     "ref_b": "6940976",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "6687375",
+     "ref_b": "6940976",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "13848464",
+   "filing_date": "20130321",
+   "claim_number": "1",
+   "claim": "1. A method for securing a first memory of an electronic system comprising:\ninitializing the first memory; recognizing, by the first memory, that initialization has occurred; creating a current security key; transmitting the current security key to the first memory; storing the current security key in the first memory once; retransmitting the current security key and transmitting a new security key to the first memory by the memory controller; if the current security key retransmitted is the same as the current security key stored in the first memory, then enabling access to the first memory and replacing the current security key in the first memory with the new security key; if the current security key retransmitted is not the same as the current security key stored in the first memory, then disabling access to the first memory by control logic on the first memory.",
+   "claim1_elements": [
+    "initializing the first memory",
+    "recognizing, by the first memory, that initialization has occurred",
+    "creating a current security key",
+    "transmitting the current security key to the first memory",
+    "storing the current security key in the first memory once",
+    "retransmitting the current security key",
+    "transmitting a new security key to the first memory by the memory controller",
+    "if the current security key retransmitted is the same as the current security key stored in the first memory, then enabling access to the first memory",
+    "and replacing the current security key in the first memory with the new security key",
+    "if the current security key retransmitted is not the same as the current security key stored in the first memory, then disabling access to the first memory by control logic on the first memory"
+   ],
+   "truth": [
+    "6658566",
+    "8756419"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8433930",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "8433930",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "8433930",
+     "ref_b": "8081754",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "7200235",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "7200235",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "7200235",
+     "ref_b": "8081754",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "8886956",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "8886956",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "8886956",
+     "ref_b": "8081754",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "8239691",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "8239691",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "8239691",
+     "ref_b": "8081754",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "8286883",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "8286883",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "8286883",
+     "ref_b": "8081754",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "7069447",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 17,
+     "ref_a": "7069447",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 18,
+     "ref_a": "9323941",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 19,
+     "ref_a": "9323941",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 20,
+     "ref_a": "9323941",
+     "ref_b": "8081754",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 21,
+     "ref_a": "8904180",
+     "ref_b": "7203834",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 22,
+     "ref_a": "8904180",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "13933238",
+   "filing_date": "20130702",
+   "claim_number": "1",
+   "claim": "1. A wireless communication system, comprising:\na plurality of transmitters each configured to transmit transmission information including a code and an identifier of a corresponding transmitter; and a plurality of terminals configured to wirelessly communicate with each other, wherein each of the terminals includes\nan obtaining unit that obtains codes extracted from multiple sets of the transmission information transmitted from the transmitters, and\na communication unit that performs encrypted communications with other terminals using the obtained codes.",
+   "claim1_elements": [
+    "E1: A wireless communication system, comprising:",
+    "E2: a plurality of transmitters each configured to transmit transmission information including a code and an identifier of a corresponding transmitter; and",
+    "E3: a plurality of terminals configured to wirelessly communicate with each other, wherein each of the terminals includes",
+    "E4: an obtaining unit that obtains codes extracted from multiple sets of the transmission information transmitted from the transmitters, and",
+    "E5: a communication unit that performs encrypted communications with other terminals using the obtained codes."
+   ],
+   "truth": [
+    "7333617",
+    "8386782"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "9246679",
+     "ref_b": "8126145",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "9246679",
+     "ref_b": "8464061",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "9246679",
+     "ref_b": "8582777",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "9246679",
+     "ref_b": "8948395",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "9246679",
+     "ref_b": "9002011",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "9246679",
+     "ref_b": "8386782",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "9246679",
+     "ref_b": "8374352",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "9246679",
+     "ref_b": "9106421",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "9246679",
+     "ref_b": "8447978",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "9246679",
+     "ref_b": "9275241",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "9246679",
+     "ref_b": "8625787",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "9246679",
+     "ref_b": "8705745",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "9246679",
+     "ref_b": "9197422",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "9246679",
+     "ref_b": "9203609",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "9246679",
+     "ref_b": "9306745",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "9246679",
+     "ref_b": "8837716",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 17,
+     "ref_a": "9246679",
+     "ref_b": "8934633",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14051776",
+   "filing_date": "20131011",
+   "claim_number": "1",
+   "claim": "1. A method comprising:\nreceiving, on a computing device, a registration password, the registration password provided to a plurality of client instances for registering the client instances to participate in a secure storage facility on a shared data store, the secure storage facility implemented using a key encryption scheme; generating or receiving, on the computing device, a first encryption key to be used in the key encryption scheme; calculating a key encryption key to be used to encrypt the first encryption key, the key encryption key calculated based at least in part on the registration password; encrypting the first encryption key with the key encryption key; creating a key element comprising the encrypted first encryption key; storing the key element on the shared data store; storing the key encryption key on a local persistent data store of the computing device.",
+   "claim1_elements": [
+    "receiving, on a computing device, a registration password, the registration password provided to a plurality of client instances for registering the client instances to participate in a secure storage facility on a shared data store, the secure storage facility implemented using a key encryption scheme",
+    "generating or receiving, on the computing device, a first encryption key to be used in the key encryption scheme",
+    "calculating a key encryption key to be used to encrypt the first encryption key, the key encryption key calculated based at least in part on the registration password",
+    "encrypting the first encryption key with the key encryption key",
+    "creating a key element comprising the encrypted first encryption key",
+    "storing the key element on the shared data store",
+    "storing the key encryption key on a local persistent data store of the computing device"
+   ],
+   "truth": [
+    "8667284",
+    "8782492"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "9294267",
+     "ref_b": "8411863",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "9294267",
+     "ref_b": "8315394",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "8819444",
+     "ref_b": "8411863",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "8819444",
+     "ref_b": "8315394",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "9294267",
+     "ref_b": "9323941",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "8819444",
+     "ref_b": "9323941",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "9294267",
+     "ref_b": "8788842",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "8819444",
+     "ref_b": "8788842",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "9294267",
+     "ref_b": "9384149",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "9294267",
+     "ref_b": "8762642",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "9384149",
+     "ref_b": "8315394",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "8762642",
+     "ref_b": "8315394",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "8037319",
+     "ref_b": "8315394",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "9497172",
+     "ref_b": "8411863",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "9215067",
+     "ref_b": "8315394",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "9294267",
+     "ref_b": "8650398",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14111445",
+   "filing_date": "20120416",
+   "claim_number": "1",
+   "claim": "1. A system for providing secure distribution and coordinated access of random bits between a first node and a second node, the first node comprising:\na non-deterministic random bit generator for generating cryptographically strong random bits; a quantum channel connecting the first node to the second node; a quantum key distributor connected to the quantum channel for distributing the generated random bits to the second node; a key storage system for storing the random bits that have been distributed between the two nodes, together with metadata indicative of the generated random bits distributed; and a key management system coupled to the key storage system, allowing external systems to access the random bits while keeping the two nodes synchronised.",
+   "claim1_elements": [
+    "A system for providing secure distribution and coordinated access of random bits between a first node and a second node, the first node comprising:",
+    "a non-deterministic random bit generator for generating cryptographically strong random bits;",
+    "a quantum channel connecting the first node to the second node;",
+    "a quantum key distributor connected to the quantum channel for distributing the generated random bits to the second node;",
+    "a key storage system for storing the random bits that have been distributed between the two nodes, together with metadata indicative of the generated random bits distributed; and",
+    "a key management system coupled to the key storage system, allowing external systems to access the random bits while keeping the two nodes synchronised."
+   ],
+   "truth": [
+    "5495533",
+    "6073235"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7646873",
+     "ref_b": "8559640",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "7596322",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "8265279",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "7826749",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "7646873",
+     "ref_b": "7536012",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "7646873",
+     "ref_b": "6539410",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "7646873",
+     "ref_b": "6249009",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "7646873",
+     "ref_b": "7197523",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "7646873",
+     "ref_b": "8073888",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "7646873",
+     "ref_b": "7664807",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "7646873",
+     "ref_b": "6807553",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "7747023",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "7702904",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "7822206",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "8488790",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "7702904",
+     "ref_b": "8488790",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 17,
+     "ref_a": "7702904",
+     "ref_b": "7826749",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 18,
+     "ref_a": "7822206",
+     "ref_b": "8559640",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 19,
+     "ref_a": "7822206",
+     "ref_b": "8488790",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 20,
+     "ref_a": "8477939",
+     "ref_b": "7646873",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 21,
+     "ref_a": "8559640",
+     "ref_b": "7596322",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 22,
+     "ref_a": "8559640",
+     "ref_b": "8265279",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14200812",
+   "filing_date": "20140307",
+   "claim_number": "1",
+   "claim": "1. A method for authenticating a plurality of sites in a land mobile radio (LMR) system and encrypting messages exchanged by the sites, the plurality of sites being connected by a data network, the method comprising:\nreceiving, by one or more of the plurality of sites in the LMR system, a certificate transmitted by a first site, wherein the certificate is encrypted; decrypting, by the one or more of the plurality of sites, the certificate transmitted by the first site; authenticating the first site; generating a shared session key that is valid across a group of sites in the LMR system; encrypting the shared session key; and transmitting the encrypted shared session key to the first site for use by the first site to encrypt a message for multicast transmission.",
+   "claim1_elements": [
+    "E1: A method for authenticating a plurality of sites in a land mobile radio (LMR) system",
+    "E2: and encrypting messages exchanged by the sites",
+    "E3: the plurality of sites being connected by a data network",
+    "E4: receiving, by one or more of the plurality of sites in the LMR system, a certificate transmitted by a first site",
+    "E5: wherein the certificate is encrypted",
+    "E6: decrypting, by the one or more of the plurality of sites, the certificate transmitted by the first site",
+    "E7: authenticating the first site",
+    "E8: generating a shared session key that is valid across a group of sites in the LMR system",
+    "E9: encrypting the shared session key",
+    "E10: transmitting the encrypted shared session key to the first site",
+    "E11: for use by the first site to encrypt a message for multicast transmission"
+   ],
+   "truth": [
+    "5850444",
+    "8694774"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8693682",
+     "ref_b": "8307204",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "8693682",
+     "ref_b": "8549287",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "8307204",
+     "ref_b": "7389412",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "8549287",
+     "ref_b": "7389412",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "8693682",
+     "ref_b": "7389412",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "8693682",
+     "ref_b": "7421083",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "8307204",
+     "ref_b": "7421083",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "8549287",
+     "ref_b": "7421083",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "8693682",
+     "ref_b": "7397922",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "8693682",
+     "ref_b": "7813510",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "8307204",
+     "ref_b": "7813510",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "8549287",
+     "ref_b": "7813510",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "8693682",
+     "ref_b": "7181620",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14265829",
+   "filing_date": "20140430",
+   "claim_number": "1",
+   "claim": "1. A method of controlling a first electronic device to acquire content in cooperation with a second electronic device, the method comprising:\nperforming a mutual authorization for acquiring the content; acquiring the content; generating an encryption key based on a first personal key and a second public key of the first electronic device; encrypting the content based on the encryption key; and storing the encrypted content.",
+   "claim1_elements": [
+    "E1: A method of controlling a first electronic device to acquire content in cooperation with a second electronic device",
+    "E2: performing a mutual authorization for acquiring the content",
+    "E3: acquiring the content",
+    "E4: generating an encryption key based on a first personal key",
+    "E5: and a second public key of the first electronic device",
+    "E6: encrypting the content based on the encryption key",
+    "E7: storing the encrypted content"
+   ],
+   "truth": [
+    "7073073",
+    "7499551"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6253193",
+     "ref_b": "5953420",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "6640304",
+     "ref_b": "5953420",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "6237786",
+     "ref_b": "5953420",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "6105133",
+     "ref_b": "5953420",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "7181017",
+     "ref_b": "5953420",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "8316237",
+     "ref_b": "5953420",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "6105133",
+     "ref_b": "7231048",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "6105133",
+     "ref_b": "6493449",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "6105133",
+     "ref_b": "8213608",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "6105133",
+     "ref_b": "7142674",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "6105133",
+     "ref_b": "7284127",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14307594",
+   "filing_date": "20140618",
+   "claim_number": "40",
+   "claim": "40. A method for generating at least one secret for use by a plurality of members, comprising:\nsending, by a first member, a first request for connection with a second member, sending, by the first member, a second request to connection with a third member; receiving, by the first member from the second member, a second input after the first request is sent and after communication is initiated between the first member and the second member; receiving, by the first member from the third member, a third input after the second request is sent and after communication is initiated between the first member and the third member; generating, using an n-bit generator executing on the first member, a message digest using a first input, the second input, and the third input, wherein the first input is not obtained from the second member and the first input is not obtained from the third member, extracting a secret from the message digest; and storing the secret in a secrets repository on the first member.",
+   "claim1_elements": [
+    "E1: A method for generating at least one secret for use by a plurality of members, comprising:",
+    "E2: sending, by a first member, a first request for connection with a second member;",
+    "E3: sending, by the first member, a second request to connection with a third member;",
+    "E4: receiving, by the first member from the second member, a second input after the first request is sent and after communication is initiated between the first member and the second member;",
+    "E5: receiving, by the first member from the third member, a third input after the second request is sent and after communication is initiated between the first member and the third member;",
+    "E6: generating, using an n-bit generator executing on the first member, a message digest;",
+    "E7: the message digest using a first input, the second input, and the third input;",
+    "E8: wherein the first input is not obtained from the second member and the first input is not obtained from the third member;",
+    "E9: extracting a secret from the message digest; and",
+    "E10: storing the secret in a secrets repository on the first member."
+   ],
+   "truth": [
+    "5995624",
+    "6636968"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7333617",
+     "ref_b": "6105133",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "7333617",
+     "ref_b": "5995624",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "7333617",
+     "ref_b": "5960086",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14350740",
+   "filing_date": "20111130",
+   "claim_number": "1",
+   "claim": "1. A data processing device comprising:\na public key storage part that stores a public key generated based on a doubly homomorphic encryption algorithm; an encrypted data storage part that stores first data encrypted by using the public key as encrypted first data; a random number generating part that generates a random number by using at least a part of the public key; an encrypted data updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the encrypted first data; and a public key updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the public key.",
+   "claim1_elements": [
+    "E1: a public key storage part that stores a public key generated based on a doubly homomorphic encryption algorithm",
+    "E2: an encrypted data storage part that stores first data encrypted by using the public key as encrypted first data",
+    "E3: a random number generating part that generates a random number by using at least a part of the public key",
+    "E4: an encrypted data updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the encrypted first data",
+    "E5: a public key updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the public key"
+   ],
+   "truth": [
+    "5991414",
+    "8995665"
+   ],
+   "combinations": []
+  },
+  {
+   "app_id": "14454936",
+   "filing_date": "20140808",
+   "claim_number": "1",
+   "claim": "1. A method at a Key Management Server for facilitating authentication or secure communication between a first and second device in a communication network, the method comprising:\nat the Key Management Server, receiving from the first device a request for a token associated with a user identity; sending the requested token and a user key associated with the user identity from the Key Management Server to the first device; receiving the token at the Key Management Server from the second device, the second device being associated with the user identity; generating, at the Key Management Server, a second device key using the user key and a modifying parameter associated with the second device; and sending the second device key from the Key Management Server to the second device.",
+   "claim1_elements": [
+    "A method at a Key Management Server for facilitating authentication or secure communication between a first and second device in a communication network.",
+    "At the Key Management Server, receiving from the first device a request for a token associated with a user identity.",
+    "Sending the requested token and a user key associated with the user identity from the Key Management Server to the first device.",
+    "Receiving the token at the Key Management Server from the second device, the second device being associated with the user identity.",
+    "Generating, at the Key Management Server, a second device key using the user key and a modifying parameter associated with the second device.",
+    "Sending the second device key from the Key Management Server to the second device."
+   ],
+   "truth": [
+    "7987366",
+    "9106409"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7181620",
+     "ref_b": "9184910",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "7181620",
+     "ref_b": "5371796",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "7181620",
+     "ref_b": "5202921",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "7181620",
+     "ref_b": "8291222",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "7181620",
+     "ref_b": "5016276",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "5495533",
+     "ref_b": "9184910",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "5495533",
+     "ref_b": "5371796",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "5495533",
+     "ref_b": "5202921",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "5495533",
+     "ref_b": "8291222",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "5495533",
+     "ref_b": "5016276",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "9331988",
+     "ref_b": "9184910",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "9331988",
+     "ref_b": "5371796",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "9331988",
+     "ref_b": "5202921",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "9331988",
+     "ref_b": "8291222",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "9331988",
+     "ref_b": "5016276",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "9319220",
+     "ref_b": "9184910",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 17,
+     "ref_a": "9319220",
+     "ref_b": "5371796",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 18,
+     "ref_a": "9319220",
+     "ref_b": "5202921",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 19,
+     "ref_a": "9319220",
+     "ref_b": "8291222",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 20,
+     "ref_a": "9319220",
+     "ref_b": "5016276",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 21,
+     "ref_a": "9450927",
+     "ref_b": "9184910",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 22,
+     "ref_a": "9450927",
+     "ref_b": "5371796",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 23,
+     "ref_a": "9450927",
+     "ref_b": "5202921",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 24,
+     "ref_a": "6041123",
+     "ref_b": "9184910",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 25,
+     "ref_a": "6041123",
+     "ref_b": "5371796",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 26,
+     "ref_a": "6041123",
+     "ref_b": "8291222",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14557635",
+   "filing_date": "20141202",
+   "claim_number": "1",
+   "claim": "1. A processing method performed by a system comprising a first processor unit in a first terminal, a second processor unit, and a third processor unit, to enable a user to access sensitive text data from a secure electronic document, the method comprising:\na) the first processor unit obtaining the secure electronic document; b) the first processor unit triggering a display of the secure electronic document on the first terminal; c) the user selecting at least one marker contained in said secure document and viewable by the user on the display; d) on the basis of said selected at least one marker, determining secure data from which it is possible to recover at least one item of sensitive text data; e) the second processor unit obtaining said secure data; f) the second processor unit determining said at least one item of sensitive text data for viewing from said secure data; g) the third processor unit obtaining said at least one item of sensitive text data; and h) the third processor unit triggering the display of said at least one item of sensitive text data; wherein said second processor unit and said third processor unit are distinct from the first processor unit and each of said second processor unit and said third processor unit executes an operating system that is independent from the operating system of the first processor unit.",
+   "claim1_elements": [
+    "E1: A processing method performed by a system comprising a first processor unit in a first terminal, a second processor unit, and a third processor unit, to enable a user to access sensitive text data from a secure electronic document",
+    "E2: a) the first processor unit obtaining the secure electronic document",
+    "E3: b) the first processor unit triggering a display of the secure electronic document on the first terminal",
+    "E4: c) the user selecting at least one marker contained in said secure document and viewable by the user on the display",
+    "E5: d) on the basis of said selected at least one marker, determining secure data from which it is possible to recover at least one item of sensitive text data",
+    "E6: e) the second processor unit obtaining said secure data",
+    "E7: f) the second processor unit determining said at least one item of sensitive text data for viewing from said secure data",
+    "E8: g) the third processor unit obtaining said at least one item of sensitive text data",
+    "E9: h) the third processor unit triggering the display of said at least one item of sensitive text data",
+    "E10: wherein said second processor unit and said third processor unit are distinct from the first processor unit and each of said second processor unit and said third processor unit executes an operating system that is independent from the operating system of the first processor unit"
+   ],
+   "truth": [
+    "8776249",
+    "8873744"
+   ],
+   "combinations": []
+  },
+  {
+   "app_id": "14623767",
+   "filing_date": "20150217",
+   "claim_number": "1",
+   "claim": "1. A method for ciphering protected content communicated between a first device and a plurality of devices over a plurality of channels, said method comprising:\nperforming authentication between the first device and each of said plurality of devices to create two or more shared key and initialization vector pairs allowing the ciphering of the protected content; generating a key stream for each of said channels based on a selected one of said two or more of shared key and initialization vector pairs; maintaining a buffer for each channel, each of said buffer containing the key stream generated for the corresponding channel; and ciphering data incoming on a selected channel using the selected key stream from the buffer corresponding to the selected channel.",
+   "claim1_elements": [
+    "A method for ciphering protected content communicated between a first device and a plurality of devices over a plurality of channels",
+    "performing authentication between the first device and each of said plurality of devices to create two or more shared key and initialization vector pairs allowing the ciphering of the protected content",
+    "generating a key stream for each of said channels based on a selected one of said two or more of shared key and initialization vector pairs",
+    "maintaining a buffer for each channel, each of said buffer containing the key stream generated for the corresponding channel",
+    "ciphering data incoming on a selected channel using the selected key stream from the buffer corresponding to the selected channel."
+   ],
+   "truth": [
+    "7636439",
+    "8345871"
+   ],
+   "combinations": []
+  },
+  {
+   "app_id": "14635265",
+   "filing_date": "20150302",
+   "claim_number": "1",
+   "claim": "1. A computer-implemented method for securing customer data, the method comprising:\nstoring an encrypted first key fragment associated with a master key in a first storage area; storing an encrypted second key fragment associated with the master key in a second storage area distinct from the first storage area, wherein access to the first storage area and to the second storage area is mutually exclusive; based on receiving a request to derive the master key, decrypting the encrypted first key fragment and the encrypted second key fragment to generate decrypted first key fragment and decrypted second key fragment; deriving the master key using the decrypted first key fragment and the decrypted second key fragment; and storing the master key in an in-memory cache.",
+   "claim1_elements": [
+    "storing an encrypted first key fragment associated with a master key in a first storage area",
+    "storing an encrypted second key fragment associated with the master key in a second storage area distinct from the first storage area, wherein access to the first storage area and to the second storage area is mutually exclusive",
+    "based on receiving a request to derive the master key, decrypting the encrypted first key fragment and the encrypted second key fragment to generate decrypted first key fragment and decrypted second key fragment",
+    "deriving the master key using the decrypted first key fragment and the decrypted second key fragment",
+    "storing the master key in an in-memory cache"
+   ],
+   "truth": [
+    "7146009",
+    "8302172"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8565436",
+     "ref_b": "8681982",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "8565436",
+     "ref_b": "8904180",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "8565436",
+     "ref_b": "9143491",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "8565436",
+     "ref_b": "9215249",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "8565436",
+     "ref_b": "8520854",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "8565436",
+     "ref_b": "9195851",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "8565436",
+     "ref_b": "9225696",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "8565436",
+     "ref_b": "9419794",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "8565436",
+     "ref_b": "9369279",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "8565436",
+     "ref_b": "9137017",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "8565436",
+     "ref_b": "9020149",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "8565436",
+     "ref_b": "8515080",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "8565436",
+     "ref_b": "8494169",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "8565436",
+     "ref_b": "6931133",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14675070",
+   "filing_date": "20150331",
+   "claim_number": "1",
+   "claim": "1. A method for execution by one or more processing modules of one or more computing devices of a dispersed storage network (DSN), the method comprises:\ndividing data into a plurality of data units; generating a plurality of encryption keys from a master key associated with the data and a data identifier associated with the data; encrypting the plurality of data units using the plurality of encryption keys to produce a plurality of encrypted data units; sending the plurality of encrypted data units to a first set of storage units of the DSN for storage therein; encoding the master key to produce a plurality of encoded master key units; and sending the plurality of encoded master key units to a second set of storage units of the DSN for storage therein.",
+   "claim1_elements": [
+    "A method for execution by one or more processing modules of one or more computing devices of a dispersed storage network (DSN), the method comprises:",
+    "dividing data into a plurality of data units;",
+    "generating a plurality of encryption keys from a master key associated with the data and a data identifier associated with the data;",
+    "encrypting the plurality of data units using the plurality of encryption keys to produce a plurality of encrypted data units;",
+    "sending the plurality of encrypted data units to a first set of storage units of the DSN for storage therein;",
+    "encoding the master key to produce a plurality of encoded master key units; and",
+    "sending the plurality of encoded master key units to a second set of storage units of the DSN for storage therein."
+   ],
+   "truth": [
+    "6490353",
+    "6748084"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8914669",
+     "ref_b": "9449180",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "8819452",
+     "ref_b": "9449180",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "9330241",
+     "ref_b": "9449180",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "8914669",
+     "ref_b": "9294267",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "8819452",
+     "ref_b": "9294267",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "9330241",
+     "ref_b": "9294267",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "8914669",
+     "ref_b": "9215067",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "8819452",
+     "ref_b": "9215067",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "9330241",
+     "ref_b": "9215067",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "8914669",
+     "ref_b": "9253166",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "8819452",
+     "ref_b": "9253166",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "9330241",
+     "ref_b": "9253166",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "9104691",
+     "ref_b": "9449180",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "9104691",
+     "ref_b": "9294267",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "8914669",
+     "ref_b": "9330241",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "8819452",
+     "ref_b": "9330241",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14689931",
+   "filing_date": "20150417",
+   "claim_number": "21",
+   "claim": "21. A computer implemented method, the method comprising:\nreceiving an availability request from a client; sending an encrypted secret to the client, wherein the encrypted secret includes a secret that is decryptable using a key; receiving a resource request from the client, wherein the resource request includes the secret; after receiving the resource request that includes the secret, caching information about the client.",
+   "claim1_elements": [
+    "E1: receiving an availability request from a client;",
+    "E2: sending an encrypted secret to the client, wherein the encrypted secret includes a secret that is decryptable using a key;",
+    "E3: receiving a resource request from the client, wherein the resource request includes the secret;",
+    "E4: after receiving the resource request that includes the secret, caching information about the client."
+   ],
+   "truth": [
+    "6198824",
+    "6993652"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7395549",
+     "ref_b": "6986040",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "4771461",
+     "ref_b": "5621795",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "4227253",
+     "ref_b": "4771461",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "6198824",
+     "ref_b": "6986040",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "7395549",
+     "ref_b": "7657035",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "4227253",
+     "ref_b": "6986040",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "7395549",
+     "ref_b": "5621795",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "7395549",
+     "ref_b": "5742682",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "6986040",
+     "ref_b": "7421083",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "5202922",
+     "ref_b": "4771461",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "5345506",
+     "ref_b": "4771461",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "5495533",
+     "ref_b": "4771461",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "6198824",
+     "ref_b": "7890634",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "7395549",
+     "ref_b": "6920559",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "7146009",
+     "ref_b": "6986040",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "5202922",
+     "ref_b": "6986040",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 17,
+     "ref_a": "5345506",
+     "ref_b": "6986040",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 18,
+     "ref_a": "5495533",
+     "ref_b": "6986040",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 19,
+     "ref_a": "4288659",
+     "ref_b": "4771461",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 20,
+     "ref_a": "4227253",
+     "ref_b": "6920559",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "app_id": "14812297",
+   "filing_date": "20150729",
+   "claim_number": "1",
+   "claim": "1. A method for a storage system having a plurality of storage nodes and storing a plurality of content data and a plurality of metadata, the method comprising the steps of:\nstoring a first piece of an encryption key in a storage node of the plurality of storage nodes and one or more second pieces of the encryption key in other storage nodes of the plurality of storage nodes; receiving, by the storage node, the one or more second pieces of the encryption key from the other storage nodes; reconstructing, by the storage node, the encryption key by using the first piece of the encryption key and the one or more second pieces of the encryption key; and encrypting, by the storage node, a plurality of search indexes of the plurality of content data and the plurality of metadata by using the reconstructed encryption key.",
+   "claim1_elements": [
+    "E1: A method for a storage system having a plurality of storage nodes and storing content data and metadata, including storing a first piece of an encryption key in one storage node and one or more second pieces in other storage nodes.",
+    "E2: Receiving, by the storage node, the one or more second pieces of the encryption key from the other storage nodes.",
+    "E3: Reconstructing the encryption key using the first piece and the received one or more second pieces.",
+    "E4: Encrypting a plurality of search indexes of the content data and the metadata using the reconstructed encryption key."
+   ],
+   "truth": [
+    "6363481",
+    "6842523"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8457317",
+     "ref_b": "9454673",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 2,
+     "ref_a": "8457317",
+     "ref_b": "9047480",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 3,
+     "ref_a": "8457317",
+     "ref_b": "8874930",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 4,
+     "ref_a": "8457317",
+     "ref_b": "9147079",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 5,
+     "ref_a": "8457317",
+     "ref_b": "9253166",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 6,
+     "ref_a": "8457317",
+     "ref_b": "9338140",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 7,
+     "ref_a": "8745415",
+     "ref_b": "9454673",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 8,
+     "ref_a": "8745415",
+     "ref_b": "9047480",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 9,
+     "ref_a": "8745415",
+     "ref_b": "8874930",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 10,
+     "ref_a": "8745415",
+     "ref_b": "9147079",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 11,
+     "ref_a": "8745415",
+     "ref_b": "9253166",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 12,
+     "ref_a": "9338140",
+     "ref_b": "9454673",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 13,
+     "ref_a": "9338140",
+     "ref_b": "9047480",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 14,
+     "ref_a": "9338140",
+     "ref_b": "8874930",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 15,
+     "ref_a": "9338140",
+     "ref_b": "9147079",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 16,
+     "ref_a": "9338140",
+     "ref_b": "9253166",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 17,
+     "ref_a": "8812875",
+     "ref_b": "9454673",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 18,
+     "ref_a": "8812875",
+     "ref_b": "9047480",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 19,
+     "ref_a": "8812875",
+     "ref_b": "8874930",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    },
+    {
+     "rank": 20,
+     "ref_a": "8812875",
+     "ref_b": "9147079",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true
+    }
+   ]
   }
  ]
 }
