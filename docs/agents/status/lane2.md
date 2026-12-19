@@ -63,7 +63,14 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 
 **Round 1b, README at c4321ce: no findings.** The flip sentences (US7565702 at 309 patents, neither at 618, US8494169 at 927) match `results/2026-12-19/size_steps.md`. `scripts/colab_driver.py`, `make deep CUT=8528` and `make requote` exist as described.
 
-**Round 2:** when the 19 Dec numbers go in. For the size-step table: in `results/2026-12-19/size_steps.md` the 1,199 row estimates 3,841,435 tokens, while `data/corpus_deep.json` says 3,837,012. Both are right: the first is the whole request (corpus plus application and task), the second the corpus alone. Say which one a sentence quotes.
+**Round 2a, README at 6f85b63 (size steps): no findings.** Every cell of the size-step table and every bullet under it matches `results/2026-12-19/size_steps.md`. Checks:
+
+- Billed / estimated, recomputed from the two token columns, gives 0.9958, 0.9994, 0.9992 and 0.9996, as stated. "Within 0.5%": the widest gap is 0.42%, at 309 patents.
+- "1 of 2, 0 of 2, 0 of 1, 0 of 1" match the kept and verified columns.
+- "272 to 511 seconds, did not grow steadily": the steps took 272, 287, 511 and 463 s.
+- The 42 s per full request in `size_steps.md` is 3.85M tokens against the 5.5M tokens-per-minute limit, as stated.
+
+**Round 2b:** when the eval numbers go in. I run `scripts/compare_runs.py` on them first and check the README's "same 40" claim (line 33). For the size-step table: in `results/2026-12-19/size_steps.md` the 1,199 row estimates 3,841,435 tokens, while `data/corpus_deep.json` says 3,837,012. Both are right: the first is the whole request (corpus plus application and task), the second the corpus alone. Say which one a sentence quotes.
 
 Sources used in round 1, for reuse:
 
