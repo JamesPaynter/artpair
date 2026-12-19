@@ -20,6 +20,8 @@ The worked case is application 13330607, *Memory storage apparatus, memory contr
 
 Every square is a patent, and all 1,199 were sent. The request was billed 2,174,361 input tokens. Savant put US8494169, one of the examiner's two references, in its rank 1 pair, beside US7069447. All 13 of that pair's quotes were found word for word in the patent text. It did not propose US7565702, the examiner's other reference. Source: `results/2026-12-16/A-eval.json`.
 
+This is one call at temperature 1. The same application gave a different answer at each deep-corpus size step: US7565702 at 309 patents, neither reference at 618, US8494169 at 927 (`results/2026-12-19/size_steps.md`). One answer on one application can flip between runs.
+
 ### 2. What breaks when the same input is split
 
 We split the input two ways.
@@ -127,7 +129,8 @@ Not in yet. The deep corpus gives every patent the same description cut, 8,528 c
 
 ## Limits
 
-- 25 applications and one run per arm. There is no variance estimate, and the arms cannot be told apart.
+- 25 applications, each run once per arm at temperature 1. There is no variance estimate, and the arms cannot be told apart.
+- A single hit or miss can flip between runs. The size steps show it: application 13330607 named US7565702 at 309 patents, neither examiner reference at 618, and US8494169 at 927, one call each (`results/2026-12-19/size_steps.md`). The input grew at each step, so this is not a pure repeat, but no one answer should be read as stable.
 - Neither arm found the examiner's exact pair for any of the 25 applications.
 - On 16 Dec descriptions stopped at 1,000 characters. A passage deeper in a patent was invisible to both arms.
 - The corpus is a 1,199-patent sample, and 320 of them are examiner-cited art. That makes the search easier than a real one.
@@ -146,7 +149,7 @@ pip install httpx numpy
 make test
 ```
 
-`colab.md` lists the Colab cells that made the runs: clone, install, read `SUBQ_API_KEY` from Colab secrets, then `make dry-run` (no API calls), `make eval` and `make summary`. Identical requests replay from `runs/savant/`, so a rerun costs nothing.
+`colab.md` lists the Colab cells, in order: clone and test, API key and Drive, deep corpus (`make deep CUT=8528`), dry run (no API calls), size steps, both arms in parallel shards, an unsharded replay that writes the eval files and summary, stage 2 quoting, one search, and copying the outputs into `results/`. `scripts/colab_driver.py` is the script that actually ran the 19 Dec size steps and batch in Colab. Identical requests replay from `runs/savant/`, so a rerun costs nothing.
 
 The figures and tables in this file come from:
 
