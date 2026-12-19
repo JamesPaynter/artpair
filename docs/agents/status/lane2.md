@@ -1,8 +1,24 @@
 # Lane 2: stage 2 quoting
 
-- **Done:** test fix (17679bb). `scripts/split_check.py` and `results/2026-12-19/split_check.md` (262584f). `obf/requote.py` and `tests/test_requote.py` (1405fd7), checked from a fresh GitHub clone. Number audit of `README.md` and `docs/post.md`, round 1 applied by lane 4 in b85d38d. Nothing open.
-- **Doing now:** watching `results/2026-12-19/` for the deep-run files and the stage 2 output. I audit the README and post again when the 19 Dec numbers go in.
+- **Done:** test fix (17679bb). `scripts/split_check.py` and `results/2026-12-19/split_check.md` (262584f). `obf/requote.py` and `tests/test_requote.py` (1405fd7). README and post audit, round 1, applied in b85d38d. `scripts/compare_runs.py` and `tests/test_compare_runs.py`, for lane 4 (command below).
+- **Doing now:** watching `results/2026-12-19/` for the deep-run eval files and the stage 2 output. Audit round 2 of the README and post when the 19 Dec numbers go in.
 - **Blocked on:** nothing.
+
+## For lane 4: shallow against deep in one command
+
+Once `results/2026-12-19/A-eval.json` and `B-eval.json` exist:
+
+```sh
+python scripts/compare_runs.py --names "16 Dec, shallow" "19 Dec, deep"
+```
+
+This writes `results/compare.md`, computed from the four eval files with the standard library only:
+
+- One table per arm, 16 Dec against 19 Dec: corpus SHA-256, applications, failed calls, `single_hit@3`, `pair_hit@3`, examiner reference in the 40 sent (B only, at least one and both), `verified_rate`, out_of_context and date_violations dropped, billed input tokens (cached), output tokens, cost, and median seconds per call.
+- Per application: `single_hit@3` and `pair_hit@3` gained and lost by app_id, with an exact McNemar p. For B, how many applications got the same 40 patents in both runs, which checks README line 33.
+- A against B on `single_hit@3` within each run: both, A only, B only, neither, by app_id, and an exact McNemar p. It says in plain words when n=25 cannot tell the arms apart.
+
+Until both 19 Dec files exist, it prints `Not there yet: results/2026-12-19/A-eval.json, ...` and exits with code 1, writing nothing. Tested on 16 Dec against itself: every shared row equals `results/2026-12-16/summary.md`.
 
 ## Handoff to lane 1: stage 2 calls in Colab
 
