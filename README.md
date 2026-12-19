@@ -96,6 +96,7 @@ Codex had a blocking pair on more claims (18 against 12 of 25): Codex alone on 6
 Put your claim in a text file and give its filing date:
 
 ```sh
+pip install httpx numpy
 export SUBQ_API_KEY="<your key>"   # your SubQ API key
 python -m obf.search --claims my_claims.txt --filed 2013-06-11 --title 'Key escrow device' --out report.html
 ```

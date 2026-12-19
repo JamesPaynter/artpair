@@ -11,7 +11,7 @@ ArtPair helps a person find prior art against one patent claim. It looks for pai
 - **On 25 real claims.** 54 pairs block the claim, counting the first 10 pairs per claim, on 14 of the 25 claims.
 - **Against an embedding search that keeps 40 patents.** Level on the first 3 pairs: 22 of 63 block against 20 of 64, and 12 of 25 claims have a blocking pair either way. The pairs are different ones: 43 of the 54 use a patent the embedding search never kept.
 - **When the corpus is split.** In pieces of 40 patents, 3 of the 54 blocking pairs still have both patents in one piece. In pieces of 600, 34 do.
-- **Against a coding agent that searches the same patents as files.** About the same on 12 claims: Codex 17 of 35, Savant 16 of 33. Codex took a median 527 seconds, Savant 211.
+- **Against a coding agent that searches the same patents as files.** About the same on the first 12 claims (on all 25, see the README): Codex 17 of 35, Savant 16 of 33. Codex took a median 527 seconds, Savant 211.
 - **What this does not show.** That the job needs a 4M-token window. A search agent matched it, and a stronger index than ours was not tested. See Limits.
 
 Every number here is repeated below with the file it comes from.
@@ -129,6 +129,8 @@ All 25 eval claims, first 3 pairs per claim, the like-for-like comparison (`resu
 | Savant reads all 1,199, returns pairs only | 22 of 63 (35%) | 12 of 25 |
 | Embedding search keeps 40, Savant chooses pairs from those | 20 of 64 (31%) | 12 of 25 |
 | The examiner's own pair | 5 of 25 (20%) | 5 of 25 |
+
+This section covers the first 12 claims, from `results/2026-12-19/blocks-common.md` as committed in 74aee1c. Codex on all 25 claims is in the README and the current `results/2026-12-19/blocks-common.md` (36 of 71 pairs block, 18 of 25 claims, p = 0.03 against Savant).
 
 A coding agent was also given the corpus. Codex (codex-cli 0.179.0, model gpt-6.3-astra, highest effort) ran in a read-only folder holding the same 1,199 patents as files, with no network, and searched them with its own commands. Its pairs went through the same check on 12 claims (`results/2026-12-19/blocks-common.md`, "PP against D (and B, O)"):
 
