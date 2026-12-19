@@ -1,16 +1,19 @@
 """Draw the results chart and the first two demo figures from the files in results/.
 
 python scripts/chart.py [--case results/2026-12-16] [--app-id 13330607] [--out demo]
-python scripts/chart.py --arm "B: ..." B-eval.json --arm "S: ..." S-eval.json [--common]
-                        --search P-eval.json --slice B-eval.json --app-id ID [--out demo]
+python scripts/chart.py --arm "B: ..." B-eval.requote.json --arm "S: ..." S-eval.requote.json
+                        [--common] --search P-eval.json --picked S-eval.requote.json
+                        --slice B-eval.requote.json --app-id ID [--out demo]
 
 Writes, all from result files and data/corpus.jsonl.gz:
   demo/chart.png          per run and arm: applications with an examiner reference in what
                           was sent, and with one proposed in the top three
   demo/1-one-request.png  the worked case: every patent sent in one request
   demo/2-split.png        the same application through the retriever's 40-patent slice
-With --arm, the chart compares any arms, and the two images show the 40 Savant chose out of the
-whole corpus (--search, a P-eval.json) and the 40 the embedding search chose (--slice).
+With --arm (stage 2 files), the chart compares arms by pairs that block the claim: every claim
+element has a quote that checks out. Image 1 shows the 40 Savant chose out of the whole corpus
+(--search, a P-eval.json) and the blocking pairs the picker made from them (--picked); image 2
+the same for the embedding search's 40 (--slice), with the examiner's patents as context.
 and prints, per run, which applications each arm found an examiner reference for.
 
 matplotlib is needed here only. Nothing in obf/ imports it.
@@ -322,34 +325,50 @@ def reach(apps: list[dict], corpus: list[str]) -> tuple[int, int]:
     return sum(t <= s for t, s in sent), sum(bool(t & s) for t, s in sent)
 
 
-def arms_chart(arms: list[Arm], corpus: list[str], out: Path) -> None:
-    """demo/chart.png for any set of arms: reach of the 40, then what the picker proposed."""
-    measures = ["Both examiner references\nin the patents sent", "At least one examiner\n"
-                "reference in the patents sent", "An examiner reference\nproposed in the top three"]
+def checked(app: dict) -> list[dict]:
+    """Pairs that went through stage 2 (obf.requote)."""
+    return [c for c in app.get("combinations", []) if "verified_v2" in c]
+
+
+def blocking(app: dict) -> list[dict]:
+    """Pairs that block the claim: every element has a stage 2 quote that checks out."""
+    return [c for c in checked(app) if c["verified_v2"]]
+
+
+def block_counts(arm: Arm) -> tuple[int, int, int, int]:
+    """Blocking pairs, pairs checked, applications with a blocking pair, applications."""
+    apps = list(arm.apps.values())
+    return (sum(len(blocking(a)) for a in apps), sum(len(checked(a)) for a in apps),
+            sum(bool(blocking(a)) for a in apps), len(apps))
+
+
+def block_chart(arms: list[Arm], out: Path) -> None:
+    """demo/chart.png: per arm, the share of its pairs that block the claim, and the share of
+    applications with at least one blocking pair."""
+    measures = ["Pairs that block the claim", "Applications with at least\none pair that blocks it"]
     fig, ax = plt.subplots(figsize=(9, 1.6 + 0.9 * len(measures) * len(arms) ** 0.5))
-    height, n = 0.8 / len(arms), len(next(iter(arms)).apps)
+    height = 0.8 / len(arms)
     for slot, arm in enumerate(arms):
-        apps = list(arm.apps.values())
-        values = [*reach(apps, corpus), sum(a.get("single_hit@3", 0) for a in apps)]
+        blocks, pairs, apps_with, n = block_counts(arm)
+        shares = [100 * blocks / pairs if pairs else 0, 100 * apps_with / n if n else 0]
+        labels = [f"{blocks} of {pairs} pairs", f"{apps_with} of {n} applications"]
         ys = [i - 0.4 + height * (slot + 0.5) for i in range(len(measures))]
-        ax.barh(ys, values, height=height * 0.92, color=SLOT[arm.key], label=arm.label)
-        for y, value in zip(ys, values):
-            ax.text(value + 0.15, y, f"{value} of {len(apps)}", va="center", fontsize=8.5, color=INK)
+        ax.barh(ys, shares, height=height * 0.92, color=SLOT.get(arm.key, MUTED), label=arm.label)
+        for y, share, label in zip(ys, shares, labels):
+            ax.text(share + 1, y, f"{share:.0f}%  ({label})", va="center", fontsize=8.5, color=INK)
     ax.set_yticks(range(len(measures)), measures, fontsize=9, color=INK)
     ax.invert_yaxis()
-    ax.set_xlim(0, n * 1.15)
-    ax.set_xlabel(f"Eval applications (of {n})", fontsize=9, color=MUTED)
+    ax.set_xlim(0, 140)
+    ax.set_xticks(range(0, 101, 20))
+    ax.set_xlabel("Percent", fontsize=9, color=MUTED, x=100 / 280)
     style(ax)
-    fig.suptitle("Do the examiner's references reach the picker, and does it propose one?",
-                 x=0.01, ha="left", fontsize=11, color=INK)
+    ax.spines["bottom"].set_bounds(0, 100)
+    fig.suptitle("How many proposed pairs block the claim?", x=0.01, ha="left", fontsize=11,
+                 color=INK)
     fig.legend(loc="upper left", bbox_to_anchor=(0.005, 0.93), ncol=1, frameon=False, fontsize=9)
-    pairs = ", ".join(f"{a.key} {sum(r.get('pair_hit@3', 0) for r in a.apps.values())} of "
-                      f"{len(a.apps)}" for a in arms)
-    same = len({frozenset(a.apps) for a in arms}) == 1
-    scope = f"The same {n} applications in every arm." if same else "Arms cover different applications."
-    fig.text(0.01, 0.01, f"Exact examiner pair in the top three: {pairs}. {scope}"
-             f"\nSource: {', '.join(str(a.path) for a in arms)}.",
-             fontsize=7.5, color=MUTED, va="bottom")
+    fig.text(0.01, 0.01, "A pair blocks the claim when every claim element has a quote from one of "
+             "its two patents that checks out against the patent text (stage 2).\nSource: "
+             f"{', '.join(str(a.path) for a in arms)}.", fontsize=7.5, color=MUTED, va="bottom")
     fig.subplots_adjust(left=0.23, right=0.97, bottom=0.16, top=0.885 - 0.034 * len(arms))
     fig.savefig(out / "chart.png", dpi=200, facecolor="white")
     plt.close(fig)
@@ -357,66 +376,74 @@ def arms_chart(arms: list[Arm], corpus: list[str], out: Path) -> None:
 
 def forty_note(forty: list[str], pn: str, who: str) -> str:
     if pn in forty:
-        return f"examiner's reference,\nrank {forty.index(pn) + 1} of the {len(forty)} {who} chose"
-    return f"examiner's reference,\nnot among the {len(forty)} {who} chose"
+        return f"examiner's patent,\nrank {forty.index(pn) + 1} of the {len(forty)} {who} chose"
+    return f"examiner's patent,\nnot among the {len(forty)} {who} chose"
 
 
-def forty_figure(title: str, lines: list[str], app: dict, who: str, source: Path,
-                 corpus: list[str], out: Path) -> None:
-    """A worked-case grid: the 40 one search step chose out of the corpus, and the answer."""
+def forty_figure(title: str, lines: list[str], app: dict, who: str, source: str,
+                 corpus: list[str], out: Path, show_truth: bool) -> None:
+    """A worked-case grid: the 40 one search step chose, and the patents in blocking pairs.
+    With show_truth, the examiner's patents are marked as context, not as a score."""
     forty = the_forty(app, corpus)
+    in_blocks = {pn for c in blocking(app) for pn in (c["ref_a"], c["ref_b"])}
     keys = [(SENT, f"the {len(forty)} {who} chose"), (NOT_SENT, "not chosen"),
-            (TRUTH, "examiner's reference")]
-    case_figure(title, lines, {"corpus": corpus, "sent": set(forty), "proposed": set(),
-                               "truth": app["truth"]},
-                {pn: forty_note(forty, pn, who) for pn in app["truth"]}, keys, str(source), out)
+            (PROPOSED, "in a pair that blocks the claim")]
+    truth = app["truth"] if show_truth else []
+    if show_truth:
+        keys.append((TRUTH, "examiner's patent (context)"))
+    case_figure(title, lines, {"corpus": corpus, "sent": set(forty), "proposed": in_blocks,
+                               "truth": truth},
+                {pn: forty_note(forty, pn, who) for pn in truth}, keys, source, out)
 
 
-def search_lines(arm: Arm, app: dict, corpus: list[str]) -> list[str]:
-    """Caption for the Savant search step: tokens billed, what came back, across all apps."""
-    both, one = reach(list(arm.apps.values()), corpus)
-    held = len(set(app["truth"]) & set(the_forty(app, corpus)))
+def picker_line(app: dict) -> str:
+    """What the short request did with the 40."""
+    n, k = len(checked(app)), len(blocking(app))
+    return (f"The picker reads only those 40 and proposes {n} pair{'s' * (n != 1)}; {k} block"
+            f"{'s' * (k == 1)} the claim, with a checked quote for every element.")
+
+
+def search_lines(search: dict, picked: dict) -> list[str]:
+    """Caption for image 1: the Savant search call, then the picker on its 40."""
+    usage = search["usage"]
     return [
-        application_line(app),
-        f"All {len(corpus):,} patents go to Savant in one request: "
-        f"{app['usage']['input_tokens']:,} input tokens as billed by the API "
-        f"({app['usage']['cached_tokens']:,} from the prompt cache), {app['seconds']:.0f} seconds.",
-        f"It returns the 40 patents it would rely on, ranked. {held} of the examiner's "
-        f"{len(app['truth'])} references {'is' if held == 1 else 'are'} among them.",
-        f"Across the {len(arm.apps)} applications in this file, Savant's 40 held at least one "
-        f"examiner reference for {one} and both for {both}.",
+        application_line(picked),
+        f"All 1,199 patents go to Savant in one request: {usage['input_tokens']:,} input tokens "
+        f"as billed by the API, {search['seconds']:.0f} seconds. It returns the 40 it would rely on.",
+        picker_line(picked),
     ]
 
 
 def embedding_lines(arm: Arm, app: dict, corpus: list[str]) -> list[str]:
-    """Caption for the embedding search step on the same application."""
+    """Caption for image 2: the embedding 40, the picker, then where the examiner's patents sit."""
     both, one = reach(list(arm.apps.values()), corpus)
     held = len(set(app["truth"]) & set(the_forty(app, corpus)))
     return [
         application_line(app),
         "An embedding search scores every patent on its title, abstract and first 1,500 "
         "characters of claims, and keeps the closest 40.",
-        f"{held} of the examiner's {len(app['truth'])} references "
-        f"{'is' if held == 1 else 'are'} among them. "
-        f"Only these 40 go to the picker.",
-        f"Across the {len(arm.apps)} applications in this file, the embedding 40 held at least "
-        f"one examiner reference for {one} and both for {both}.",
+        picker_line(app),
+        f"Context, not a score: {held} of the examiner's {len(app['truth'])} patents "
+        f"{'is' if held == 1 else 'are'} in this 40. Across all {len(arm.apps)} applications the "
+        f"embedding 40 held at least one for {one} and both for {both}.",
     ]
 
 
 def pipeline(args: argparse.Namespace, corpus: list[str]) -> None:
-    """New arms: chart from --arm files, image 1 from --search, image 2 from --slice."""
+    """New arms: chart from --arm stage 2 files; image 1 from --search and --picked, image 2
+    from --slice (a stage 2 file of the embedding arm)."""
     arms = [load_arm(label, Path(path)) for label, path in args.arm]
-    arms_chart(common(arms) if args.common else arms, corpus, args.out)
-    search, sliced = load_arm("P", args.search), load_arm("B", args.slice)
+    block_chart(common(arms) if args.common else arms, args.out)
+    search, picked = load_arm("P", args.search), load_arm("S", args.picked)
+    sliced = load_arm("B", args.slice)
     forty_figure("1  What was fed to Savant in one request",
-                 search_lines(search, search.apps[args.app_id], corpus),
-                 search.apps[args.app_id], "Savant", args.search, corpus,
-                 args.out / "1-one-request.png")
+                 search_lines(search.apps[args.app_id], picked.apps[args.app_id]),
+                 picked.apps[args.app_id], "Savant", f"{args.search} and {args.picked}", corpus,
+                 args.out / "1-one-request.png", show_truth=False)
     forty_figure("2  The same claim, searched by embeddings instead",
                  embedding_lines(sliced, sliced.apps[args.app_id], corpus),
-                 sliced.apps[args.app_id], "the embedding search", args.slice, corpus,
-                 args.out / "2-split.png")
+                 sliced.apps[args.app_id], "the embedding search", str(args.slice), corpus,
+                 args.out / "2-split.png", show_truth=True)
 
 
 def found(app: dict) -> set[str]:
@@ -448,14 +475,16 @@ def main() -> None:
                         help="an eval file for the chart, labelled 'S: ...'; repeat per arm")
     parser.add_argument("--common", action="store_true",
                         help="chart only the applications present in every --arm file")
-    parser.add_argument("--search", type=Path, help="P-eval.json: Savant's ranked 40, image 1")
+    parser.add_argument("--search", type=Path, help="P-eval.json: the Savant search call, image 1")
+    parser.add_argument("--picked", type=Path,
+                        help="stage 2 file of the picker on Savant's 40 (S), image 1")
     parser.add_argument("--slice", type=Path, help="B-eval.json: the embedding 40, image 2")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     corpus = corpus_numbers()
     if args.arm:
-        if not (args.search and args.slice):
-            raise SystemExit("--arm needs --search and --slice for the two worked-case images")
+        if not (args.search and args.picked and args.slice):
+            raise SystemExit("--arm needs --search, --picked and --slice for the two images")
         pipeline(args, corpus)
         print(f"Wrote chart.png, 1-one-request.png and 2-split.png to {args.out}/")
         return
