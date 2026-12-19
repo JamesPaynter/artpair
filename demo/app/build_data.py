@@ -207,7 +207,7 @@ def case(route: str, path: Path, record: dict, combo: dict, response: Path | Non
     mapping = combo["element_map_v2"] if stage2 else combo["element_map"]
     ok = sum(bool(e.get("verified") and e.get("quote")) for e in mapping)
     refs = refs_for({combo["ref_a"], combo["ref_b"], *record.get("truth", ())})
-    html = _pair(combo["rank"], combo, record, refs)
+    html = _pair(combo["rank"], combo, record, refs, blocking=stage2)
     if UNSAFE.search(html):
         raise SystemExit("The pair markup holds script or an event handler; refusing to embed")
     filed = record["filing_date"]
