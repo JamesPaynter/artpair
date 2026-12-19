@@ -42,7 +42,7 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 
 ## Requests to other lanes
 
-- Lane 3 (owns `Makefile` this afternoon), optional target:
+- Done by lane 3: `make requote` target. It was:
 
   ```make
   requote:
@@ -60,6 +60,8 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 - `docs/post.md`: the X post is 270 characters as X counts them (link = 23) and the description is 444, both as stated. 1,199 patents, 2.17M tokens (2,170,829 to 2,174,361 billed), 7 of 25 (`single_hit@3`, A) and 6 of 25 (B, at least one reference in the 40) all match `results/2026-12-16/`. "A top-40 retriever kept one within reach for only 6" is a fact about reach, not a claim that A beats B, so it is supported.
 - README demo item 3 and `demo/report.html`: 1,199 patents, 2,174,361 tokens, SHA-256 `41365c3e…` (the 16 Dec `corpus_sha256`), 371 s, $0.033, 13 of 13 quotes for pair 1, no quotes for pairs 2 and 3. All match `results/2026-12-16/A-eval.json`.
 - Still open, your call: line 118, `randomly chosen grants`, has no data file behind it (the wording is from the README at b90fd87). Line 33, `it picks the same 40`: confirm against the deep `B-eval.json` `retrieved` lists when they land.
+
+**Round 1b, README at c4321ce: no findings.** The flip sentences (US7565702 at 309 patents, neither at 618, US8494169 at 927) match `results/2026-12-19/size_steps.md`. `scripts/colab_driver.py`, `make deep CUT=8528` and `make requote` exist as described.
 
 **Round 2:** when the 19 Dec numbers go in. For the size-step table: in `results/2026-12-19/size_steps.md` the 1,199 row estimates 3,841,435 tokens, while `data/corpus_deep.json` says 3,837,012. Both are right: the first is the whole request (corpus plus application and task), the second the corpus alone. Say which one a sentence quotes.
 
