@@ -4,7 +4,7 @@
 
 **Lane 1's driver is running; do not start these cells while it goes.**
 
-The 19 Dec run was driven by one background script in Colab, in this order: size steps on 13330607, the whole-corpus arm in 5 shards and the retrieval arm in 3, all in parallel, then one unsharded pass per arm that replays the archive. The cells below run the same steps with the same shard counts. The script itself goes in the last section when lane 1 pushes it.
+The 19 Dec run was driven by one background script in Colab, in this order: size steps on 13330607, the whole-corpus arm in 5 shards and the retrieval arm in 3, all in parallel, then one unsharded pass per arm that replays the archive. The cells below run the same steps with the same shard counts. The script itself is `scripts/colab_driver.py`; the last section lists where it differs from these cells.
 
 Run these cells in order, top to bottom, in a CPU runtime. Before starting, add a Colab secret named `SUBQ_API_KEY` (key icon in the left sidebar) and give this notebook access to it.
 
@@ -64,9 +64,9 @@ print(f"MATCHES the committed {committed[:8]}..." if deep["sha256"] == committed
 !make dry-run SPLIT=eval
 ```
 
-**5. Size steps.** Application 13330607 alone, whole-corpus arm, at 309, 618 and 927 patents, then all 1,199. Each step prints billed input tokens next to the estimate. The 1,199 step is byte for byte the request the full run sends for 13330607, so cell 6 replays it.
+**5. Size steps.** Application 13330607 alone, whole-corpus arm, at 309, 618 and 927 patents, then the full corpus (`N=0`, no limit), as the driver ran them. Each step prints billed input tokens next to the estimate. The full step is byte for byte the request the batch sends for 13330607, so cell 6 replays it.
 
-Stop line: if billed is more than 2% over the estimate, the loop stops before the full call and prints the refit command. After a refit, rerun cell 3's checks and then this cell with `STEPS = (1199,)`.
+Stop line, the driver's rule: the full request is projected as its estimate times the worst billed/estimate ratio so far. If that plus 60,000 tokens of output room is over the 4,000,000-token window, the loop stops before the full call and prints a refit command. After a refit, rerun cell 3 and then this cell with `STEPS = (0,)`.
 
 ```python
 from obf.eval import subset
@@ -74,14 +74,22 @@ from obf.ingest import load_applications, load_corpus, load_truth
 from obf.pack import estimate, pack_subset
 from obf.savant import prompt
 
-STEPS = (309, 618, 927, 1199)
+STEPS = (309, 618, 927, 0)  # 0: no limit, the full corpus
+WINDOW, OUTPUT_ROOM = 4_000_000, 60_000
 APP = "13330607"  # the eval split's 4th application: make size-step runs only it
 patents = load_corpus()  # data/corpus.jsonl, the deep corpus from cell 3
 row = next(r for r in load_truth() if r.app_id == APP)
 app = next(a for a in load_applications() if a.app_id == APP)
-rows = []
+rows, worst = [], 0.0
 for n in STEPS:
-    path = Path(f"runs/eval/A-eval.shard3of4.n{n}.json")
+    est = estimate(prompt(app, pack_subset(subset(patents, set(row.refs), n or len(patents)))))
+    if not n and est * worst + OUTPUT_ROOM > WINDOW:
+        print(f"STOP: the full request projects to {est * worst:,.0f} tokens, no room in the "
+              f"window. Refit with !make deep TARGET="
+              f"{int(3_850_000 * (WINDOW - OUTPUT_ROOM) / (est * worst))} then rerun cell 3 "
+              f"and this cell with STEPS = (0,)")
+        break
+    path = Path(f"runs/eval/A-eval.shard3of4{f'.n{n}' if n else ''}.json")
     path.unlink(missing_ok=True)  # the archived response stays; a rerun replays it
     !make size-step N={n}
     if not path.exists():
@@ -90,17 +98,13 @@ for n in STEPS:
     assert record["app_id"] == APP, record["app_id"]
     if "error" in record:
         raise RuntimeError(f"Step {n} failed: {record['error']}")
-    est = estimate(prompt(app, pack_subset(subset(patents, set(row.refs), n))))
     billed = record["usage"]["input_tokens"]
+    worst = max(worst, billed / est)
     hit = "yes" if record["single_hit@3"] else "no"
-    rows.append(f"| {n:,} | {est:,} | {billed:,} | {billed / est:.4f} | "
+    rows.append(f"| {n or len(patents):,} | {est:,} | {billed:,} | {billed / est:.4f} | "
                 f"{record['seconds']:.0f} | {hit} |")
-    print(f"STEP {n} patents: estimate {est:,}, billed {billed:,}, ratio {billed / est:.4f}")
-    if billed > est * 1.02 and n < 1199:
-        target = int(3_850_000 * est / billed)
-        print(f"STOP: billed is {billed / est - 1:.1%} over the estimate. Refit with "
-              f"!make deep TARGET={target}  then rerun this cell with STEPS = (1199,)")
-        break
+    print(f"STEP {n or len(patents)} patents: estimate {est:,}, billed {billed:,}, "
+          f"ratio {billed / est:.4f}")
 Path("runs/eval/size_steps.md").write_text("\n".join([
     "# Size steps", "",
     f"Application {row.app_id}, whole-corpus arm, deep corpus SHA-256 "
@@ -111,16 +115,16 @@ Path("runs/eval/size_steps.md").write_text("\n".join([
 print(Path("runs/eval/size_steps.md").read_text())
 ```
 
-**6. Both arms, eval split.** Eight processes in the background: the whole-corpus arm in 5 shards and the retrieval arm in 3. Shard `i/n` runs every n-th application from the i-th, packs into its own `runs/pack.shard<i>of<n>/` and writes `runs/eval/<arm>-eval.shard<i>of<n>.json`. The cell returns at once. Logs go to `runs/logs/`.
+**6. Both arms, eval split.** Eight processes in the background: the whole-corpus arm in 5 shards and the retrieval arm in 3. Shard `i/n` runs every n-th application from the i-th, packs into its own `runs/pack.shard<i>of<n>/` and writes `runs/eval/<arm>-eval.shard<i>of<n>.json`. The B shards read the embedding cache that cell 4 filled. The cell returns at once. Logs go to `runs/logs/`, named as the driver named them.
 
 Each shard runs `python3 -m obf.eval --effort high --limit 0 --split eval --condition A|B --shard i/n`.
 
 ```python
 !mkdir -p runs/logs
 for i in range(5):
-    !nohup make eval-a SPLIT=eval SHARD={i}/5 > runs/logs/A-{i}of5.log 2>&1 &
+    !nohup make eval-a SPLIT=eval SHARD={i}/5 > runs/logs/A{i}.log 2>&1 &
 for i in range(3):
-    !nohup make eval-b SPLIT=eval SHARD={i}/3 > runs/logs/B-{i}of3.log 2>&1 &
+    !nohup make eval-b SPLIT=eval SHARD={i}/3 > runs/logs/B{i}.log 2>&1 &
 !sleep 10; pgrep -af "obf.eval" || echo "Nothing running: read runs/logs/"
 ```
 
@@ -136,9 +140,15 @@ while subprocess.run(["pgrep", "-f", "obf.eval"], capture_output=True).returncod
 !tail -n 4 runs/logs/*.log
 ```
 
-**8. Unsharded replay, one pass per arm.** Every call is now archived, so this makes no new calls unless one failed in cell 6. It runs `make eval-a SPLIT=eval` then `make eval-b SPLIT=eval` and writes `runs/eval/A-eval.json`, `B-eval.json` and `summary.md`.
+**8. Unsharded replay, one pass per arm.** As the driver did, it first deletes every attempt folder in `runs/savant/` without a completed response, so this pass retries those calls. Every other call replays from the archive. Then `make eval-a SPLIT=eval` and `make eval-b SPLIT=eval` write `runs/eval/A-eval.json`, `B-eval.json` and `summary.md`.
 
 ```python
+import shutil
+from obf import _completed
+for d in Path("runs/savant").iterdir():
+    if d.is_dir() and not _completed(d / "response.json"):
+        print("retrying", d.name)
+        shutil.rmtree(d)
 !make eval-a SPLIT=eval
 !make eval-b SPLIT=eval
 from IPython.display import Markdown
@@ -159,15 +169,14 @@ Markdown(Path("runs/eval/requote.md").read_text())
 !make search APP=13330607
 ```
 
-**11. Keep the results.** Copies the outputs into `results/2026-12-19/`, saves that folder to Drive and downloads it as a zip. Unzip it into the repository's `results/` and commit.
+**11. Keep the results.** Copies the outputs into `results/2026-12-19/`, saves that folder to Drive and downloads it as a zip. Unzip it into the repository's `results/` and commit. It leaves `results/2026-12-19/size_steps.md` alone: that is lane 1's write-up, with more columns than cell 5's table in `runs/eval/size_steps.md`.
 
 ```python
-import shutil
 out = Path("results/2026-12-19")
 out.mkdir(parents=True, exist_ok=True)
 copies = {f"runs/eval/{name}": name for name in (
-    "summary.md", "A-eval.json", "B-eval.json", "size_steps.md",
-    *(f"A-eval.shard3of4.n{n}.json" for n in (309, 618, 927, 1199)),
+    "summary.md", "A-eval.json", "B-eval.json", "A-eval.shard3of4.json",
+    *(f"A-eval.shard3of4.n{n}.json" for n in (309, 618, 927)),
     "A-eval.requote.json", "B-eval.requote.json", "requote.md")}
 copies["data/corpus_deep.json"] = "corpus_deep.json"
 copies["runs/search/13330607.html"] = "report-13330607.html"
@@ -186,4 +195,9 @@ The 16 Dec run used cells like 1, 2 and 8 on the shallow corpus at commit e6829a
 
 ## The driver: `scripts/colab_driver.py`
 
-Placeholder. Lane 1 pushes the script that ran the 19 Dec batch (`runs/driver.py` in Colab) when its runs end. Until then, cells 5 to 8 are equivalent commands, not a copy of it.
+A copy of `runs/driver.py` as it ran in Colab on 19 Dec, started after the 309-patent step had been launched by hand. Cells 5 to 8 run the same steps in the same order, with the same shard counts and stop rule. Where they differ:
+
+- The driver ran the 618 and 927 steps at the same time. Cell 5 runs them one after the other.
+- The driver estimated each step from the corpus line in its log plus 4,423 tokens for the application and task. Cell 5 builds the exact prompt and estimates that.
+- The driver ran arm B's dry run between starting the A and B shards, to fill the embedding cache. Here cell 4 does it before cell 6.
+- The driver called `python -m obf.eval` directly. The cells call the `make` targets that run the same commands.

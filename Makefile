@@ -7,7 +7,7 @@ EVAL = $(PYTHON) -m obf.eval --effort $(EFFORT) --limit $(LIMIT)
 DESC ?= data/desc_full.jsonl.gz
 TARGET ?= 3850000
 CUT ?= 0
-N ?= 1199
+N ?= 0
 SHARD ?= 0/1
 APP ?= 13330607
 
@@ -38,8 +38,9 @@ eval:
 summary:
 	$(PYTHON) -m obf.eval --summary
 
-# Size step: application 13330607 alone, whole-corpus arm, N patents. It is the 4th of the
-# eval split, so --limit 4 --shard 3/4 runs only it. Writes runs/eval/A-eval.shard3of4.n<N>.json.
+# Size step: application 13330607 alone, whole-corpus arm, N patents (N=0: the full corpus).
+# It is the 4th of the eval split, so --limit 4 --shard 3/4 runs only it. Writes
+# runs/eval/A-eval.shard3of4.n<N>.json, or A-eval.shard3of4.json for N=0.
 size-step:
 	$(PYTHON) -m obf.eval --effort $(EFFORT) --split eval --condition A --limit 4 --shard 3/4 --corpus-limit $(N)
 
