@@ -5,13 +5,18 @@ touches the network.
 """
 
 import gzip
+import io
+import json
 import os
 import re
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
+from obf import search
 from obf.ingest import load_corpus
 from obf.pack import flat, pack_subset
 from obf.report import match, render
@@ -228,6 +233,56 @@ class Workdir(unittest.TestCase):
     def tearDown(self) -> None:
         os.chdir(self.cwd)
         self.tmp.cleanup()
+
+
+def save_run(path: Path, *records: dict) -> Path:
+    run = {"split": "tune", "condition": "A", "model": "subq-savant-1.4"}
+    run.update(corpus_sha256="cd" * 32, corpus_token_estimate=2843299, apps=list(records))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(run), encoding="utf-8")
+    return path
+
+
+class FromRun(Workdir):
+    def test_renders_without_network(self) -> None:
+        path = save_run(Path("runs/eval/A-tune.json"), record())
+        with patch("httpx.stream") as network, redirect_stdout(io.StringIO()):
+            out = search.main(["--from-run", str(path), "--app-id", "13915518"])
+        self.assertEqual(network.call_count, 0)
+        self.assertEqual(out, Path("runs/search/13915518.html"))
+        page = out.read_text(encoding="utf-8")
+        self.assertEqual(page, render(record(), search.from_run(path, "13915518")[1]))
+        self.assertIn("6 patents in one request", page)
+        self.assertIn("cd" * 32, page)  # the run's SHA-256, not the local corpus's
+        self.assertIn("1,000, as billed by the API", page)  # billed, not corpus_token_estimate
+        self.assertNotIn("2,843,299", page)
+        self.assertIn("Information sending system", page)  # 6381331's title, from the corpus
+        for element in ELEMENTS:
+            self.assertIn(element, page)
+        self.assertEqual(marks(page), (5, 4))
+
+    def test_arm_b_and_out(self) -> None:
+        rec = {**record(), "retrieved": ["6009173", "6925182", "7536012", "7747023"]}
+        path = save_run(Path("B-tune.json"), rec)
+        with redirect_stdout(io.StringIO()):
+            first = search.main(["--from-run", str(path), "--app-id", "13915518"])
+            self.assertEqual(first, Path("runs/search/13915518-B.html"))
+            out = search.main(
+                ["--from-run", str(path), "--app-id", "13915518", "--out", "demo/r.html"]
+            )
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("4 patents in one request, retrieved by embedding similarity from 6", page)
+        self.assertIn("not in the patents sent", page)
+
+    def test_refuses_missing_or_failed(self) -> None:
+        failed = {"app_id": "14282150", "error": "Two failed attempts"}
+        path = save_run(Path("A.json"), record(), failed)
+        with self.assertRaisesRegex(SystemExit, "not in"):
+            search.from_run(path, "99999999")
+        with self.assertRaisesRegex(SystemExit, "Two failed attempts"):
+            search.from_run(path, "14282150")
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            search.main(["--from-run", str(path)])
 
 
 if __name__ == "__main__":
