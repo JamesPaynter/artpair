@@ -65,14 +65,6 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
 .doc{flex:1;overflow:auto;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:4px 22px 22px}
 .toggle{border:1px solid var(--ink);background:var(--card);border-radius:6px;padding:10px 14px;font-weight:600;text-align:left}
 .toggle[aria-pressed=true]{background:var(--ink);color:#fff}
-.exam{display:none}.exam.on{display:block}
-.exam ul{list-style:none;margin:10px 0 0;padding:0}
-.exam li{padding:10px 12px;border-radius:6px;margin-bottom:8px;border:2px solid var(--rule);font-size:14px}
-.exam li.found{border-color:var(--ok)}.exam li.missed{border-color:var(--bad)}
-.exam li strong{display:block;font-size:17px;margin-top:2px}
-.exam li.found strong{color:var(--ok)}.exam li.missed strong{color:var(--bad)}
-.exam p{font-size:13px;color:var(--muted);margin:0}
-.exam a{color:inherit;font-weight:600}
 .seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;align-self:flex-start}
 .seg button{border:0;background:var(--card);padding:8px 14px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -115,12 +107,24 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
 .steps th{font-size:12px;color:var(--muted);font-weight:600}.steps td:first-child,.steps th:first-child{text-align:left}
 .steps tr.full td{font-weight:700}#steps p{margin:0;font-size:13px;color:var(--muted)}
 #res-facts{font-size:14px;gap:2px 16px}
-.exam p{font-size:12px;line-height:1.35}.exam li{padding:6px 10px;font-size:12.5px;line-height:1.35;margin-bottom:6px}
-.exam li strong{font-size:15px;margin-top:1px}
 #s-result .right{gap:10px}#s-result .panel{padding:12px 16px}#s-result .replay{margin-top:6px;padding-top:6px}
 .rtable{font-size:17px;width:100%}.rtable td.n{font-size:25px;white-space:nowrap}.rtable th{font-size:14px}
 .rtable th,.rtable td{padding:9px 14px}.note{font-size:17px;margin:14px 0 8px}.repo{font-size:19px;margin:8px 0 4px}
 #v-results .src{margin:0}
+.verdict-box .big-word{font:600 24px/1.2 var(--serif);margin:0 0 6px}
+.verdict-box p{margin:0 0 6px;font-size:14px}.verdict-box.blocks{border:2px solid var(--ok)}.verdict-box.blocks .big-word{color:var(--ok)}
+.verdict-box.stage1{border:2px dashed var(--exam)}.verdict-box.stage1 .big-word{color:var(--exam-ink)}
+.yard{font-size:13px;color:var(--muted);margin:0}.lead{font-size:14px;margin:0 0 10px}
+.pending{font-size:13px;color:var(--exam-ink);border:1px dashed var(--exam);padding:6px 10px;border-radius:4px}
+.kicker.ctx{margin-top:14px}.sizes th{font-size:11.5px;color:var(--muted);text-align:left;font-weight:600}
+.chips span.in-pair{border-left-color:var(--ok);background:#e3f1e6;font-weight:700}
+.verdict li.ctx{color:var(--muted);font-size:13px}
+.btable{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--card);margin-top:6px}
+.btable th,.btable td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.btable th{font-size:12px;color:var(--muted);font-weight:600}.btable td.n{font:600 17px var(--serif);white-space:nowrap}
+.yards{list-style:none;padding:0;margin:10px 0 0;font-size:15px}.yards li{margin:2px 0}
+.interim{font:600 11px var(--mono);background:var(--exam);color:#fff;padding:2px 6px;border-radius:3px;letter-spacing:.04em;vertical-align:1px}
+#s-result .right{gap:10px}#s-result .panel{padding:12px 16px}
 </style>
 </head>
 <body>
@@ -137,8 +141,8 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
   <section class="view" id="v-search">
     <div class="screen" id="s-start">
       <div class="left">
-        <p class="kicker">Prior-art pair search</p>
-        <h1>Which two earlier patents would an examiner combine against this claim?</h1>
+        <p class="kicker">Step 1 · search the whole pile</p>
+        <h1>Find two earlier patents that, read together, disclose every element of this claim.</h1>
         <label for="claim">Claim</label>
         <textarea id="claim" spellcheck="false" placeholder="Paste one claim"></textarea>
         <div class="go">
@@ -162,10 +166,7 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
       <div class="right">
         <div class="panel">
           <p class="kicker">One request</p>
-          <dl class="facts">
-            <dt>Patents sent</dt><dd id="r-patents"></dd>
-            <dt>Tokens sent</dt><dd id="r-tokens"></dd>
-          </dl>
+          <dl class="facts" id="r-facts"></dl>
           <div class="big" id="clock">0:00</div>
           <div class="status" id="r-status"></div>
           <div class="wait"><i id="wait"></i></div>
@@ -176,18 +177,19 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
     </div>
     <div class="screen" id="s-result">
       <div class="left">
+        <p class="kicker">Step 2 · quote every element from the pair, check every quote</p>
         <h2 id="res-title"></h2>
         <p class="strip" id="res-strip"></p>
         <div class="doc" id="doc"></div>
       </div>
       <div class="right">
+        <div class="panel verdict-box" id="verdict"></div>
         <div class="panel">
           <p class="kicker">This search</p>
           <dl class="facts" id="res-facts"></dl>
           <div class="replay" id="res-replay"></div>
         </div>
-        <button class="toggle" id="exam-btn" aria-pressed="false">Show the examiner's pair</button>
-        <div class="panel exam" id="exam"></div>
+        <p class="yard" id="res-yard"></p>
       </div>
     </div>
   </section>
@@ -208,10 +210,11 @@ textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
     <div class="left">
       <p class="kicker" id="res-kicker"></p>
       <h2 id="tbl-title"></h2>
-      <table class="rtable" id="rtable"></table>
+      <table class="btable" id="btable"></table>
+      <p class="src" id="btable-src"></p>
+      <ul class="yards" id="yards"></ul>
       <p class="note" id="note"></p>
       <p class="repo">github.com/JamesPaynter/artpair</p>
-      <p class="src" id="res-src"></p>
     </div>
     <div class="right steps-col">
       <div class="panel" id="steps"></div>
@@ -227,16 +230,16 @@ const D = window.ARTPAIR;
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const nb = (s) => String(s).replace(" ", "\u00a0");
 const CAPTURE = new URLSearchParams(location.search).has("capture");
 const SVGNS = "http://www.w3.org/2000/svg";
 const REPORT_EXTRA = `
 .doc{font:14.5px/1.45 var(--serif,Georgia,serif);color:#17191e}
-h2{font-size:19px;border-bottom:1px solid #999;margin:14px 0 6px;font-weight:500}
-h3{font-size:17px;margin:20px 0 2px}
+h3{font-size:18px;margin:12px 0 2px}
 .legend,.flags{color:#444;font-size:13px;margin:4px 0}
 ul{margin:4px 0 8px;padding-left:20px}
 table{font-size:13px}th,td{padding:5px 7px}
-a{color:inherit}a.exam{background:#fde7b5;outline:2px solid #d98a00;border-radius:2px;text-decoration:none}`;
+a{color:inherit}`;
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -247,14 +250,14 @@ function el(tag, text, cls) {
 
 function facts(dl, rows) {
   dl.replaceChildren();
-  for (const [k, v] of rows) { dl.append(el("dt", k), el("dd", v)); }
+  for (const [k, v] of rows) { if (v !== null) dl.append(el("dt", k), el("dd", v)); }
 }
 
 /* The pile: one square per patent, 40 to a row, in patent-number order, so each row is one
    piece of 40. gap 0 draws one block; a gap cuts it into pieces. */
 function pile(host, opts) {
   const order = D.split.order, per = D.split.piece, size = opts.size, gap = opts.gap;
-  const rows = Math.ceil(order.length / per), labelW = opts.labels ? 30 : 0, tagW = opts.tags ? 120 : 0;
+  const rows = Math.ceil(order.length / per), labelW = opts.labels ? 30 : 0, tagW = opts.tags ? 190 : 0;
   const w = labelW + per * size + tagW, h = rows * size + (rows - 1) * gap;
   const svg = document.createElementNS(SVGNS, "svg");
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
@@ -286,27 +289,35 @@ function pile(host, opts) {
   return { svg, rects, outlines, size, gap, labelW, per };
 }
 
-function tag(p, pn, text, color) {
-  const i = D.split.order.indexOf(pn), r = Math.floor(i / p.per);
-  const t = document.createElementNS(SVGNS, "text");
-  t.setAttribute("x", p.labelW + p.per * p.size + 8); t.setAttribute("y", r * (p.size + p.gap) + p.size - 1.5);
-  t.setAttribute("font-size", p.size * 1.05); t.setAttribute("fill", color); t.setAttribute("font-weight", "600");
-  t.setAttribute("font-family", "Menlo, monospace"); t.textContent = text;
-  p.svg.append(t);
-  return t;
+/* Labels to the right of the rows holding the given patents; patents sharing a row share a label. */
+function tags(p, items) {
+  const byRow = new Map();
+  for (const [pn, text, color] of items) {
+    const r = Math.floor(D.split.order.indexOf(pn) / p.per);
+    if (!byRow.has(r)) byRow.set(r, []);
+    byRow.get(r).push([text, color]);
+  }
+  const out = [];
+  for (const [r, list] of byRow) {
+    let x = p.labelW + p.per * p.size + 8;
+    for (const [text, color] of list) {
+      const t = document.createElementNS(SVGNS, "text");
+      t.setAttribute("x", x); t.setAttribute("y", r * (p.size + p.gap) + p.size - 1.5);
+      t.setAttribute("font-size", p.size * 1.05); t.setAttribute("fill", color); t.setAttribute("font-weight", "600");
+      t.setAttribute("font-family", "Menlo, monospace"); t.textContent = text;
+      p.svg.append(t); out.push(t); x += text.length * p.size * 0.66 + 10;
+    }
+  }
+  return out;
 }
 
 /* ---------- state ---------- */
 const S = { tab: null, which: null, screen: null, filled: null, pressed: null, run: -1, scroll: -1,
-            examiner: null, stage: null, caption: null, pointer: null };
+            stage: null, caption: null, pointer: null };
 let piles = {}, splitTags = [], shadow = null;
 
 function current() { return S.which === "own" && D.own ? D.own : D.main; }
-/* ' on 16 Dec' for the worked case's run, or the archived day of another case when known. */
-function billedDay(c) {
-  const day = c === D.main ? D.run.day : c.started_day;
-  return day ? ` on ${day.replace(" ", "\u00a0")}` : "";
-}
+function pairName(c) { return `US${c.pair.a} + US${c.pair.b}`; }
 
 const App = {
   tab(name) {
@@ -318,15 +329,16 @@ const App = {
   load(which) {
     if (S.which === which) return;
     S.which = which;
-    const c = current();
-    $("sends").replaceChildren("Sends the claim and all ", el("b", `${fmt(c.n_patents)} patents`),
-      " in one request: ", el("b", `${fmt(c.input_tokens)} input tokens`), `, as billed${billedDay(c)}.`);
+    const c = current(), req = c.request;
+    const sends = $("sends"); sends.replaceChildren("Sends the claim and all ", el("b", `${fmt(c.n_patents)} patents`), " in one request");
+    if (req.tokens) sends.append(": ", el("b", `${fmt(req.tokens)} input tokens`), `, as billed${req.day ? ` on ${nb(req.day)}` : ""}.`);
+    else sends.append(".");
     $("go").textContent = `Search ${fmt(c.n_patents)} patents`;
     $("run-title").textContent = c.title;
-    $("r-patents").textContent = fmt(c.n_patents);
-    $("r-tokens").textContent = `${fmt(c.input_tokens)} (billed)`;
-    $("r-replay").textContent = c.label;
-    $("res-replay").textContent = $("r-replay").textContent;
+    facts($("r-facts"), [["Patents sent", fmt(c.n_patents)], ["Tokens sent", req.tokens ? `${fmt(req.tokens)} (billed)` : null]]);
+    $("clock").style.display = req.seconds === null ? "none" : "";
+    $("r-replay").textContent = req.label;
+    $("res-replay").textContent = req.label;
     const list = $("elist"); list.replaceChildren();
     c.elements.forEach((e, i) => {
       const m = /^([A-Za-z]?\d+[a-z]?):\s*(.*)$/s.exec(e);
@@ -334,12 +346,14 @@ const App = {
       li.style.display = "none"; list.append(li);
     });
     $("res-title").textContent = c.title;
-    $("res-strip").textContent = [c.publication, `claim 1`, `filed ${c.filing_date}`, c.app_id && c.publication ? `application ${c.app_id}` : ""].filter(Boolean).join(" · ");
+    $("res-strip").textContent = [c.publication, "claim 1", `filed ${c.filing_date}`, c.publication ? `application ${c.app_id}` : ""].filter(Boolean).join(" · ");
     facts($("res-facts"), [["Searched", `${fmt(c.n_patents)} patents in one request`],
-      ["Tokens in", `${fmt(c.input_tokens)}, as billed`], ["Time", `${Math.round(c.seconds)} s (${c.real_time})`],
-      ["Cost", `US$${c.cost_usd.toFixed(3)}`], ["Model", c.model]]);
-    renderReport(c);
-    S.filled = S.screen = S.examiner = null; S.run = S.scroll = -1;
+      ["Tokens in", req.tokens ? `${fmt(req.tokens)}, as billed` : null],
+      ["Time", req.seconds !== null ? `${Math.round(req.seconds)} s (${req.real_time})` : null],
+      ["Model", c.model || null], ["Pair", `ranked ${c.pair.rank} by ${c.pair.route_label}`]]);
+    renderPair(c);
+    renderVerdict(c);
+    S.filled = S.screen = null; S.run = S.scroll = -1;
   },
   fill(on) {
     if (S.filled === on) return;
@@ -357,48 +371,42 @@ const App = {
     S.screen = name;
     for (const s of document.querySelectorAll(".screen")) s.classList.toggle("on", s.id === `s-${name}`);
   },
-  /* Real seconds of the archived run shown on the clock; elements appear as it runs. */
-  run(seconds) {
-    const c = current(), s = Math.max(0, Math.min(seconds, c.seconds));
-    const key = Math.floor(s * 4);
+  /* Real seconds of the archived request shown on the clock; elements appear as it runs.
+     t runs 0..1 over the replay; the clock shows t times the real time when it is known. */
+  run(t) {
+    const c = current(), total = c.request.seconds, f = Math.max(0, Math.min(1, t));
+    const key = Math.floor(f * 400);
     if (S.run === key) return;
     S.run = key;
-    const done = s >= c.seconds;
-    $("clock").textContent = done ? c.real_time : clockText(s);
-    $("r-status").textContent = done ? "Answer received. Checking each quote against the patent text." : "Waiting for the answer";
-    const shown = Math.min(c.elements.length, Math.ceil((s / (c.seconds * 0.9)) * c.elements.length));
+    const done = f >= 1;
+    if (total !== null) $("clock").textContent = done ? c.request.real_time : clockText(f * total);
+    $("r-status").textContent = done ? "Answer received. Checking each quote against the patent text." : "Reading all the patents in one request";
+    const shown = Math.min(c.elements.length, Math.ceil((f / 0.9) * c.elements.length));
     const items = $("elist").children;
     for (let i = 0; i < items.length; i++) items[i].style.display = i < shown ? "" : "none";
     $("elist").scrollTop = $("elist").scrollHeight;
     $("wait").style.width = done ? "100%" : "22%";
-    $("wait").style.marginLeft = done ? "0" : `${((s * 7) % 100) * 0.78}%`;
+    $("wait").style.marginLeft = done ? "0" : `${((f * 60) % 1) * 78}%`;
   },
   scroll(px) {
     const y = Math.round(px);
     if (S.scroll === y) return;
     S.scroll = y; $("doc").scrollTop = y;
   },
-  examiner(on) {
-    if (S.examiner === on) return;
-    S.examiner = on;
-    $("exam-btn").setAttribute("aria-pressed", String(on));
-    $("exam-btn").textContent = on ? "✓ Showing the examiner's pair" : "Show the examiner's pair";
-    $("exam").classList.toggle("on", on);
-    const truth = new Set(current().truth.map((pn) => `US${pn}`));
-    if (shadow) for (const a of shadow.querySelectorAll("a")) a.classList.toggle("exam", on && truth.has(a.textContent));
-  },
   stage(n) {
     if (S.stage === n) return;
     S.stage = n;
-    const p = piles.split, m = D.main, sent = new Set(D.retrieval.sent.map((x) => x.pn));
+    const p = piles.split, m = D.main, sent = new Set((D.retrieval ? D.retrieval.sent : []).map((x) => x.pn));
+    const pair = [m.pair.a, m.pair.b];
     for (const [pn, q] of p.rects) {
-      const isExam = m.truth.includes(pn), isSent = sent.has(pn);
-      q.setAttribute("fill", n >= 1 && isExam ? "var(--exam)" : n >= 2 && isSent ? "var(--pick)" : "var(--dot)");
+      const fill = n >= 1 && pair.includes(pn) ? "var(--ok)" : n >= 1 && m.truth.includes(pn) ? "var(--exam)"
+        : n >= 2 && sent.has(pn) ? "var(--pick)" : "var(--dot)";
+      q.setAttribute("fill", fill);
     }
-    for (const [r, box] of p.outlines) box.setAttribute("stroke", "none");
-    if (n >= 1) for (const pn of m.truth) {
-      const r = Math.floor(D.split.order.indexOf(pn) / p.per);
-      p.outlines.get(r).setAttribute("stroke", "var(--exam)"); p.outlines.get(r).setAttribute("stroke-width", "1.5");
+    for (const box of p.outlines.values()) box.setAttribute("stroke", "none");
+    if (n >= 1) for (const pn of pair) {
+      const box = p.outlines.get(Math.floor(D.split.order.indexOf(pn) / p.per));
+      box.setAttribute("stroke", "var(--ok)"); box.setAttribute("stroke-width", "1.5");
     }
     splitTags.forEach((t) => t.setAttribute("visibility", n >= 1 ? "visible" : "hidden"));
     $("p-pieces").style.display = n === 2 ? "none" : "";
@@ -406,7 +414,8 @@ const App = {
     $("p-retrieval").style.display = n === 2 ? "" : "none";
     $("seg-pieces").setAttribute("aria-pressed", String(n <= 1));
     $("seg-retrieval").setAttribute("aria-pressed", String(n === 2));
-    $("split-legend").querySelector(".lg-pick").style.visibility = n >= 2 ? "visible" : "hidden";
+    for (const x of document.querySelectorAll(".lg-1")) x.style.visibility = n >= 1 ? "visible" : "hidden";
+    for (const x of document.querySelectorAll(".lg-2")) x.style.visibility = n >= 2 ? "visible" : "hidden";
   },
   caption(text) {
     if (S.caption === text) return;
@@ -428,93 +437,142 @@ const App = {
   },
   /* Centre of a named control, for the video's pointer. */
   anchor(name) {
-    const sel = { claim: "#claim", go: "#go", exam: "#exam-btn", retrieval: "#seg-retrieval",
+    const sel = { claim: "#claim", go: "#go", retrieval: "#seg-retrieval",
                   search: '[data-tab="search"]', split: '[data-tab="split"]', results: '[data-tab="results"]' }[name];
     const r = document.querySelector(sel).getBoundingClientRect();
     return { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height / 2 };
   },
-  /* Scroll offset that brings the end of pair 1's table to the bottom of the report pane. */
+  /* Scroll offset that brings the end of the pair's table to the bottom of the report pane. */
   pairEnd() {
-    const pair = shadow && shadow.querySelector("section.pair");
-    if (!pair) return 0;
-    const doc = $("doc"), box = doc.getBoundingClientRect(), r = pair.getBoundingClientRect();
-    return Math.max(0, r.bottom - box.top + doc.scrollTop - doc.clientHeight + 16);
+    const table = shadow && shadow.querySelector("section.pair table");
+    if (!table) return 0;
+    const doc = $("doc"), box = doc.getBoundingClientRect(), r = table.getBoundingClientRect();
+    return Math.max(0, r.bottom - box.top + doc.scrollTop - doc.clientHeight + 12);
   },
 };
 
-function renderReport(c) {
+function renderPair(c) {
   const host = $("doc");
   if (!host.shadowRoot) host.attachShadow({ mode: "open" });
   shadow = host.shadowRoot;
-  // report parts come from obf.report.render, which escapes every string it is given
-  shadow.innerHTML = `<style>${D.report_style}${REPORT_EXTRA}</style><div class="doc">${c.report.pairs}</div>`;
-  const exam = $("exam");
-  exam.innerHTML = c.report.truth || "";
-  const h2 = exam.querySelector("h2");
-  if (h2) { const k = el("p", "The examiner's pair", "kicker"); h2.replaceWith(k); }
-  for (const li of exam.querySelectorAll("li")) {
-    const s = li.querySelector("strong");
-    li.classList.add(s && s.textContent.startsWith("not proposed") ? "missed" : "found");
+  // pair_html is obf.report's own pair markup, which escapes every string it is given
+  shadow.innerHTML = `<style>${D.report_style}${REPORT_EXTRA}</style><div class="doc"><p class="legend"></p>${c.pair_html}</div>`;
+  shadow.querySelector("p.legend").textContent = D.legend;
+}
+
+function renderVerdict(c) {
+  const box = $("verdict"), p = c.pair;
+  box.replaceChildren();
+  box.classList.toggle("blocks", p.blocks);
+  box.classList.toggle("stage1", !p.blocks);
+  if (p.blocks) {
+    box.append(el("p", "Blocks the claim", "big-word"),
+      el("p", `Every one of the ${p.elements} elements has a quote from US${p.a} or US${p.b} that checks out word for word against the patent text (stage 2).`));
+  } else if (p.stage === 1) {
+    box.append(el("p", "Stage 1 quotes only", "big-word"),
+      el("p", `${p.checked} of ${p.elements} quotes found word for word by the ${p.day} one-request run. Stage 2 has not checked this pair, so it does not count as blocking.`));
+  } else {
+    box.append(el("p", "Does not block", "big-word"),
+      el("p", `${p.checked} of ${p.elements} elements have a checked quote (stage 2).`));
   }
-  $("exam-btn").style.display = c.truth.length ? "" : "none";
+  box.append(el("p", p.file, "src"));
+  const yard = $("res-yard"); yard.replaceChildren();
+  if (D.coverage) yard.append(`Yardstick: the examiner's own pair passes the same check for ${D.coverage.O[0]} of ${D.coverage.O[1]} applications. `, el("span", D.coverage.source, "src"));
 }
 
 /* ---------- static views ---------- */
 function buildSplit() {
-  const m = D.main, row = D.split.rows.find((r) => r.size === D.split.piece);
-  const whole = D.split.rows.find((r) => r.pieces === 1);
-  $("split-title").textContent = `The same ${fmt(D.split.order.length)} patents, cut into ${row.pieces} pieces of ${D.split.piece}`;
+  const m = D.main, ctx = D.split.context.find((r) => r.size === D.split.piece);
+  $("split-title").textContent = `The same ${fmt(D.split.order.length)} patents, cut into ${ctx.pieces} pieces of ${D.split.piece}`;
   piles.split = pile($("pile-split"), { size: 12, gap: 3.6, labels: true, tags: true });
-  splitTags = m.truth.map((pn) => tag(piles.split, pn, `US${pn}`, "var(--exam-ink)"));
+  splitTags = tags(piles.split, [[m.pair.a, `US${m.pair.a}`, "var(--ok)"], [m.pair.b, `US${m.pair.b}`, "var(--ok)"],
+    ...m.truth.filter((pn) => pn !== m.pair.a && pn !== m.pair.b).map((pn) => [pn, `US${pn}`, "var(--exam-ink)"])]);
   const lg = $("split-legend");
   const item = (color, text, cls) => { const s = el("span", null, cls); const i = el("i"); i.style.background = color; s.append(i, text); return s; };
-  lg.append(item("var(--dot)", "one patent"), item("var(--exam)", `the examiner's two references for ${m.app_id}`),
-    item("var(--pick)", `the ${D.retrieval.sent.length} that retrieval sent for the same claim`, "lg-pick"));
-  const pieces = $("p-pieces");
-  pieces.append(el("p", `Pieces of ${D.split.piece}`, "kicker"));
-  const stat = el("div", null, "stat"); stat.append(`${row.together} of ${row.pairs}`); pieces.append(stat);
-  pieces.append(el("p", `test applications where both of the examiner's references fall in the same piece`));
+  const pairWord = m.pair.blocks ? "the pair that blocks the claim" : "the pair from the result screen";
+  lg.append(item("var(--dot)", "one patent"), item("var(--ok)", pairWord, "lg-1"),
+    item("var(--exam)", `context: the examiner's pair for ${m.app_id}`, "lg-1"));
+  if (D.retrieval) lg.append(item("var(--pick)", `the ${D.retrieval.sent.length} the retriever sent for the same claim`, "lg-2"));
+  buildPieces(ctx);
+  buildRetrieval();
+}
+
+function buildPieces(ctx) {
+  const box = $("p-pieces"), m = D.main;
+  const rowOf = (pn) => Math.floor(D.split.order.indexOf(pn) / D.split.piece) + 1;
+  box.append(el("p", `Pieces of ${D.split.piece}`, "kicker"));
+  const same = rowOf(m.pair.a) === rowOf(m.pair.b);
+  box.append(el("p", `This pair: rows ${rowOf(m.pair.a)} and ${rowOf(m.pair.b)}. ${same ? "One piece holds both." : "No single piece holds both."}`, "lead"));
+  const arms = D.split.arms.filter((a) => a.rows.length);
+  if (arms.length) {
+    const t = el("table", null, "sizes");
+    const head = el("tr"); head.append(el("th", "Blocking pairs"), el("th", `in one piece of ${D.split.piece}`), el("th", "whole pile"));
+    t.append(head);
+    for (const a of arms) {
+      const r40 = a.rows.find((r) => r.size === D.split.piece), all = a.rows[a.rows.length - 1];
+      const tr = el("tr"); tr.append(el("td", a.name), el("td", r40 ? r40.together : ""), el("td", all.together)); t.append(tr);
+    }
+    box.append(t);
+  } else {
+    box.append(el("p", "Blocking-pair tables: not in split_check.md yet.", "pending"));
+  }
+  box.append(el("p", "Context, not a score: the examiner's own pairs in one piece", "kicker ctx"));
   const t = el("table", null, "sizes");
-  for (const r of D.split.rows) {
+  for (const r of D.split.context) {
     const tr = el("tr", null, r.size === D.split.piece ? "this" : "");
     const bar = el("div", null, "bar2"); const fill = el("i"); fill.style.width = `${(100 * r.together) / r.pairs}%`; bar.append(fill);
     const cell = el("td", null, "barcell"); cell.append(bar);
-    tr.append(el("td", r.pieces === 1 ? `whole pile` : `pieces of ${fmt(r.size)}`), cell, el("td", `${r.together} of ${r.pairs}`));
+    tr.append(el("td", r.pieces === 1 ? "whole pile" : `pieces of ${fmt(r.size)}`), cell, el("td", `${r.together} of ${r.pairs}`));
     t.append(tr);
   }
-  pieces.append(t, el("p", "results/2026-12-19/split_check.md", "src"));
-  const ret = $("p-retrieval"), b = D.retrieval;
-  ret.append(el("p", `Retrieval for ${m.app_id}`, "kicker"));
-  ret.append(el("p", `The ${b.sent.length} patents most like this claim, out of ${fmt(b.corpus)}:`));
+  box.append(t, el("p", D.split.source, "src"));
+}
+
+function buildRetrieval() {
+  const box = $("p-retrieval"), m = D.main, b = D.retrieval;
+  if (!b) { box.append(el("p", "No retriever file for this application.", "pending")); return; }
+  box.append(el("p", `The retriever, for ${m.app_id}`, "kicker"));
+  box.append(el("p", `The ${b.sent.length} patents an embedding search ranks closest to the claim, out of ${fmt(b.corpus)}:`));
   const chips = el("div", null, "chips");
-  for (const x of b.sent) { const s = el("span", x.pn); s.title = x.title; chips.append(s); }
-  ret.append(chips);
+  for (const x of b.sent) {
+    const s = el("span", x.pn, [m.pair.a, m.pair.b].includes(x.pn) ? "in-pair" : ""); s.title = x.title; chips.append(s);
+  }
+  box.append(chips);
   const v = el("ul", null, "verdict");
-  for (const pn of m.truth) {
-    const li = el("li"); const ok = b.truth_sent.includes(pn);
-    li.append(el("span", `US${pn}, examiner's reference`), el("span", ok ? "in the 40" : `not in the ${b.sent.length}`, ok ? "yes" : "no"));
+  const sent = new Set(b.sent.map((x) => x.pn));
+  for (const pn of [m.pair.a, m.pair.b]) {
+    const li = el("li"); const ok = sent.has(pn);
+    li.append(el("span", `US${pn}, this pair`), el("span", ok ? `in the ${b.sent.length}` : `not in the ${b.sent.length}`, ok ? "yes" : "no"));
     v.append(li);
   }
-  ret.append(v, el("p", `${D.run.folder}/B-eval.json`, "src"));
+  for (const pn of m.truth.filter((x) => x !== m.pair.a && x !== m.pair.b)) {
+    const li = el("li", null, "ctx"); li.append(el("span", `US${pn}, examiner's pair (context)`), el("span", sent.has(pn) ? `in the ${b.sent.length}` : `not in the ${b.sent.length}`));
+    v.append(li);
+  }
+  box.append(v, el("p", b.source, "src"));
 }
 
 function buildResults() {
-  const A = D.arms.A, B = D.arms.B;
-  $("res-kicker").textContent = `The ${D.run.day} run`;
-  $("tbl-title").textContent = `${A.applications} test applications, each searched both ways`;
-  const t = $("rtable");
-  const head = el("tr"); head.append(el("th", ""), el("th", "Whole pile, one request"), el("th", `Top ${D.retrieval.sent.length} by retrieval`));
-  t.append(head);
-  const of = (k, arm) => `${arm[k]} of ${arm.applications}`;
-  const rows = [
-    ["Proposed one of the examiner's two references in its top three", of("single", A), of("single", B)],
-    ["Proposed the examiner's exact pair", of("pair", A), of("pair", B)],
-    ["Both of the examiner's references were in what was sent", of("both_sent", A), of("both_sent", B)],
-    ["Cost per application", `US$${A.cost_per_app.toFixed(3)}`, `US$${B.cost_per_app.toFixed(3)}`],
-  ];
-  for (const r of rows) { const tr = el("tr"); tr.append(el("td", r[0]), el("td", r[1], "n"), el("td", r[2], "n")); t.append(tr); }
+  const t = D.blocking;
+  $("res-kicker").textContent = "The score: pairs that block the claim";
+  $("tbl-title").textContent = "Every element quoted from the pair, every quote checked against the patent text";
+  if (t) {
+    if (t.interim) { const badge = el("span", "interim", "interim"); $("res-kicker").append(" ", badge); }
+    const head = el("tr"); for (const h of t.head) head.append(el("th", h));
+    $("btable").append(head);
+    for (const r of t.rows) { const tr = el("tr"); r.forEach((c, i) => tr.append(el("td", c, i ? "n" : ""))); $("btable").append(tr); }
+    $("btable-src").textContent = `${t.source}${t.read ? ` (${t.read})` : ""}`;
+  } else {
+    $("btable-src").textContent = "No blocking table in results/2026-12-19 yet.";
+  }
+  const y = $("yards");
+  if (D.coverage) {
+    const c = D.coverage;
+    y.append(el("li", `The retriever route on all 25 applications: ${c.B[0]} of ${c.B[1]} pairs block.`),
+      el("li", `Yardstick: the examiner's own pair passes the same check for ${c.O[0]} of ${c.O[1]}.`),
+      el("li", c.source, "src"));
+  }
   $("note").textContent = D.note;
-  $("res-src").textContent = `${D.run.folder}/A-eval.json and B-eval.json`;
   buildSteps();
 }
 
@@ -544,25 +602,24 @@ function buildStart() {
   const add = (label, which) => { const b = el("button", label); b.onclick = () => { App.load(which); App.fill(true); }; pick.append(b); };
   add(`Use application ${D.main.app_id} (archived run)`, "main");
   if (D.own) add("Use the claim from outside the test set (archived run)", "own");
+  $("mode").textContent = D.interim ? "replay · interim data" : "replay";
 }
 
 /* ---------- interactive replay (not used by the video, which drives App directly) ---------- */
 const REPLAY_S = 20;
 let raf = 0;
 function startReplay() {
-  const c = current();
-  if ($("claim").value.trim() !== c.claim.trim()) {
-    const match = D.own && $("claim").value.trim() === D.own.claim.trim() ? "own" : $("claim").value.trim() === D.main.claim.trim() ? "main" : null;
-    if (!match) { $("msg").textContent = "This page replays archived runs only. For a new claim run: python -m obf.search --claims FILE --filed YYYY-MM-DD"; return; }
-    App.load(match); App.fill(true);
-  }
+  const typed = $("claim").value.trim();
+  const which = D.own && typed === D.own.claim.trim() ? "own" : typed === D.main.claim.trim() ? "main" : null;
+  if (!which) { $("msg").textContent = "This page replays archived runs only. For a new claim run: python -m obf.search --claims FILE --filed YYYY-MM-DD"; return; }
+  App.load(which); App.fill(true);
   $("msg").textContent = "";
   App.screen("running");
-  const t0 = performance.now(), rate = current().seconds / REPLAY_S;
+  const t0 = performance.now();
   const step = (now) => {
-    const s = ((now - t0) / 1000) * rate;
-    App.run(s);
-    if (s < current().seconds + rate * 1.5) raf = requestAnimationFrame(step);
+    const f = (now - t0) / 1000 / REPLAY_S;
+    App.run(f);
+    if (f < 1.08) raf = requestAnimationFrame(step);
     else { App.screen("result"); App.scroll(0); }
   };
   cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
@@ -571,7 +628,6 @@ function startReplay() {
 function wire() {
   for (const b of document.querySelectorAll(".tab")) b.onclick = () => App.tab(b.dataset.tab);
   $("go").onclick = startReplay;
-  $("exam-btn").onclick = () => App.examiner(!S.examiner);
   $("seg-pieces").onclick = () => App.stage(1);
   $("seg-retrieval").onclick = () => App.stage(2);
   $("claim").oninput = () => { S.filled = null; };
@@ -579,7 +635,7 @@ function wire() {
 
 buildStart(); buildSplit(); buildResults();
 if (CAPTURE) document.documentElement.classList.add("capture");
-App.tab("search"); App.load("main"); App.screen("start"); App.fill(false); App.examiner(false); App.stage(CAPTURE ? 0 : 1); App.run(0);
+App.tab("search"); App.load("main"); App.screen("start"); App.fill(false); App.stage(CAPTURE ? 0 : 1); App.run(0);
 wire();
 window.App = App;
 </script>
