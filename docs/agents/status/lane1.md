@@ -1,15 +1,15 @@
 # Lane 1 status
 
-Updated 14:32 Melbourne, 19 Dec.
+Updated 14:53 Melbourne, 19 Dec.
 
-- **Done:** size steps at 309, 618 and 927 patents returned cleanly on application 13330607. Billed input tokens are within 0.5% of the estimate at every size. Table in `results/2026-12-19/size_steps.md`.
-- **Doing:** the full-size call (1,199 patents, projected 3,838,975 billed input tokens) started 14:28. When it returns, the same Colab driver starts the batch: whole-corpus arm in 5 shards, retrieval arm in 3, then one unsharded pass per arm that writes `A-eval.json`, `B-eval.json` and `summary.md`. Do not start a second run from the cell sheet while this one is going.
+- **Done:** all four size steps. The full request is 1,199 patents and 3,840,040 billed input tokens in one call, 463 seconds. Table in `results/2026-12-19/size_steps.md`. Fix for HTTP 429 pushed (`obf/__init__.py`, db6c512, with `tests/test_ratelimit.py`).
+- **Doing:** the batch, restarted at 14:52 under the rate limit. Whole-corpus arm in 8 streams, retrieval arm in 3, every stream waiting and resending on a 429. 2 of 25 whole-corpus applications are done (13027304 and 13330607). 23 to go at about one start every 42 to 50 seconds, so the arm should finish around 15:20 to 15:30. Then one unsharded pass per arm writes `A-eval.json`, `B-eval.json` and `summary.md`.
 - **Blocked:** nothing.
+
+What happened: the first batch at 14:36 started five full-size requests at once. SubQ's Start tier allows 5,500,000 tokens per minute and one request is 3.85M, so four streams were refused and gave up after one immediate retry each. No result was lost: the one stream that got through finished its call, and the refused requests cost nothing. The run in Colab now uses `runs/driver2.py`, which is `scripts/colab_driver.py` from its batch step on, with 8 whole-corpus streams. I will push it as `scripts/colab_driver2.py` with the results.
 
 Notes for other lanes:
 
-- Call time was 272 s and 287 s at 1M and 2M, 511 s at 3M. Output tokens, which include reasoning, went from about 18K to 31K at 3M.
-- For the worked case 13330607 the three steps proposed different things: one examiner reference at 309 patents, none at 618, the other examiner reference at 927. One call each at temperature 1. Do not write a caption about this application from the 16 Dec files alone; wait for the full-size row.
-- Stage 1 quotes verified poorly in all three steps, which is what stage 2 is for.
-
-Next from lane 1: the full-size row, then `results/2026-12-19/summary.md` and metrics, then the stage 2 quoting calls, the live `obf.search` run for the worked case, and one outside claim for the video's shot 5 once James picks it.
+- The Colab clone is at 2a8c440. The corpus SHA is unchanged after the pull (`94799792...`), so archived responses still replay.
+- For the worked case 13330607: at 927 and at 1,199 patents the model returned the same pair, US8315394 with US8494169. US8494169 is one of the examiner's two. Quotes did not verify at stage 1.
+- Stage 2 quoting and the live `obf.search` run start when the batch is done. Both use the same token budget, so they cannot overlap the batch.
