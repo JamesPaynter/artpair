@@ -13,9 +13,9 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 14:44) |
+| Lane | Status (as of 14:47) |
 | --- | --- |
-| 1 runs | Size steps 1M to 3M billed within 0.5% of the estimate. Parallel shards hit HTTP 429 (tokens-per-minute limit); `obf.post` now waits and resends on 429 (db6c512, 39 tests pass). Lane 1 is restarting the jobs from Colab. Eval numbers were expected 15:20 to 15:40; the 429 queueing may push that later. **Nobody starts a second run while it goes.** |
+| 1 runs | All four size steps in: the full request is 1,199 patents, 3,840,040 billed input tokens, 463 s (5f89743). Batch restarted 14:45 under the 5.5M tokens-per-minute limit: A in 8 streams, B in 3, 2 of 25 A done. A expected 15:10 to 15:20, then the replay writes the eval files. Stage 2 and the live search come after the batch (same token budget). |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
@@ -42,7 +42,7 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 | 2 | 1 | stage-2 quoting calls, cells in `status/lane2.md` | ready to run |
 | 3 | 1 | one live `obf.search --app-id` run for demo item 3 | ready to run |
 | 3 | 1 | one run sheet in `colab.md`, top to bottom | open |
-| 1 | 4 | `results/2026-12-19/size_steps.md` | 2 of 4 steps in (75e1687) |
+| 1 | 4 | `results/2026-12-19/size_steps.md` | all 4 steps in (5f89743) |
 | 1 | 4 | `results/2026-12-19/` summary and eval files | open, driver running |
 | user | 5 | a real claim from outside the 97 applications, with its filing date, for shot 5 | open |
 | 1 | 5 | the Savant run on that claim, so the app has a real second case | waits on the claim |
