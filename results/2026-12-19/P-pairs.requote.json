@@ -1,0 +1,1032 @@
+{
+ "split": "eval",
+ "condition": "A",
+ "note": "Pairs returned by the whole-corpus pick request (P). Claim elements from arm B stage 1. The condition field is only a label.",
+ "apps": [
+  {
+   "app_id": "13027304",
+   "filing_date": "20110215",
+   "claim_number": "1",
+   "claim": "1. An electronic device configured for encrypted data transfer with a smart card under a trust key, the electronic device comprising:\nat least one secured portion, wherein the electronic device is configured for performing a key exchange algorithm with the smart card for establishing the trust key for the encrypted data transfer between the electronic device and the smart card; and wherein the electronic device is configured for storing the trust key in the secured portion of the electronic device.",
+   "claim1_elements": [
+    "An electronic device configured for encrypted data transfer with a smart card under a trust key, the electronic device comprising:",
+    "at least one secured portion,",
+    "wherein the electronic device is configured for performing a key exchange algorithm with the smart card",
+    "for establishing the trust key for the encrypted data transfer between the electronic device and the smart card; and",
+    "wherein the electronic device is configured for storing the trust key in the secured portion of the electronic device."
+   ],
+   "truth": [
+    "6385317",
+    "7552343"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7010688",
+     "ref_b": "7697691",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "An electronic device configured for encrypted data transfer with a smart card under a trust key, the electronic device comprising:",
+       "ref": "7010688",
+       "quote": "The IC card transmits back to the roadside equipment the random digit after encrypting it with a secret key Kicc.",
+       "verified": false
+      },
+      {
+       "element": "at least one secured portion,",
+       "ref": "7697691",
+       "quote": "TPM 115 comprises a processor with a small amount of on-chip memory encapsulated within a package.",
+       "verified": true
+      },
+      {
+       "element": "wherein the electronic device is configured for performing a key exchange algorithm with the smart card",
+       "ref": "7010688",
+       "quote": "the system-end equipment and the user-end equipment generate their respective random digits individually, exchange the information with each other as separate secret information",
+       "verified": true
+      },
+      {
+       "element": "for establishing the trust key for the encrypted data transfer between the electronic device and the smart card; and",
+       "ref": "7010688",
+       "quote": "share the same secret information particular to said system-end equipment and said user-end equipment by combining said generated random digits",
+       "verified": true
+      },
+      {
+       "element": "wherein the electronic device is configured for storing the trust key in the secured portion of the electronic device.",
+       "ref": "7697691",
+       "quote": "the device decrypts the encrypted keyblob using the symmetric key SKEY, to yield DPpri and DPpri Digest, and stores these values in its non-volatile storage",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 27992,
+      "cached_tokens": 0,
+      "output_tokens": 8479,
+      "reasoning_tokens": 8128
+     },
+     "cost_usd_v2": 0.007039,
+     "seconds_v2": 73.818,
+     "run_v2": "runs/savant/Q-A-13027304-r1-d36cbeebf070694c"
+    },
+    {
+     "rank": 2,
+     "ref_a": "7010688",
+     "ref_b": "7254706",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "An electronic device configured for encrypted data transfer with a smart card under a trust key, the electronic device comprising:",
+       "ref": "7010688",
+       "quote": "the IC card transmits back to the roadside equipment the random digit after encrypting it with a secret key Kicc.",
+       "verified": true
+      },
+      {
+       "element": "at least one secured portion,",
+       "ref": "7254706",
+       "quote": "the smartcard includes an embedded secure processor",
+       "verified": true
+      },
+      {
+       "element": "wherein the electronic device is configured for performing a key exchange algorithm with the smart card",
+       "ref": "7010688",
+       "quote": "exchange with each other individually held secret information",
+       "verified": true
+      },
+      {
+       "element": "for establishing the trust key for the encrypted data transfer between the electronic device and the smart card; and",
+       "ref": "7010688",
+       "quote": "This secret information is identical to the secret information of the user-end equipment 1 produced in the step (8), and named a common key.",
+       "verified": true
+      },
+      {
+       "element": "wherein the electronic device is configured for storing the trust key in the secured portion of the electronic device.",
+       "ref": "7254706",
+       "quote": "store a private key in such a manner that the private key can only be accessed by a secure processor embedded in the smartcard",
+       "verified": true
+      }
+     ],
+     "verified_v2": true,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 24070,
+      "cached_tokens": 0,
+      "output_tokens": 4904,
+      "reasoning_tokens": 4623
+     },
+     "cost_usd_v2": 0.004859,
+     "seconds_v2": 44.746,
+     "run_v2": "runs/savant/Q-A-13027304-r2-7742dce65429b144"
+    },
+    {
+     "rank": 3,
+     "ref_a": "7570763",
+     "ref_b": "7506165",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [],
+     "verified_v2": false,
+     "not_disclosed": null,
+     "error_v2": "Unusable answer in runs/savant/Q-A-13027304-r3-244942cc7278b295/response.json (expected {element_map: [5 entries]}). Delete it to retry"
+    }
+   ]
+  },
+  {
+   "app_id": "13091343",
+   "filing_date": "20110421",
+   "claim_number": "1",
+   "claim": "1. A method for verifying Cryptographically Generated Address (CGA) signature, comprising:\nreceiving a message sent by a CGA address owner, wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message, the first RSA public key binds one or more second public keys, and a part protected by the first RSA public key signature includes the one or more second public keys; verifying the first RSA public key signature according to the message; extracting the second public key, and verifying the second public key signature.",
+   "claim1_elements": [
+    "A method for verifying Cryptographically Generated Address (CGA) signature, comprising: receiving a message sent by a CGA address owner",
+    "wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message",
+    "the first RSA public key binds one or more second public keys",
+    "and a part protected by the first RSA public key signature includes the one or more second public keys",
+    "verifying the first RSA public key signature according to the message",
+    "extracting the second public key",
+    "and verifying the second public key signature"
+   ],
+   "truth": [
+    "7496347",
+    "8098823"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8098823",
+     "ref_b": "7814316",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A method for verifying Cryptographically Generated Address (CGA) signature, comprising: receiving a message sent by a CGA address owner",
+       "ref": "8098823",
+       "quote": "receiving in an electronic device the message claiming the right to use the multi-key address",
+       "verified": true
+      },
+      {
+       "element": "wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "the first RSA public key binds one or more second public keys",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and a part protected by the first RSA public key signature includes the one or more second public keys",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "verifying the first RSA public key signature according to the message",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "extracting the second public key",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and verifying the second public key signature",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 6,
+     "usage_v2": {
+      "input_tokens": 15708,
+      "cached_tokens": 0,
+      "output_tokens": 1858,
+      "reasoning_tokens": 1535
+     },
+     "cost_usd_v2": 0.0025,
+     "seconds_v2": 20.275,
+     "run_v2": "runs/savant/Q-A-13091343-r1-4e603c64057e9f58"
+    },
+    {
+     "rank": 2,
+     "ref_a": "8098823",
+     "ref_b": "8325924",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A method for verifying Cryptographically Generated Address (CGA) signature, comprising: receiving a message sent by a CGA address owner",
+       "ref": "8098823",
+       "quote": "receiving in an electronic device the message claiming the right to use the multi-key address",
+       "verified": true
+      },
+      {
+       "element": "wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "the first RSA public key binds one or more second public keys",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and a part protected by the first RSA public key signature includes the one or more second public keys",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "verifying the first RSA public key signature according to the message",
+       "ref": "8098823",
+       "quote": "the receiving device checks signature sig using public keys",
+       "verified": true
+      },
+      {
+       "element": "extracting the second public key",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and verifying the second public key signature",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 5,
+     "usage_v2": {
+      "input_tokens": 16174,
+      "cached_tokens": 0,
+      "output_tokens": 5215,
+      "reasoning_tokens": 4891
+     },
+     "cost_usd_v2": 0.004225,
+     "seconds_v2": 51.754,
+     "run_v2": "runs/savant/Q-A-13091343-r2-f76b833da51439b8"
+    },
+    {
+     "rank": 3,
+     "ref_a": "8098823",
+     "ref_b": "7181620",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A method for verifying Cryptographically Generated Address (CGA) signature, comprising: receiving a message sent by a CGA address owner",
+       "ref": "8098823",
+       "quote": "receiving in an electronic device the message claiming the right to use the multi-key address",
+       "verified": true
+      },
+      {
+       "element": "wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "the first RSA public key binds one or more second public keys",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and a part protected by the first RSA public key signature includes the one or more second public keys",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "verifying the first RSA public key signature according to the message",
+       "ref": "8098823",
+       "quote": "the receiving device checks signature sig using public keys pk 1 -pk n using a multi-key verification function VERIFY",
+       "verified": true
+      },
+      {
+       "element": "extracting the second public key",
+       "ref": "8098823",
+       "quote": "calculating the cid using the public keys transmitted in the message",
+       "verified": true
+      },
+      {
+       "element": "and verifying the second public key signature",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 4,
+     "usage_v2": {
+      "input_tokens": 20799,
+      "cached_tokens": 0,
+      "output_tokens": 7755,
+      "reasoning_tokens": 7400
+     },
+     "cost_usd_v2": 0.005957,
+     "seconds_v2": 72.079,
+     "run_v2": "runs/savant/Q-A-13091343-r3-6aaa19f83c89e82e"
+    }
+   ]
+  },
+  {
+   "app_id": "13275027",
+   "filing_date": "20111017",
+   "claim_number": "6",
+   "claim": "6. A computer-implemented method of formatting data at a device capable of providing optional data confidentiality and optional data authenticity, the method comprising:\nobtaining message data m and nonce data N, wherein a value M encoded in the nonce data N indicates a length of an authentication tag, wherein the nonce data N comprises an identification of a security level, wherein the security level inhibits or invokes data confidentiality, and wherein the security level inhibits or invokes data authenticity; and generating an output based on the message data m and the nonce data N, wherein the output comprises the authentication tag if the security level invokes data authenticity, and wherein the output comprises encrypted data if the security level invokes data confidentiality.",
+   "claim1_elements": [
+    "A computer-implemented method of formatting data at a device capable of providing optional data confidentiality and optional data authenticity",
+    "obtaining message data m and nonce data N",
+    "wherein a value M encoded in the nonce data N indicates a length of an authentication tag",
+    "wherein the nonce data N comprises an identification of a security level",
+    "wherein the security level inhibits or invokes data confidentiality",
+    "wherein the security level inhibits or invokes data authenticity",
+    "generating an output based on the message data m and the nonce data N",
+    "wherein the output comprises the authentication tag if the security level invokes data authenticity",
+    "wherein the output comprises encrypted data if the security level invokes data confidentiality"
+   ],
+   "truth": [
+    "6986046",
+    "7539866"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8862866",
+     "ref_b": "7200232",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A computer-implemented method of formatting data at a device capable of providing optional data confidentiality and optional data authenticity",
+       "ref": "8862866",
+       "quote": "the security level indicating whether to provide encryption for the individual frame and whether to provide integrity for the individual frame",
+       "verified": true
+      },
+      {
+       "element": "obtaining message data m and nonce data N",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein a value M encoded in the nonce data N indicates a length of an authentication tag",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the nonce data N comprises an identification of a security level",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the security level inhibits or invokes data confidentiality",
+       "ref": "8862866",
+       "quote": "the one or more security mode bits are used to indicate whether encryption is on or off",
+       "verified": true
+      },
+      {
+       "element": "wherein the security level inhibits or invokes data authenticity",
+       "ref": "8862866",
+       "quote": "If the security level includes authentication, then the correspondent 12 signs the data at step 108.",
+       "verified": false
+      },
+      {
+       "element": "generating an output based on the message data m and the nonce data N",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the output comprises the authentication tag if the security level invokes data authenticity",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the output comprises encrypted data if the security level invokes data confidentiality",
+       "ref": "8862866",
+       "quote": "If the security level includes encryption, then the correspondent 12 encrypts the data at step 106.",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 5,
+     "usage_v2": {
+      "input_tokens": 25867,
+      "cached_tokens": 21504,
+      "output_tokens": 10407,
+      "reasoning_tokens": 9974
+     },
+     "cost_usd_v2": 0.005855,
+     "seconds_v2": 114.69,
+     "run_v2": "runs/savant/Q-A-13275027-r1-e7847bdd7ab0dfec"
+    },
+    {
+     "rank": 2,
+     "ref_a": "8862866",
+     "ref_b": "7224803",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A computer-implemented method of formatting data at a device capable of providing optional data confidentiality and optional data authenticity",
+       "ref": "8862866",
+       "quote": "the security level indicating whether to provide encryption for the individual frame and whether to provide integrity for the individual frame",
+       "verified": true
+      },
+      {
+       "element": "obtaining message data m and nonce data N",
+       "ref": "7224803",
+       "quote": "for said plaintext attached with an integrity check value (ICV) and adding said initialization vector thereto",
+       "verified": true
+      },
+      {
+       "element": "wherein a value M encoded in the nonce data N indicates a length of an authentication tag",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the nonce data N comprises an identification of a security level",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the security level inhibits or invokes data confidentiality",
+       "ref": "8862866",
+       "quote": "the one or more security mode bits are used to indicate whether encryption is on or off",
+       "verified": true
+      },
+      {
+       "element": "wherein the security level inhibits or invokes data authenticity",
+       "ref": "8862866",
+       "quote": "the integrity level bits indicate which of at least four integrity levels is utilized",
+       "verified": true
+      },
+      {
+       "element": "generating an output based on the message data m and the nonce data N",
+       "ref": "7224803",
+       "quote": "executing an exclusive OR (XOR) operation with said key sequence for said plaintext attached with an integrity check value (ICV) and adding said initialization vector",
+       "verified": true
+      },
+      {
+       "element": "wherein the output comprises the authentication tag if the security level invokes data authenticity",
+       "ref": "8862866",
+       "quote": "signing the header and data for each individual frame according to said security level for the frame",
+       "verified": true
+      },
+      {
+       "element": "wherein the output comprises encrypted data if the security level invokes data confidentiality",
+       "ref": "8862866",
+       "quote": "encrypting the data for each individual frame according to said security level for the frame",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 2,
+     "usage_v2": {
+      "input_tokens": 8637,
+      "cached_tokens": 0,
+      "output_tokens": 10845,
+      "reasoning_tokens": 10337
+     },
+     "cost_usd_v2": 0.006286,
+     "seconds_v2": 127.767,
+     "run_v2": "runs/savant/Q-A-13275027-r2-8f209dba41af3b61"
+    }
+   ]
+  },
+  {
+   "app_id": "13330607",
+   "filing_date": "20111219",
+   "claim_number": "1",
+   "claim": "1. A memory storage apparatus, comprising:\na connector, coupled to a host system; a rewritable non-volatile memory module; and a memory controller, coupled to the connector and the rewritable non-volatile memory module, wherein the memory controller receives a user password from the host system, uses a first unit to transform the user password into a first data stream and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream, wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module, wherein the memory controller receives a password to be verified from the host system, uses the first unit to transform the password to be verified into a second data stream, and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream, wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module and determines whether the cipher text to be verified is the same to the predetermined cipher text, wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated.",
+   "claim1_elements": [
+    "A memory storage apparatus, comprising: a connector, coupled to a host system;",
+    "a rewritable non-volatile memory module; and",
+    "a memory controller, coupled to the connector and the rewritable non-volatile memory module,",
+    "wherein the memory controller receives a user password from the host system,",
+    "uses a first unit to transform the user password into a first data stream",
+    "and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream,",
+    "wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module,",
+    "wherein the memory controller receives a password to be verified from the host system,",
+    "uses the first unit to transform the password to be verified into a second data stream,",
+    "and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream,",
+    "wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module",
+    "and determines whether the cipher text to be verified is the same to the predetermined cipher text,",
+    "wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated."
+   ],
+   "truth": [
+    "7565702",
+    "8494169"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7337320",
+     "ref_b": "7565702",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A memory storage apparatus, comprising: a connector, coupled to a host system;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a rewritable non-volatile memory module; and",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a memory controller, coupled to the connector and the rewritable non-volatile memory module,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the memory controller receives a user password from the host system,",
+       "ref": "7565702",
+       "quote": "receiving a user id and user password from one of the plurality of users",
+       "verified": true
+      },
+      {
+       "element": "uses a first unit to transform the user password into a first data stream",
+       "ref": "7565702",
+       "quote": "a hashing operation 304 hashes the given user's password to create a hash value.",
+       "verified": true
+      },
+      {
+       "element": "and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream,",
+       "ref": "7565702",
+       "quote": "An encryption operation 306 then produce a user key by encrypting the master key using the hash value produced in operation 304.",
+       "verified": false
+      },
+      {
+       "element": "wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module,",
+       "ref": "7565702",
+       "quote": "storing data encrypted using the master key",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller receives a password to be verified from the host system,",
+       "ref": "7565702",
+       "quote": "receiving a user id and user password from one of the plurality of users",
+       "verified": true
+      },
+      {
+       "element": "uses the first unit to transform the password to be verified into a second data stream,",
+       "ref": "7565702",
+       "quote": "hashing the received password to produce a hash value",
+       "verified": true
+      },
+      {
+       "element": "and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream,",
+       "ref": "7565702",
+       "quote": "decrypting the selected user key using the hash value to reproduce the master key",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module",
+       "ref": "7565702",
+       "quote": "uses the user id to retrieve a user key comprising an encrypted version of the master key",
+       "verified": true
+      },
+      {
+       "element": "and determines whether the cipher text to be verified is the same to the predetermined cipher text,",
+       "ref": "7565702",
+       "quote": "determines if the decrypt operation 512 was successful in decrypting the user key to produce the master key",
+       "verified": true
+      },
+      {
+       "element": "wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated.",
+       "ref": "7565702",
+       "quote": "if the user inputs the proper user id and password, the user key will be decrypted to form the original master key.",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 20652,
+      "cached_tokens": 0,
+      "output_tokens": 12385,
+      "reasoning_tokens": 11642
+     },
+     "cost_usd_v2": 0.008258,
+     "seconds_v2": 162.37,
+     "run_v2": "runs/savant/Q-A-13330607-r1-d2429ca52354909b"
+    },
+    {
+     "rank": 2,
+     "ref_a": "7506367",
+     "ref_b": "7565702",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A memory storage apparatus, comprising: a connector, coupled to a host system;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a rewritable non-volatile memory module; and",
+       "ref": "7506367",
+       "quote": "The internal storage unit 21 is implemented using a flash memory inside the IC chip",
+       "verified": true
+      },
+      {
+       "element": "a memory controller, coupled to the connector and the rewritable non-volatile memory module,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the memory controller receives a user password from the host system,",
+       "ref": "7565702",
+       "quote": "receiving a user id and user password from one of the plurality of users",
+       "verified": true
+      },
+      {
+       "element": "uses a first unit to transform the user password into a first data stream",
+       "ref": "7565702",
+       "quote": "hashing operation 304 hashes the given user's password to create a hash value",
+       "verified": true
+      },
+      {
+       "element": "and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream,",
+       "ref": "7565702",
+       "quote": "encrypts the master key using the hash value (H i ) as an encryption key, to produce an encrypted master key",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the memory controller receives a password to be verified from the host system,",
+       "ref": "7565702",
+       "quote": "The data access module 112 receives a user id 222 and a user password 224 for an authorized user 116.",
+       "verified": false
+      },
+      {
+       "element": "uses the first unit to transform the password to be verified into a second data stream,",
+       "ref": "7565702",
+       "quote": "The hashing module 410 receives the user password and produces as an output a hash value (H i ).",
+       "verified": true
+      },
+      {
+       "element": "and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and determines whether the cipher text to be verified is the same to the predetermined cipher text,",
+       "ref": "7565702",
+       "quote": "integrity check comprises decrypting the user key for comparison to the master key",
+       "verified": true
+      },
+      {
+       "element": "wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated.",
+       "ref": "7565702",
+       "quote": "if the user inputs the proper user id and password, the user key will be decrypted to form the original master key.",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 5,
+     "usage_v2": {
+      "input_tokens": 21439,
+      "cached_tokens": 0,
+      "output_tokens": 9157,
+      "reasoning_tokens": 8410
+     },
+     "cost_usd_v2": 0.006722,
+     "seconds_v2": 104.94,
+     "run_v2": "runs/savant/Q-A-13330607-r2-90c9a9d1b2d71c23"
+    },
+    {
+     "rank": 3,
+     "ref_a": "7716496",
+     "ref_b": "7200232",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "A memory storage apparatus, comprising: a connector, coupled to a host system;",
+       "ref": "7716496",
+       "quote": "The data storage apparatus 100 comprises an FC interface 110",
+       "verified": true
+      },
+      {
+       "element": "a rewritable non-volatile memory module; and",
+       "ref": "7716496",
+       "quote": "data storage areas 101 and 102",
+       "verified": true
+      },
+      {
+       "element": "a memory controller, coupled to the connector and the rewritable non-volatile memory module,",
+       "ref": "7716496",
+       "quote": "a data transmission management module 120 that manages data transmission between the data storage area and the FC interface",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller receives a user password from the host system,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "uses a first unit to transform the user password into a first data stream",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream,",
+       "ref": "7200232",
+       "quote": "F i =P i ^A i , C i =( F i *B i )^ F i−1",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module,",
+       "ref": "7716496",
+       "quote": "the encrypted data is stored in the data storage area 101",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller receives a password to be verified from the host system,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "uses the first unit to transform the password to be verified into a second data stream,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream,",
+       "ref": "7200232",
+       "quote": "F i =P i ^A i , C i =( F i *B i )^ F i−1",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module",
+       "ref": "7716496",
+       "quote": "Data read from the data storage area 101 at a read request from the computer 10 is decrypted by the encryption/decryption module 199",
+       "verified": true
+      },
+      {
+       "element": "and determines whether the cipher text to be verified is the same to the predetermined cipher text,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated.",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 6,
+     "usage_v2": {
+      "input_tokens": 36145,
+      "cached_tokens": 0,
+      "output_tokens": 16938,
+      "reasoning_tokens": 16247
+     },
+     "cost_usd_v2": 0.012084,
+     "seconds_v2": 189.324,
+     "run_v2": "runs/savant/Q-A-13330607-r3-f0dc483809217815"
+    }
+   ]
+  },
+  {
+   "app_id": "13444483",
+   "filing_date": "20120411",
+   "claim_number": "1",
+   "claim": "1. A method for distributing media data, comprising steps performed by a sending data processing system of:\nsending a degraded version of the media data to a recipient; and responsive to confirming an identity of the recipient, sending a subsequent version of the media data to the recipient, wherein the subsequent version of the media data includes data portions from the media data that were removed from the media data in forming the degraded version of the media data.",
+   "claim1_elements": [
+    "sending a degraded version of the media data",
+    "to a recipient",
+    "confirming an identity of the recipient",
+    "responsive to confirming the identity",
+    "sending a subsequent version of the media data to the recipient",
+    "wherein the subsequent version of the media data includes data portions from the media data that were removed from the media data in forming the degraded version of the media data"
+   ],
+   "truth": [
+    "7251832",
+    "8024578"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7522724",
+     "ref_b": "7353204",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "sending a degraded version of the media data",
+       "ref": "7522724",
+       "quote": "a smaller subset of the whole bit stream produces representations at a lower quality, resolution, etc.",
+       "verified": true
+      },
+      {
+       "element": "to a recipient",
+       "ref": "7522724",
+       "quote": "to one or more of the client devices 104, 106",
+       "verified": false
+      },
+      {
+       "element": "confirming an identity of the recipient",
+       "ref": "7353204",
+       "quote": "verifying the Recipient's signature that signed the SignedReceipt using the Recipient's public key",
+       "verified": true
+      },
+      {
+       "element": "responsive to confirming the identity",
+       "ref": "7353204",
+       "quote": "If all these verifications are successful, the Remailer 3 sends the Signed Receipt to the Sender and sends the SymmetricKey to the Recipient 2.",
+       "verified": false
+      },
+      {
+       "element": "sending a subsequent version of the media data to the recipient",
+       "ref": "7522724",
+       "quote": "a user may subscribe to receive a maximum of m0×m1×... logic units",
+       "verified": false
+      },
+      {
+       "element": "wherein the subsequent version of the media data includes data portions from the media data that were removed from the media data in forming the degraded version of the media data",
+       "ref": "7522724",
+       "quote": "logic units (2, 0), (2, 1) and (2, 2) are removed from the hypercube 310 to produce the first subscription level logical model 320.",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 27615,
+      "cached_tokens": 0,
+      "output_tokens": 10389,
+      "reasoning_tokens": 10009
+     },
+     "cost_usd_v2": 0.007956,
+     "seconds_v2": 116.484,
+     "run_v2": "runs/savant/Q-A-13444483-r1-deae719ccbe52772"
+    },
+    {
+     "rank": 2,
+     "ref_a": "7313236",
+     "ref_b": "7353204",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [
+      {
+       "element": "sending a degraded version of the media data",
+       "ref": "7313236",
+       "quote": "the access unit encoded at a low bandwidth is provided to a client device with limited bandwidth capability",
+       "verified": true
+      },
+      {
+       "element": "to a recipient",
+       "ref": "7353204",
+       "quote": "sending the encrypted message to an intended recipient without the symmetric key",
+       "verified": true
+      },
+      {
+       "element": "confirming an identity of the recipient",
+       "ref": "7353204",
+       "quote": "verifying the certified receipt, including verifying a signature of the intended recipient",
+       "verified": true
+      },
+      {
+       "element": "responsive to confirming the identity",
+       "ref": "7353204",
+       "quote": "after verifying the certified receipt, forwarding the certified receipt to the sender; and forwarding the symmetric key to the intended recipient",
+       "verified": true
+      },
+      {
+       "element": "sending a subsequent version of the media data to the recipient",
+       "ref": "7313236",
+       "quote": "The encoded bitstreams are sent to a stream thinner, which dynamically decides which descriptions will be sent over the network to the clients.",
+       "verified": true
+      },
+      {
+       "element": "wherein the subsequent version of the media data includes data portions from the media data that were removed from the media data in forming the degraded version of the media data",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 1,
+     "usage_v2": {
+      "input_tokens": 26009,
+      "cached_tokens": 0,
+      "output_tokens": 4547,
+      "reasoning_tokens": 4220
+     },
+     "cost_usd_v2": 0.004874,
+     "seconds_v2": 37.967,
+     "run_v2": "runs/savant/Q-A-13444483-r2-ca77ef4d529e1bc9"
+    },
+    {
+     "rank": 3,
+     "ref_a": "8307458",
+     "ref_b": "7353204",
+     "element_map": [],
+     "verified": false,
+     "date_violation": false,
+     "in_context": true,
+     "element_map_v2": [],
+     "verified_v2": false,
+     "not_disclosed": null,
+     "error_v2": "Unusable answer in runs/savant/Q-A-13444483-r3-68fddd3037a6eefd/response.json (expected {element_map: [6 entries]}). Delete it to retry"
+    }
+   ]
+  }
+ ],
+ "requote": {
+  "model": "subq-savant-1.4",
+  "effort": "high",
+  "top": 3,
+  "description_cut": 120000
+ },
+ "metrics_v2": {
+  "combinations_checked": 14,
+  "failed": 2,
+  "verified_v1": 0,
+  "verified_v2": 1,
+  "verified_rate_v1": 0.0,
+  "verified_rate_v2": 0.0714,
+  "quotes_given": 63,
+  "quotes_verified": 54,
+  "elements": 100,
+  "not_disclosed": 37,
+  "elements_disclosed_mean": 5.25,
+  "elements_mean": 8.3333,
+  "input_tokens": 271107,
+  "cached_tokens": 21504,
+  "output_tokens": 102879,
+  "reasoning_tokens": 97416,
+  "cost_usd": 0.0766
+ }
+}

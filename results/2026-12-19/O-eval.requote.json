@@ -1,0 +1,2211 @@
+{
+ "split": "eval",
+ "condition": "A",
+ "note": "Yardstick: the examiner's own pair for each application, with the claim elements from the retrieval arm's stage 1 answer. Not a model proposal. condition is set to A only because the stage 2 tool needs an arm label.",
+ "model": "subq-savant-1.4",
+ "effort": "high",
+ "corpus_sha256": "947997927b8c8963b04b3891398255f7a9ff4c2aeb468272140236897be3b7dd",
+ "apps": [
+  {
+   "app_id": "13027304",
+   "publication": "US20120042170A1",
+   "title": "Device and method for establishing secure trust key",
+   "filing_date": "20110215",
+   "claim_number": "1",
+   "claim": "1. An electronic device configured for encrypted data transfer with a smart card under a trust key, the electronic device comprising:\nat least one secured portion, wherein the electronic device is configured for performing a key exchange algorithm with the smart card for establishing the trust key for the encrypted data transfer between the electronic device and the smart card; and wherein the electronic device is configured for storing the trust key in the secured portion of the electronic device.",
+   "truth": [
+    "6385317",
+    "7552343"
+   ],
+   "claim1_elements": [
+    "An electronic device configured for encrypted data transfer with a smart card under a trust key, the electronic device comprising:",
+    "at least one secured portion,",
+    "wherein the electronic device is configured for performing a key exchange algorithm with the smart card",
+    "for establishing the trust key for the encrypted data transfer between the electronic device and the smart card; and",
+    "wherein the electronic device is configured for storing the trust key in the secured portion of the electronic device."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6385317",
+     "ref_b": "7552343",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "An electronic device configured for encrypted data transfer with a smart card under a trust key, the electronic device comprising:",
+       "ref": "6385317",
+       "quote": "A decoder for a pay TV system, comprising a conditional access module and a smart card",
+       "verified": true
+      },
+      {
+       "element": "at least one secured portion,",
+       "ref": "7552343",
+       "quote": "an unscrambling module disposed on a dedicated hardware part of an integrated circuit",
+       "verified": true
+      },
+      {
+       "element": "wherein the electronic device is configured for performing a key exchange algorithm with the smart card",
+       "ref": "6385317",
+       "quote": "a first device generates a random key (Ci) and transfers said key to a second device in a first message encrypted using a public key",
+       "verified": true
+      },
+      {
+       "element": "for establishing the trust key for the encrypted data transfer between the electronic device and the smart card; and",
+       "ref": "6385317",
+       "quote": "wherein said random key (Ci) is used to encrypt and decrypt transmissions from said second to said first device",
+       "verified": true
+      },
+      {
+       "element": "wherein the electronic device is configured for storing the trust key in the secured portion of the electronic device.",
+       "ref": "7552343",
+       "quote": "a read only memory disposed on said dedicated hardware part for storing a secret key",
+       "verified": true
+      }
+     ],
+     "verified_v2": true,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 12752,
+      "cached_tokens": 0,
+      "output_tokens": 4825,
+      "reasoning_tokens": 4503
+     },
+     "cost_usd_v2": 0.003688,
+     "seconds_v2": 39.792,
+     "run_v2": "runs/savant/Q-A-13027304-r1-f4d6c17f1362c418"
+    }
+   ]
+  },
+  {
+   "app_id": "13091343",
+   "publication": "US20110197072A1",
+   "title": "Method and apparatus for verifying cga signature",
+   "filing_date": "20110421",
+   "claim_number": "1",
+   "claim": "1. A method for verifying Cryptographically Generated Address (CGA) signature, comprising:\nreceiving a message sent by a CGA address owner, wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message, the first RSA public key binds one or more second public keys, and a part protected by the first RSA public key signature includes the one or more second public keys; verifying the first RSA public key signature according to the message; extracting the second public key, and verifying the second public key signature.",
+   "truth": [
+    "7496347",
+    "8098823"
+   ],
+   "claim1_elements": [
+    "A method for verifying Cryptographically Generated Address (CGA) signature, comprising: receiving a message sent by a CGA address owner",
+    "wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message",
+    "the first RSA public key binds one or more second public keys",
+    "and a part protected by the first RSA public key signature includes the one or more second public keys",
+    "verifying the first RSA public key signature according to the message",
+    "extracting the second public key",
+    "and verifying the second public key signature"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7496347",
+     "ref_b": "8098823",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A method for verifying Cryptographically Generated Address (CGA) signature, comprising: receiving a message sent by a CGA address owner",
+       "ref": "8098823",
+       "quote": "FIG. 3 is flow chart 300 illustrating, in a receiving device, verifying message m, which includes a claim of authorization to use a MCGA.",
+       "verified": true
+      },
+      {
+       "element": "wherein a first Ron-Shamir-Adleman (RSA) public key, a first RSA public key signature, a second public key, and a second public key signature are carried in the message",
+       "ref": "8098823",
+       "quote": "A recipient node uses the second node's public key to verify the message and the owner node's public key to verify the authorization certificate.",
+       "verified": true
+      },
+      {
+       "element": "the first RSA public key binds one or more second public keys",
+       "ref": "8098823",
+       "quote": "creates an authorization certificate by signing the obtained public key using the owner node's own private key",
+       "verified": true
+      },
+      {
+       "element": "and a part protected by the first RSA public key signature includes the one or more second public keys",
+       "ref": "8098823",
+       "quote": "signing the obtained public key using the owner node's own private key",
+       "verified": true
+      },
+      {
+       "element": "verifying the first RSA public key signature according to the message",
+       "ref": "8098823",
+       "quote": "uses the owner node's public key to verify the authorization certificate",
+       "verified": false
+      },
+      {
+       "element": "extracting the second public key",
+       "ref": "8098823",
+       "quote": "A recipient node uses the second node's public key",
+       "verified": true
+      },
+      {
+       "element": "and verifying the second public key signature",
+       "ref": "8098823",
+       "quote": "uses the second node's public key to verify the message",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 22742,
+      "cached_tokens": 0,
+      "output_tokens": 11063,
+      "reasoning_tokens": 10659
+     },
+     "cost_usd_v2": 0.007806,
+     "seconds_v2": 104.669,
+     "run_v2": "runs/savant/Q-A-13091343-r1-8c0299ebfe4042fa"
+    }
+   ]
+  },
+  {
+   "app_id": "13275027",
+   "publication": "US20120036357A1",
+   "title": "Cryptographic method and apparatus",
+   "filing_date": "20111017",
+   "claim_number": "6",
+   "claim": "6. A computer-implemented method of formatting data at a device capable of providing optional data confidentiality and optional data authenticity, the method comprising:\nobtaining message data m and nonce data N, wherein a value M encoded in the nonce data N indicates a length of an authentication tag, wherein the nonce data N comprises an identification of a security level, wherein the security level inhibits or invokes data confidentiality, and wherein the security level inhibits or invokes data authenticity; and generating an output based on the message data m and the nonce data N, wherein the output comprises the authentication tag if the security level invokes data authenticity, and wherein the output comprises encrypted data if the security level invokes data confidentiality.",
+   "truth": [
+    "6986046",
+    "7539866"
+   ],
+   "claim1_elements": [
+    "A computer-implemented method of formatting data at a device capable of providing optional data confidentiality and optional data authenticity",
+    "obtaining message data m and nonce data N",
+    "wherein a value M encoded in the nonce data N indicates a length of an authentication tag",
+    "wherein the nonce data N comprises an identification of a security level",
+    "wherein the security level inhibits or invokes data confidentiality",
+    "wherein the security level inhibits or invokes data authenticity",
+    "generating an output based on the message data m and the nonce data N",
+    "wherein the output comprises the authentication tag if the security level invokes data authenticity",
+    "wherein the output comprises encrypted data if the security level invokes data confidentiality"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6986046",
+     "ref_b": "7539866",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A computer-implemented method of formatting data at a device capable of providing optional data confidentiality and optional data authenticity",
+       "ref": "6986046",
+       "quote": "Different levels of security are provided in a security system so that users can decide the security level of their own communications.",
+       "verified": true
+      },
+      {
+       "element": "obtaining message data m and nonce data N",
+       "ref": "6986046",
+       "quote": "The invitation information 1110 is followed by the chair's signature on a hash of the header information 1100, invitation nonce 1104",
+       "verified": false
+      },
+      {
+       "element": "wherein a value M encoded in the nonce data N indicates a length of an authentication tag",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the nonce data N comprises an identification of a security level",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the security level inhibits or invokes data confidentiality",
+       "ref": "6986046",
+       "quote": "A medium-level security system operating in the authenticity/integrity/confidentiality mode protects the delta data as indicated in FIG. 6.",
+       "verified": false
+      },
+      {
+       "element": "wherein the security level inhibits or invokes data authenticity",
+       "ref": "6986046",
+       "quote": "In the case of a “medium level” security system operating in the aforementioned authenticity/integrity mode, the delta information is protected as shown in FIG. 5.",
+       "verified": false
+      },
+      {
+       "element": "generating an output based on the message data m and the nonce data N",
+       "ref": "6986046",
+       "quote": "the chair's signature on a hash of the header information 1100, invitation nonce 1104, the unencrypted one-time key",
+       "verified": false
+      },
+      {
+       "element": "wherein the output comprises the authentication tag if the security level invokes data authenticity",
+       "ref": "6986046",
+       "quote": "The authenticator can be a MAC code 506 that protects the authenticity/integrity of the data 504",
+       "verified": true
+      },
+      {
+       "element": "wherein the output comprises encrypted data if the security level invokes data confidentiality",
+       "ref": "6986046",
+       "quote": "This protocol protects the confidentiality of the delta data by encrypting it in the group encryption key K G",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 2,
+     "usage_v2": {
+      "input_tokens": 25470,
+      "cached_tokens": 0,
+      "output_tokens": 5373,
+      "reasoning_tokens": 4818
+     },
+     "cost_usd_v2": 0.005234,
+     "seconds_v2": 56.473,
+     "run_v2": "runs/savant/Q-A-13275027-r1-9739aef7518aef8c"
+    }
+   ]
+  },
+  {
+   "app_id": "13330607",
+   "publication": "US20130080787A1",
+   "title": "Memory storage apparatus, memory controller and password verification method",
+   "filing_date": "20111219",
+   "claim_number": "1",
+   "claim": "1. A memory storage apparatus, comprising:\na connector, coupled to a host system; a rewritable non-volatile memory module; and a memory controller, coupled to the connector and the rewritable non-volatile memory module, wherein the memory controller receives a user password from the host system, uses a first unit to transform the user password into a first data stream and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream, wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module, wherein the memory controller receives a password to be verified from the host system, uses the first unit to transform the password to be verified into a second data stream, and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream, wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module and determines whether the cipher text to be verified is the same to the predetermined cipher text, wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated.",
+   "truth": [
+    "7565702",
+    "8494169"
+   ],
+   "claim1_elements": [
+    "A memory storage apparatus, comprising: a connector, coupled to a host system;",
+    "a rewritable non-volatile memory module; and",
+    "a memory controller, coupled to the connector and the rewritable non-volatile memory module,",
+    "wherein the memory controller receives a user password from the host system,",
+    "uses a first unit to transform the user password into a first data stream",
+    "and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream,",
+    "wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module,",
+    "wherein the memory controller receives a password to be verified from the host system,",
+    "uses the first unit to transform the password to be verified into a second data stream,",
+    "and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream,",
+    "wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module",
+    "and determines whether the cipher text to be verified is the same to the predetermined cipher text,",
+    "wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7565702",
+     "ref_b": "8494169",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A memory storage apparatus, comprising: a connector, coupled to a host system;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a rewritable non-volatile memory module; and",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a memory controller, coupled to the connector and the rewritable non-volatile memory module,",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the memory controller receives a user password from the host system,",
+       "ref": "7565702",
+       "quote": "receiving a user id and user password from one of the plurality of users",
+       "verified": true
+      },
+      {
+       "element": "uses a first unit to transform the user password into a first data stream",
+       "ref": "7565702",
+       "quote": "hashing the received password to produce a hash value",
+       "verified": true
+      },
+      {
+       "element": "and uses a second unit to generate a predetermined cipher text according to a predetermined data stream and the first data stream,",
+       "ref": "8494169",
+       "quote": "enciphering a second copy of the random block with a Message Authentication Code (MAC) key derived from the archive key and the passphrase",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller stores the predetermined cipher text into the rewritable non-volatile memory module,",
+       "ref": "8494169",
+       "quote": "augmenting the enciphered archive with the first enciphered block and the second enciphered block",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller receives a password to be verified from the host system,",
+       "ref": "8494169",
+       "quote": "generating the MAC key using the archive key and a user presented passphrase",
+       "verified": true
+      },
+      {
+       "element": "uses the first unit to transform the password to be verified into a second data stream,",
+       "ref": "7565702",
+       "quote": "hashing, upon presentation of a password of the user, the presented password to produce a hash value",
+       "verified": true
+      },
+      {
+       "element": "and uses the second unit to generate a cipher text to be verified according to the predetermined data stream and the second data stream,",
+       "ref": "8494169",
+       "quote": "enciphering a second copy of the random block with a Message Authentication Code (MAC) key derived from the archive key and the passphrase",
+       "verified": true
+      },
+      {
+       "element": "wherein the memory controller reads the predetermined cipher text from the rewritable non-volatile memory module",
+       "ref": "8494169",
+       "quote": "decrypting the second enciphered block using the generated MAC key",
+       "verified": true
+      },
+      {
+       "element": "and determines whether the cipher text to be verified is the same to the predetermined cipher text,",
+       "ref": "8494169",
+       "quote": "comparing the decrypted first block to the decrypted second block",
+       "verified": true
+      },
+      {
+       "element": "wherein when the cipher text to be verified is the same to the predetermined cipher text, the memory controller identifies that the password to be verified is validated.",
+       "ref": "8494169",
+       "quote": "if the decrypted first block matches the decrypted second block, determining that the user presented passphrase matches the passphrase and is valid",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 15735,
+      "cached_tokens": 0,
+      "output_tokens": 17030,
+      "reasoning_tokens": 16265
+     },
+     "cost_usd_v2": 0.010089,
+     "seconds_v2": 201.416,
+     "run_v2": "runs/savant/Q-A-13330607-r1-4d7ab9f681a5bbaf"
+    }
+   ]
+  },
+  {
+   "app_id": "13444483",
+   "publication": "US20120198566A1",
+   "title": "Secure Distribution of Media Data",
+   "filing_date": "20120411",
+   "claim_number": "1",
+   "claim": "1. A method for distributing media data, comprising steps performed by a sending data processing system of:\nsending a degraded version of the media data to a recipient; and responsive to confirming an identity of the recipient, sending a subsequent version of the media data to the recipient, wherein the subsequent version of the media data includes data portions from the media data that were removed from the media data in forming the degraded version of the media data.",
+   "truth": [
+    "7251832",
+    "8024578"
+   ],
+   "claim1_elements": [
+    "sending a degraded version of the media data",
+    "to a recipient",
+    "confirming an identity of the recipient",
+    "responsive to confirming the identity",
+    "sending a subsequent version of the media data to the recipient",
+    "wherein the subsequent version of the media data includes data portions from the media data that were removed from the media data in forming the degraded version of the media data"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7251832",
+     "ref_b": "8024578",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "sending a degraded version of the media data",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "to a recipient",
+       "ref": "7251832",
+       "quote": "transmitting the SSC containing the encrypted streaming media, DRM and the one or more executable modules to a target device",
+       "verified": true
+      },
+      {
+       "element": "confirming an identity of the recipient",
+       "ref": "8024578",
+       "quote": "compares the first set of data with the second set of data to make a verification of the identity",
+       "verified": true
+      },
+      {
+       "element": "responsive to confirming the identity",
+       "ref": "8024578",
+       "quote": "If verification is made, the user is either granted initial access or continued access to course material.",
+       "verified": true
+      },
+      {
+       "element": "sending a subsequent version of the media data to the recipient",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "wherein the subsequent version of the media data includes data portions from the media data that were removed from the media data in forming the degraded version of the media data",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 25871,
+      "cached_tokens": 0,
+      "output_tokens": 3525,
+      "reasoning_tokens": 3239
+     },
+     "cost_usd_v2": 0.00435,
+     "seconds_v2": 30.361,
+     "run_v2": "runs/savant/Q-A-13444483-r1-4c5722e668e28d50"
+    }
+   ]
+  },
+  {
+   "app_id": "13474492",
+   "publication": "US20120297182A1",
+   "title": "Cipher and annotation technologies for digital content devices",
+   "filing_date": "20120517",
+   "claim_number": "1",
+   "claim": "1. A method for generating an electronic file having an encrypted message therein, the method comprising:\nreceiving an electronic file into a memory, the electronic file having a first text-based message; receiving a second text-based message into the memory that is to be encrypted within the first text-based message; and generating, via an encryption module, a first proposed modification to the electronic file, wherein the first proposed modification encrypts the second text-based message in the first text-based message according to a first cipher selected from a plurality of ciphers.",
+   "truth": [
+    "7515717",
+    "7870386"
+   ],
+   "claim1_elements": [
+    "E1: A method for generating an electronic file having an encrypted message therein",
+    "E2: receiving an electronic file into a memory, the electronic file having a first text-based message",
+    "E3: receiving a second text-based message into the memory that is to be encrypted within the first text-based message",
+    "E4: generating, via an encryption module, a first proposed modification to the electronic file",
+    "E5: wherein the first proposed modification encrypts the second text-based message in the first text-based message",
+    "E6: according to a first cipher selected from a plurality of ciphers"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7515717",
+     "ref_b": "7870386",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: A method for generating an electronic file having an encrypted message therein",
+       "ref": "7515717",
+       "quote": "A method of securing document content using security containers",
+       "verified": true
+      },
+      {
+       "element": "E2: receiving an electronic file into a memory, the electronic file having a first text-based message",
+       "ref": "7870386",
+       "quote": "a user has received a document containing one or more encrypted sections",
+       "verified": true
+      },
+      {
+       "element": "E3: receiving a second text-based message into the memory that is to be encrypted within the first text-based message",
+       "ref": "7870386",
+       "quote": "the user may desire to re-encrypt the decrypted section of the document",
+       "verified": true
+      },
+      {
+       "element": "E4: generating, via an encryption module, a first proposed modification to the electronic file",
+       "ref": "7870386",
+       "quote": "the tagged sections are re-encrypted",
+       "verified": true
+      },
+      {
+       "element": "E5: wherein the first proposed modification encrypts the second text-based message in the first text-based message",
+       "ref": "7870386",
+       "quote": "encrypt specific parts or sections of a document while leaving other document section unchanged",
+       "verified": true
+      },
+      {
+       "element": "E6: according to a first cipher selected from a plurality of ciphers",
+       "ref": "7515717",
+       "quote": "allow more than one encryption algorithm for encrypting the document component in a particular container",
+       "verified": true
+      }
+     ],
+     "verified_v2": true,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 25264,
+      "cached_tokens": 0,
+      "output_tokens": 10448,
+      "reasoning_tokens": 10089
+     },
+     "cost_usd_v2": 0.00775,
+     "seconds_v2": 138.917,
+     "run_v2": "runs/savant/Q-A-13474492-r1-f6b3e4339e0821aa"
+    }
+   ]
+  },
+  {
+   "app_id": "13640180",
+   "publication": "US20130067213A1",
+   "title": "Dynamic  encryption and decryption for network communication",
+   "filing_date": "20110415",
+   "claim_number": "18",
+   "claim": "18. A method for dynamic encryption for network communication, comprising:\ndistributing a key to a network entity; storing the key in a key table; encrypting data with an indexed key in the key table; attaching an index of the indexed key in the key table to the encrypted data; and sending the encrypted data with the attached index of the indexed key to the network entity.",
+   "truth": [
+    "7243234",
+    "8194858"
+   ],
+   "claim1_elements": [
+    "E1 (preamble): A method for dynamic encryption for network communication",
+    "E2: distributing a key to a network entity",
+    "E3: storing the key in a key table",
+    "E4: encrypting data with an indexed key in the key table",
+    "E5: attaching an index of the indexed key in the key table to the encrypted data",
+    "E6: sending the encrypted data with the attached index of the indexed key to the network entity"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7243234",
+     "ref_b": "8194858",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1 (preamble): A method for dynamic encryption for network communication",
+       "ref": "8194858",
+       "quote": "A method for a data encryption device to perform network communications",
+       "verified": true
+      },
+      {
+       "element": "E2: distributing a key to a network entity",
+       "ref": "8194858",
+       "quote": "key tables are distributed to various communicating parties using trusted couriers",
+       "verified": true
+      },
+      {
+       "element": "E3: storing the key in a key table",
+       "ref": "8194858",
+       "quote": "obtaining an indexed array of encryption keys, wherein the indexed array of encryption keys is shared with a data decryption device",
+       "verified": true
+      },
+      {
+       "element": "E4: encrypting data with an indexed key in the key table",
+       "ref": "8194858",
+       "quote": "encrypting the message using the first key and a second random or pseudorandom number",
+       "verified": true
+      },
+      {
+       "element": "E5: attaching an index of the indexed key in the key table to the encrypted data",
+       "ref": "8194858",
+       "quote": "combining the encrypted message and the encrypted index to form a ciphertext",
+       "verified": true
+      },
+      {
+       "element": "E6: sending the encrypted data with the attached index of the indexed key to the network entity",
+       "ref": "8194858",
+       "quote": "transmitting the encrypted message and the encrypted index to the data decryption device",
+       "verified": true
+      }
+     ],
+     "verified_v2": true,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 26236,
+      "cached_tokens": 0,
+      "output_tokens": 4157,
+      "reasoning_tokens": 3825
+     },
+     "cost_usd_v2": 0.004702,
+     "seconds_v2": 41.516,
+     "run_v2": "runs/savant/Q-A-13640180-r1-e47de46735571388"
+    }
+   ]
+  },
+  {
+   "app_id": "13677451",
+   "publication": "US20130195268A1",
+   "title": "Call Handover Between Cellular Communication System Nodes That Support Different Security Contexts",
+   "filing_date": "20121115",
+   "claim_number": "1",
+   "claim": "1. A method of operating a first node to generate a security context for a client in a cellular communication system, wherein the first node comprises processing circuitry, the method comprising:\nthe first node performing: receiving at least one cryptographic key from a second node; receiving identities of security algorithms supported by the client from a third node; and using the at least one cryptographic key and the identities to generate the security context for the client.",
+   "truth": [
+    "8094817",
+    "8954739"
+   ],
+   "claim1_elements": [
+    "A method of operating a first node to generate a security context for a client in a cellular communication system",
+    "wherein the first node comprises processing circuitry",
+    "the first node performing: receiving at least one cryptographic key from a second node",
+    "receiving identities of security algorithms supported by the client from a third node",
+    "using the at least one cryptographic key and the identities to generate the security context for the client"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8094817",
+     "ref_b": "8954739",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A method of operating a first node to generate a security context for a client in a cellular communication system",
+       "ref": "8094817",
+       "quote": "NodeA 2 and the UE derive the necessary keys required to protect the traffic in the new access network.",
+       "verified": true
+      },
+      {
+       "element": "wherein the first node comprises processing circuitry",
+       "ref": "8954739",
+       "quote": "a processor configured for deriving an authentication message or deriving a key",
+       "verified": true
+      },
+      {
+       "element": "the first node performing: receiving at least one cryptographic key from a second node",
+       "ref": "8954739",
+       "quote": "In step 2 b , the HLR reports the triplet [RAND n+1 , XRES n , Kc n ] to the MSC/SGSN.",
+       "verified": true
+      },
+      {
+       "element": "receiving identities of security algorithms supported by the client from a third node",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "using the at least one cryptographic key and the identities to generate the security context for the client",
+       "ref": "8094817",
+       "quote": "The function F 3 is preferably also made dependent on the “ID” of the algorithm with which the keys are to be used.",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 1,
+     "usage_v2": {
+      "input_tokens": 29173,
+      "cached_tokens": 0,
+      "output_tokens": 14121,
+      "reasoning_tokens": 13848
+     },
+     "cost_usd_v2": 0.009978,
+     "seconds_v2": 199.965,
+     "run_v2": "runs/savant/Q-A-13677451-r1-6a08ce73b68d616c"
+    }
+   ]
+  },
+  {
+   "app_id": "13783001",
+   "publication": "US20140247943A1",
+   "title": "Secure Configuration of a Headless Networking Device",
+   "filing_date": "20130301",
+   "claim_number": "1",
+   "claim": "1. A non-transitory computer-readable medium comprising instructions which, when executed by one or more hardware processors, causes performance of operations comprising:\nscanning a label associated with a networking device; based on the scanned label, determining a public key associated with the networking device; and initiating a configuration process for the networking device using the public key associated with the networking device that was determined based on the scanned label.",
+   "truth": [
+    "4956863",
+    "7711120"
+   ],
+   "claim1_elements": [
+    "scanning a label associated with a networking device",
+    "based on the scanned label, determining a public key associated with the networking device",
+    "initiating a configuration process for the networking device using the public key associated with the networking device that was determined based on the scanned label"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "4956863",
+     "ref_b": "7711120",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "scanning a label associated with a networking device",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "based on the scanned label, determining a public key associated with the networking device",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "initiating a configuration process for the networking device using the public key associated with the networking device that was determined based on the scanned label",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 33627,
+      "cached_tokens": 0,
+      "output_tokens": 675,
+      "reasoning_tokens": 545
+     },
+     "cost_usd_v2": 0.0037,
+     "seconds_v2": 7.351,
+     "run_v2": "runs/savant/Q-A-13783001-r1-13f59b960d3850c5"
+    }
+   ]
+  },
+  {
+   "app_id": "13791462",
+   "publication": "US20140258730A1",
+   "title": "Data protection using programmatically generated key pairs from a master key and a descriptor",
+   "filing_date": "20130308",
+   "claim_number": "1",
+   "claim": "1. A method comprising the acts of:\nstoring a master key value; providing a descriptor value; combining the master key with descriptor value to form a combination by replacing a portion of the master key with bits derived from the descriptor value; seeding a PRNG with the combination; applying a PRNG for a plurality of cycles, and after the plurality of cycles, using the output of one or more subsequent cycles from the PRNG to derive a public and private key pair.",
+   "truth": [
+    "6687375",
+    "6940976"
+   ],
+   "claim1_elements": [
+    "storing a master key value",
+    "providing a descriptor value",
+    "combining the master key with the descriptor value to form a combination by replacing a portion of the master key with bits derived from the descriptor value",
+    "seeding a pseudorandom number generator (PRNG) with the combination",
+    "applying the PRNG for a plurality of cycles",
+    "after the plurality of cycles, using the output of one or more subsequent PRNG cycles to derive a public/private key pair"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6687375",
+     "ref_b": "6940976",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "storing a master key value",
+       "ref": "6687375",
+       "quote": "the processor 38 may obtain the secret seed value 70 from memory 36",
+       "verified": true
+      },
+      {
+       "element": "providing a descriptor value",
+       "ref": "6687375",
+       "quote": "obtaining non-secret user specific information about a user",
+       "verified": true
+      },
+      {
+       "element": "combining the master key with the descriptor value to form a combination by replacing a portion of the master key with bits derived from the descriptor value",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "seeding a pseudorandom number generator (PRNG) with the combination",
+       "ref": "6687375",
+       "quote": "used as a seed for a key generation procedure such as a pseudo random number generator (PRNG)",
+       "verified": true
+      },
+      {
+       "element": "applying the PRNG for a plurality of cycles",
+       "ref": "6687375",
+       "quote": "no two users can accidentally generate the same output sequence of pseudo random numbers",
+       "verified": true
+      },
+      {
+       "element": "after the plurality of cycles, using the output of one or more subsequent PRNG cycles to derive a public/private key pair",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 2,
+     "usage_v2": {
+      "input_tokens": 25426,
+      "cached_tokens": 0,
+      "output_tokens": 4392,
+      "reasoning_tokens": 4081
+     },
+     "cost_usd_v2": 0.004739,
+     "seconds_v2": 39.264,
+     "run_v2": "runs/savant/Q-A-13791462-r1-35fcb59283efd6e4"
+    }
+   ]
+  },
+  {
+   "app_id": "13848464",
+   "publication": "US20140289488A1",
+   "title": "System for securing contents of removable memory",
+   "filing_date": "20130321",
+   "claim_number": "1",
+   "claim": "1. A method for securing a first memory of an electronic system comprising:\ninitializing the first memory; recognizing, by the first memory, that initialization has occurred; creating a current security key; transmitting the current security key to the first memory; storing the current security key in the first memory once; retransmitting the current security key and transmitting a new security key to the first memory by the memory controller; if the current security key retransmitted is the same as the current security key stored in the first memory, then enabling access to the first memory and replacing the current security key in the first memory with the new security key; if the current security key retransmitted is not the same as the current security key stored in the first memory, then disabling access to the first memory by control logic on the first memory.",
+   "truth": [
+    "6658566",
+    "8756419"
+   ],
+   "claim1_elements": [
+    "initializing the first memory",
+    "recognizing, by the first memory, that initialization has occurred",
+    "creating a current security key",
+    "transmitting the current security key to the first memory",
+    "storing the current security key in the first memory once",
+    "retransmitting the current security key",
+    "transmitting a new security key to the first memory by the memory controller",
+    "if the current security key retransmitted is the same as the current security key stored in the first memory, then enabling access to the first memory",
+    "and replacing the current security key in the first memory with the new security key",
+    "if the current security key retransmitted is not the same as the current security key stored in the first memory, then disabling access to the first memory by control logic on the first memory"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6658566",
+     "ref_b": "8756419",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "initializing the first memory",
+       "ref": "6658566",
+       "quote": "before a first use of the security module in order to initialize it",
+       "verified": true
+      },
+      {
+       "element": "recognizing, by the first memory, that initialization has occurred",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "creating a current security key",
+       "ref": "6658566",
+       "quote": "Each temporary protection key such as CPi has a value that changes over time and is generated internally by the security module.",
+       "verified": true
+      },
+      {
+       "element": "transmitting the current security key to the first memory",
+       "ref": "6658566",
+       "quote": "transfers it (step 44) into the volatile working memory 14",
+       "verified": false
+      },
+      {
+       "element": "storing the current security key in the first memory once",
+       "ref": "6658566",
+       "quote": "saved (step 46) in nonvolatile memory for later use",
+       "verified": false
+      },
+      {
+       "element": "retransmitting the current security key",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "transmitting a new security key to the first memory by the memory controller",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "if the current security key retransmitted is the same as the current security key stored in the first memory, then enabling access to the first memory",
+       "ref": "8756419",
+       "quote": "If the system unwraps all keys correctly, the system accepts the password.",
+       "verified": true
+      },
+      {
+       "element": "and replacing the current security key in the first memory with the new security key",
+       "ref": "6658566",
+       "quote": "the oldest value CPi ai of the temporary protection key CPi with the most recent one CPi (ai+2)",
+       "verified": true
+      },
+      {
+       "element": "if the current security key retransmitted is not the same as the current security key stored in the first memory, then disabling access to the first memory by control logic on the first memory",
+       "ref": "8756419",
+       "quote": "If the files do not decrypt correctly, the entered passcode is considered invalid and access is denied.",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 24762,
+      "cached_tokens": 0,
+      "output_tokens": 4941,
+      "reasoning_tokens": 4414
+     },
+     "cost_usd_v2": 0.004947,
+     "seconds_v2": 38.231,
+     "run_v2": "runs/savant/Q-A-13848464-r1-d28ee505f97d2028"
+    }
+   ]
+  },
+  {
+   "app_id": "13933238",
+   "publication": "US20140010368A1",
+   "title": "Wireless communication system, terminal, and storage medium",
+   "filing_date": "20130702",
+   "claim_number": "1",
+   "claim": "1. A wireless communication system, comprising:\na plurality of transmitters each configured to transmit transmission information including a code and an identifier of a corresponding transmitter; and a plurality of terminals configured to wirelessly communicate with each other, wherein each of the terminals includes\nan obtaining unit that obtains codes extracted from multiple sets of the transmission information transmitted from the transmitters, and\na communication unit that performs encrypted communications with other terminals using the obtained codes.",
+   "truth": [
+    "7333617",
+    "8386782"
+   ],
+   "claim1_elements": [
+    "E1: A wireless communication system, comprising:",
+    "E2: a plurality of transmitters each configured to transmit transmission information including a code and an identifier of a corresponding transmitter; and",
+    "E3: a plurality of terminals configured to wirelessly communicate with each other, wherein each of the terminals includes",
+    "E4: an obtaining unit that obtains codes extracted from multiple sets of the transmission information transmitted from the transmitters, and",
+    "E5: a communication unit that performs encrypted communications with other terminals using the obtained codes."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7333617",
+     "ref_b": "8386782",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: A wireless communication system, comprising:",
+       "ref": "8386782",
+       "quote": "The present invention relates to a multi-party case with two or more participants which are able to communicate with each other using wireless communication",
+       "verified": true
+      },
+      {
+       "element": "E2: a plurality of transmitters each configured to transmit transmission information including a code and an identifier of a corresponding transmitter; and",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E3: a plurality of terminals configured to wirelessly communicate with each other, wherein each of the terminals includes",
+       "ref": "8386782",
+       "quote": "wherein the three or more devices of the group are adapted for, or use, wireless communication.",
+       "verified": true
+      },
+      {
+       "element": "E4: an obtaining unit that obtains codes extracted from multiple sets of the transmission information transmitted from the transmitters, and",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E5: a communication unit that performs encrypted communications with other terminals using the obtained codes.",
+       "ref": "7333617",
+       "quote": "encrypting, by one of the subscribers Ti, a transmission message using the common key k",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 2,
+     "usage_v2": {
+      "input_tokens": 9876,
+      "cached_tokens": 0,
+      "output_tokens": 3979,
+      "reasoning_tokens": 3684
+     },
+     "cost_usd_v2": 0.002977,
+     "seconds_v2": 39.028,
+     "run_v2": "runs/savant/Q-A-13933238-r1-e4835624f05c2a67"
+    }
+   ]
+  },
+  {
+   "app_id": "14051776",
+   "publication": "US20150106626A1",
+   "title": "Shared encrypted storage",
+   "filing_date": "20131011",
+   "claim_number": "1",
+   "claim": "1. A method comprising:\nreceiving, on a computing device, a registration password, the registration password provided to a plurality of client instances for registering the client instances to participate in a secure storage facility on a shared data store, the secure storage facility implemented using a key encryption scheme; generating or receiving, on the computing device, a first encryption key to be used in the key encryption scheme; calculating a key encryption key to be used to encrypt the first encryption key, the key encryption key calculated based at least in part on the registration password; encrypting the first encryption key with the key encryption key; creating a key element comprising the encrypted first encryption key; storing the key element on the shared data store; storing the key encryption key on a local persistent data store of the computing device.",
+   "truth": [
+    "8667284",
+    "8782492"
+   ],
+   "claim1_elements": [
+    "receiving, on a computing device, a registration password, the registration password provided to a plurality of client instances for registering the client instances to participate in a secure storage facility on a shared data store, the secure storage facility implemented using a key encryption scheme",
+    "generating or receiving, on the computing device, a first encryption key to be used in the key encryption scheme",
+    "calculating a key encryption key to be used to encrypt the first encryption key, the key encryption key calculated based at least in part on the registration password",
+    "encrypting the first encryption key with the key encryption key",
+    "creating a key element comprising the encrypted first encryption key",
+    "storing the key element on the shared data store",
+    "storing the key encryption key on a local persistent data store of the computing device"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8667284",
+     "ref_b": "8782492",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "receiving, on a computing device, a registration password, the registration password provided to a plurality of client instances for registering the client instances to participate in a secure storage facility on a shared data store, the secure storage facility implemented using a key encryption scheme",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "generating or receiving, on the computing device, a first encryption key to be used in the key encryption scheme",
+       "ref": "8782492",
+       "quote": "The method continues at step 204 where the processing module obtains a data encryption key.",
+       "verified": true
+      },
+      {
+       "element": "calculating a key encryption key to be used to encrypt the first encryption key, the key encryption key calculated based at least in part on the registration password",
+       "ref": "8667284",
+       "quote": "A password provided by the user is used to derive a new key, which is used to encrypt the secret key.",
+       "verified": true
+      },
+      {
+       "element": "encrypting the first encryption key with the key encryption key",
+       "ref": "8667284",
+       "quote": "which is used to encrypt the secret key",
+       "verified": true
+      },
+      {
+       "element": "creating a key element comprising the encrypted first encryption key",
+       "ref": "8667284",
+       "quote": "The encrypted secret key (i.e., the escrow key) is also added to the document, along with the password-encrypted secret key.",
+       "verified": true
+      },
+      {
+       "element": "storing the key element on the shared data store",
+       "ref": "8782492",
+       "quote": "output the two or more encrypted share sets 1A-NA, 1B-NB to the set of authentication servers 1-N for storage therein.",
+       "verified": false
+      },
+      {
+       "element": "storing the key encryption key on a local persistent data store of the computing device",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 2,
+     "usage_v2": {
+      "input_tokens": 35752,
+      "cached_tokens": 0,
+      "output_tokens": 8033,
+      "reasoning_tokens": 7589
+     },
+     "cost_usd_v2": 0.007592,
+     "seconds_v2": 90.074,
+     "run_v2": "runs/savant/Q-A-14051776-r1-57d6973a425b552c"
+    }
+   ]
+  },
+  {
+   "app_id": "14111445",
+   "publication": "US20140331050A1",
+   "title": "Qkd key management system",
+   "filing_date": "20120416",
+   "claim_number": "1",
+   "claim": "1. A system for providing secure distribution and coordinated access of random bits between a first node and a second node, the first node comprising:\na non-deterministic random bit generator for generating cryptographically strong random bits; a quantum channel connecting the first node to the second node; a quantum key distributor connected to the quantum channel for distributing the generated random bits to the second node; a key storage system for storing the random bits that have been distributed between the two nodes, together with metadata indicative of the generated random bits distributed; and a key management system coupled to the key storage system, allowing external systems to access the random bits while keeping the two nodes synchronised.",
+   "truth": [
+    "5495533",
+    "6073235"
+   ],
+   "claim1_elements": [
+    "A system for providing secure distribution and coordinated access of random bits between a first node and a second node, the first node comprising:",
+    "a non-deterministic random bit generator for generating cryptographically strong random bits;",
+    "a quantum channel connecting the first node to the second node;",
+    "a quantum key distributor connected to the quantum channel for distributing the generated random bits to the second node;",
+    "a key storage system for storing the random bits that have been distributed between the two nodes, together with metadata indicative of the generated random bits distributed; and",
+    "a key management system coupled to the key storage system, allowing external systems to access the random bits while keeping the two nodes synchronised."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "5495533",
+     "ref_b": "6073235",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A system for providing secure distribution and coordinated access of random bits between a first node and a second node, the first node comprising:",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a non-deterministic random bit generator for generating cryptographically strong random bits;",
+       "ref": "5495533",
+       "quote": "File encryption keys are randomly generated, making them of higher cryptographic quality than if they were chosen by users.",
+       "verified": true
+      },
+      {
+       "element": "a quantum channel connecting the first node to the second node;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a quantum key distributor connected to the quantum channel for distributing the generated random bits to the second node;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "a key storage system for storing the random bits that have been distributed between the two nodes, together with metadata indicative of the generated random bits distributed; and",
+       "ref": "5495533",
+       "quote": "said key server stores said key and said file identification data in an entry in a key data base.",
+       "verified": true
+      },
+      {
+       "element": "a key management system coupled to the key storage system, allowing external systems to access the random bits while keeping the two nodes synchronised.",
+       "ref": "5495533",
+       "quote": "said key server sends said key corresponding to said stored data to said key client of said accessing user",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 17827,
+      "cached_tokens": 0,
+      "output_tokens": 9564,
+      "reasoning_tokens": 9259
+     },
+     "cost_usd_v2": 0.006565,
+     "seconds_v2": 79.534,
+     "run_v2": "runs/savant/Q-A-14111445-r1-9c5e1b4f488130d6"
+    }
+   ]
+  },
+  {
+   "app_id": "14200812",
+   "publication": "US20140195801A1",
+   "title": "Method and system for encryption of messages in land mobile radio systems",
+   "filing_date": "20140307",
+   "claim_number": "1",
+   "claim": "1. A method for authenticating a plurality of sites in a land mobile radio (LMR) system and encrypting messages exchanged by the sites, the plurality of sites being connected by a data network, the method comprising:\nreceiving, by one or more of the plurality of sites in the LMR system, a certificate transmitted by a first site, wherein the certificate is encrypted; decrypting, by the one or more of the plurality of sites, the certificate transmitted by the first site; authenticating the first site; generating a shared session key that is valid across a group of sites in the LMR system; encrypting the shared session key; and transmitting the encrypted shared session key to the first site for use by the first site to encrypt a message for multicast transmission.",
+   "truth": [
+    "5850444",
+    "8694774"
+   ],
+   "claim1_elements": [
+    "E1: A method for authenticating a plurality of sites in a land mobile radio (LMR) system",
+    "E2: and encrypting messages exchanged by the sites",
+    "E3: the plurality of sites being connected by a data network",
+    "E4: receiving, by one or more of the plurality of sites in the LMR system, a certificate transmitted by a first site",
+    "E5: wherein the certificate is encrypted",
+    "E6: decrypting, by the one or more of the plurality of sites, the certificate transmitted by the first site",
+    "E7: authenticating the first site",
+    "E8: generating a shared session key that is valid across a group of sites in the LMR system",
+    "E9: encrypting the shared session key",
+    "E10: transmitting the encrypted shared session key to the first site",
+    "E11: for use by the first site to encrypt a message for multicast transmission"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "5850444",
+     "ref_b": "8694774",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: A method for authenticating a plurality of sites in a land mobile radio (LMR) system",
+       "ref": "8694774",
+       "quote": "authentication of a plurality of sites in a land mobile radio (LMR) system",
+       "verified": true
+      },
+      {
+       "element": "E2: and encrypting messages exchanged by the sites",
+       "ref": "8694774",
+       "quote": "encryption of messages exchanged by the sites",
+       "verified": true
+      },
+      {
+       "element": "E3: the plurality of sites being connected by a data network",
+       "ref": "8694774",
+       "quote": "the plurality of sites being connected by a data network",
+       "verified": true
+      },
+      {
+       "element": "E4: receiving, by one or more of the plurality of sites in the LMR system, a certificate transmitted by a first site",
+       "ref": "8694774",
+       "quote": "receiving, by one or more of the plurality of sites in the LMR system, a certificate transmitted by a first site",
+       "verified": true
+      },
+      {
+       "element": "E5: wherein the certificate is encrypted",
+       "ref": "8694774",
+       "quote": "wherein the certificate is created by encrypting at least a public key of the first site with the trusted authority's private key",
+       "verified": false
+      },
+      {
+       "element": "E6: decrypting, by the one or more of the plurality of sites, the certificate transmitted by the first site",
+       "ref": "8694774",
+       "quote": "decrypting, by the one or more of the plurality of sites, the certificate transmitted by the first site",
+       "verified": true
+      },
+      {
+       "element": "E7: authenticating the first site",
+       "ref": "8694774",
+       "quote": "authenticating the first site",
+       "verified": true
+      },
+      {
+       "element": "E8: generating a shared session key that is valid across a group of sites in the LMR system",
+       "ref": "8694774",
+       "quote": "generating a shared session key that is valid across a group of sites in the LMR system",
+       "verified": true
+      },
+      {
+       "element": "E9: encrypting the shared session key",
+       "ref": "8694774",
+       "quote": "encrypting the shared session key with the public key of the first site",
+       "verified": true
+      },
+      {
+       "element": "E10: transmitting the encrypted shared session key to the first site",
+       "ref": "8694774",
+       "quote": "transmitting the encrypted shared session key to the first site",
+       "verified": true
+      },
+      {
+       "element": "E11: for use by the first site to encrypt a message for multicast transmission",
+       "ref": "8694774",
+       "quote": "wherein the shared session key is used by the first site to encrypt a message for multicast transmission",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 16071,
+      "cached_tokens": 0,
+      "output_tokens": 2516,
+      "reasoning_tokens": 1870
+     },
+     "cost_usd_v2": 0.002865,
+     "seconds_v2": 26.682,
+     "run_v2": "runs/savant/Q-A-14200812-r1-762ff9cc60052de9"
+    }
+   ]
+  },
+  {
+   "app_id": "14265829",
+   "publication": "US20140331043A1",
+   "title": "Electro device for protecting user's privacy and method for controlling thereof",
+   "filing_date": "20140430",
+   "claim_number": "1",
+   "claim": "1. A method of controlling a first electronic device to acquire content in cooperation with a second electronic device, the method comprising:\nperforming a mutual authorization for acquiring the content; acquiring the content; generating an encryption key based on a first personal key and a second public key of the first electronic device; encrypting the content based on the encryption key; and storing the encrypted content.",
+   "truth": [
+    "7073073",
+    "7499551"
+   ],
+   "claim1_elements": [
+    "E1: A method of controlling a first electronic device to acquire content in cooperation with a second electronic device",
+    "E2: performing a mutual authorization for acquiring the content",
+    "E3: acquiring the content",
+    "E4: generating an encryption key based on a first personal key",
+    "E5: and a second public key of the first electronic device",
+    "E6: encrypting the content based on the encryption key",
+    "E7: storing the encrypted content"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7073073",
+     "ref_b": "7499551",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: A method of controlling a first electronic device to acquire content in cooperation with a second electronic device",
+       "ref": "7073073",
+       "quote": "A data providing system for distributing content data from a data providing apparatus to a data processing apparatus",
+       "verified": true
+      },
+      {
+       "element": "E2: performing a mutual authorization for acquiring the content",
+       "ref": "7073073",
+       "quote": "said data providing apparatus performs mutual authentication with said data processing apparatus",
+       "verified": true
+      },
+      {
+       "element": "E3: acquiring the content",
+       "ref": "7073073",
+       "quote": "distributes a module storing the content data encrypted by using content key data",
+       "verified": true
+      },
+      {
+       "element": "E4: generating an encryption key based on a first personal key",
+       "ref": "7499551",
+       "quote": "first data processing system 202 generates session key 218 using second user's public key and first user's private key 206",
+       "verified": true
+      },
+      {
+       "element": "E5: and a second public key of the first electronic device",
+       "ref": "7499551",
+       "quote": "generates session key 218 as outlined in block 304 for the communication session using the first user's public key 210",
+       "verified": true
+      },
+      {
+       "element": "E6: encrypting the content based on the encryption key",
+       "ref": "7499551",
+       "quote": "encrypting the data by the second system using the session key and a symmetric encryption routine",
+       "verified": true
+      },
+      {
+       "element": "E7: storing the encrypted content",
+       "ref": "7073073",
+       "quote": "generates a storage medium storing said module",
+       "verified": true
+      }
+     ],
+     "verified_v2": true,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 30782,
+      "cached_tokens": 0,
+      "output_tokens": 5779,
+      "reasoning_tokens": 5396
+     },
+     "cost_usd_v2": 0.005968,
+     "seconds_v2": 60.495,
+     "run_v2": "runs/savant/Q-A-14265829-r1-dcccdd56f4bc1ad0"
+    }
+   ]
+  },
+  {
+   "app_id": "14307594",
+   "publication": "US20140298019A1",
+   "title": "Method and system for securing communication",
+   "filing_date": "20140618",
+   "claim_number": "40",
+   "claim": "40. A method for generating at least one secret for use by a plurality of members, comprising:\nsending, by a first member, a first request for connection with a second member, sending, by the first member, a second request to connection with a third member; receiving, by the first member from the second member, a second input after the first request is sent and after communication is initiated between the first member and the second member; receiving, by the first member from the third member, a third input after the second request is sent and after communication is initiated between the first member and the third member; generating, using an n-bit generator executing on the first member, a message digest using a first input, the second input, and the third input, wherein the first input is not obtained from the second member and the first input is not obtained from the third member, extracting a secret from the message digest; and storing the secret in a secrets repository on the first member.",
+   "truth": [
+    "5995624",
+    "6636968"
+   ],
+   "claim1_elements": [
+    "E1: A method for generating at least one secret for use by a plurality of members, comprising:",
+    "E2: sending, by a first member, a first request for connection with a second member;",
+    "E3: sending, by the first member, a second request to connection with a third member;",
+    "E4: receiving, by the first member from the second member, a second input after the first request is sent and after communication is initiated between the first member and the second member;",
+    "E5: receiving, by the first member from the third member, a third input after the second request is sent and after communication is initiated between the first member and the third member;",
+    "E6: generating, using an n-bit generator executing on the first member, a message digest;",
+    "E7: the message digest using a first input, the second input, and the third input;",
+    "E8: wherein the first input is not obtained from the second member and the first input is not obtained from the third member;",
+    "E9: extracting a secret from the message digest; and",
+    "E10: storing the secret in a secrets repository on the first member."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "5995624",
+     "ref_b": "6636968",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: A method for generating at least one secret for use by a plurality of members, comprising:",
+       "ref": "5995624",
+       "quote": "An authentication and information encryption system and method which uses a token system for increased security",
+       "verified": true
+      },
+      {
+       "element": "E2: sending, by a first member, a first request for connection with a second member;",
+       "ref": "5995624",
+       "quote": "an access request is sent with the originating system ID",
+       "verified": true
+      },
+      {
+       "element": "E3: sending, by the first member, a second request to connection with a third member;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E4: receiving, by the first member from the second member, a second input after the first request is sent and after communication is initiated between the first member and the second member;",
+       "ref": "5995624",
+       "quote": "receiving a second answering system ID, and if a prior bilateral authentication has not occurred",
+       "verified": true
+      },
+      {
+       "element": "E5: receiving, by the first member from the third member, a third input after the second request is sent and after communication is initiated between the first member and the third member;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E6: generating, using an n-bit generator executing on the first member, a message digest;",
+       "ref": "5995624",
+       "quote": "generating a pseudo-random message digest",
+       "verified": true
+      },
+      {
+       "element": "E7: the message digest using a first input, the second input, and the third input;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E8: wherein the first input is not obtained from the second member and the first input is not obtained from the third member;",
+       "ref": "5995624",
+       "quote": "The static secret is known by each system, but is not exchanged over the communication link.",
+       "verified": true
+      },
+      {
+       "element": "E9: extracting a secret from the message digest; and",
+       "ref": "5995624",
+       "quote": "the secret session encryption key 27 and the change value 28 then are extracted from the message digest",
+       "verified": true
+      },
+      {
+       "element": "E10: storing the secret in a secrets repository on the first member.",
+       "ref": "5995624",
+       "quote": "the updated dynamic secret is written to the secrets table 310b",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 25483,
+      "cached_tokens": 0,
+      "output_tokens": 6828,
+      "reasoning_tokens": 6239
+     },
+     "cost_usd_v2": 0.005962,
+     "seconds_v2": 67.648,
+     "run_v2": "runs/savant/Q-A-14307594-r1-6875a411a9cdf663"
+    }
+   ]
+  },
+  {
+   "app_id": "14350740",
+   "publication": "US20140247939A1",
+   "title": "Data processing device and data processing method and program",
+   "filing_date": "20111130",
+   "claim_number": "1",
+   "claim": "1. A data processing device comprising:\na public key storage part that stores a public key generated based on a doubly homomorphic encryption algorithm; an encrypted data storage part that stores first data encrypted by using the public key as encrypted first data; a random number generating part that generates a random number by using at least a part of the public key; an encrypted data updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the encrypted first data; and a public key updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the public key.",
+   "truth": [
+    "5991414",
+    "8995665"
+   ],
+   "claim1_elements": [
+    "E1: a public key storage part that stores a public key generated based on a doubly homomorphic encryption algorithm",
+    "E2: an encrypted data storage part that stores first data encrypted by using the public key as encrypted first data",
+    "E3: a random number generating part that generates a random number by using at least a part of the public key",
+    "E4: an encrypted data updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the encrypted first data",
+    "E5: a public key updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the public key"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "5991414",
+     "ref_b": "8995665",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: a public key storage part that stores a public key generated based on a doubly homomorphic encryption algorithm",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E2: an encrypted data storage part that stores first data encrypted by using the public key as encrypted first data",
+       "ref": "8995665",
+       "quote": "encrypting the encryption key with the public key associated with that role and storing the encrypted encryption key in association with the encrypted data set",
+       "verified": true
+      },
+      {
+       "element": "E3: a random number generating part that generates a random number by using at least a part of the public key",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E4: an encrypted data updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the encrypted first data",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "E5: a public key updating part that performs an arithmetic operation using the random number generated by the random number generating part and updates the public key",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 4,
+     "usage_v2": {
+      "input_tokens": 19672,
+      "cached_tokens": 0,
+      "output_tokens": 6395,
+      "reasoning_tokens": 6114
+     },
+     "cost_usd_v2": 0.005165,
+     "seconds_v2": 56.501,
+     "run_v2": "runs/savant/Q-A-14350740-r1-01be5413361416b9"
+    }
+   ]
+  },
+  {
+   "app_id": "14454936",
+   "publication": "US20140351595A1",
+   "title": "Key Management in a Communication Network",
+   "filing_date": "20140808",
+   "claim_number": "1",
+   "claim": "1. A method at a Key Management Server for facilitating authentication or secure communication between a first and second device in a communication network, the method comprising:\nat the Key Management Server, receiving from the first device a request for a token associated with a user identity; sending the requested token and a user key associated with the user identity from the Key Management Server to the first device; receiving the token at the Key Management Server from the second device, the second device being associated with the user identity; generating, at the Key Management Server, a second device key using the user key and a modifying parameter associated with the second device; and sending the second device key from the Key Management Server to the second device.",
+   "truth": [
+    "7987366",
+    "9106409"
+   ],
+   "claim1_elements": [
+    "A method at a Key Management Server for facilitating authentication or secure communication between a first and second device in a communication network.",
+    "At the Key Management Server, receiving from the first device a request for a token associated with a user identity.",
+    "Sending the requested token and a user key associated with the user identity from the Key Management Server to the first device.",
+    "Receiving the token at the Key Management Server from the second device, the second device being associated with the user identity.",
+    "Generating, at the Key Management Server, a second device key using the user key and a modifying parameter associated with the second device.",
+    "Sending the second device key from the Key Management Server to the second device."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7987366",
+     "ref_b": "9106409",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A method at a Key Management Server for facilitating authentication or secure communication between a first and second device in a communication network.",
+       "ref": "7987366",
+       "quote": "A method of establishing a session key shared between a first network element of a first network domain and a second network element",
+       "verified": true
+      },
+      {
+       "element": "At the Key Management Server, receiving from the first device a request for a token associated with a user identity.",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "Sending the requested token and a user key associated with the user identity from the Key Management Server to the first device.",
+       "ref": "7987366",
+       "quote": "The session key K and freshness token FRESH is then (securely) transmitted, preferably using the secure channel, to NEa",
+       "verified": true
+      },
+      {
+       "element": "Receiving the token at the Key Management Server from the second device, the second device being associated with the user identity.",
+       "ref": "7987366",
+       "quote": "NEb forwards the freshness token FRESH to its associated cryptographic KMC or AAAb together with the identifier IDa",
+       "verified": false
+      },
+      {
+       "element": "Generating, at the Key Management Server, a second device key using the user key and a modifying parameter associated with the second device.",
+       "ref": "9106409",
+       "quote": "to create a modified key specifically for each base station, by applying a predetermined function f with the Ik key and a base station identity",
+       "verified": true
+      },
+      {
+       "element": "Sending the second device key from the Key Management Server to the second device.",
+       "ref": "9106409",
+       "quote": "sending the modified key to a service point to which the terminal is attached",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 1,
+     "usage_v2": {
+      "input_tokens": 25148,
+      "cached_tokens": 0,
+      "output_tokens": 9173,
+      "reasoning_tokens": 8763
+     },
+     "cost_usd_v2": 0.007101,
+     "seconds_v2": 81.521,
+     "run_v2": "runs/savant/Q-A-14454936-r1-809bcd8353ac1346"
+    }
+   ]
+  },
+  {
+   "app_id": "14557635",
+   "publication": "US20150154416A1",
+   "title": "Processing method for making electronic documents secure",
+   "filing_date": "20141202",
+   "claim_number": "1",
+   "claim": "1. A processing method performed by a system comprising a first processor unit in a first terminal, a second processor unit, and a third processor unit, to enable a user to access sensitive text data from a secure electronic document, the method comprising:\na) the first processor unit obtaining the secure electronic document; b) the first processor unit triggering a display of the secure electronic document on the first terminal; c) the user selecting at least one marker contained in said secure document and viewable by the user on the display; d) on the basis of said selected at least one marker, determining secure data from which it is possible to recover at least one item of sensitive text data; e) the second processor unit obtaining said secure data; f) the second processor unit determining said at least one item of sensitive text data for viewing from said secure data; g) the third processor unit obtaining said at least one item of sensitive text data; and h) the third processor unit triggering the display of said at least one item of sensitive text data; wherein said second processor unit and said third processor unit are distinct from the first processor unit and each of said second processor unit and said third processor unit executes an operating system that is independent from the operating system of the first processor unit.",
+   "truth": [
+    "8776249",
+    "8873744"
+   ],
+   "claim1_elements": [
+    "E1: A processing method performed by a system comprising a first processor unit in a first terminal, a second processor unit, and a third processor unit, to enable a user to access sensitive text data from a secure electronic document",
+    "E2: a) the first processor unit obtaining the secure electronic document",
+    "E3: b) the first processor unit triggering a display of the secure electronic document on the first terminal",
+    "E4: c) the user selecting at least one marker contained in said secure document and viewable by the user on the display",
+    "E5: d) on the basis of said selected at least one marker, determining secure data from which it is possible to recover at least one item of sensitive text data",
+    "E6: e) the second processor unit obtaining said secure data",
+    "E7: f) the second processor unit determining said at least one item of sensitive text data for viewing from said secure data",
+    "E8: g) the third processor unit obtaining said at least one item of sensitive text data",
+    "E9: h) the third processor unit triggering the display of said at least one item of sensitive text data",
+    "E10: wherein said second processor unit and said third processor unit are distinct from the first processor unit and each of said second processor unit and said third processor unit executes an operating system that is independent from the operating system of the first processor unit"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "8776249",
+     "ref_b": "8873744",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: A processing method performed by a system comprising a first processor unit in a first terminal, a second processor unit, and a third processor unit, to enable a user to access sensitive text data from a secure electronic document",
+       "ref": "8776249",
+       "quote": "the intermediary system is distinct from the computer system and distinct from the destination system",
+       "verified": true
+      },
+      {
+       "element": "E2: a) the first processor unit obtaining the secure electronic document",
+       "ref": "8873744",
+       "quote": "the user designates the encrypted electronic document generated by the process etc depicted in FIG. 3 as the decrypting target document.",
+       "verified": true
+      },
+      {
+       "element": "E3: b) the first processor unit triggering a display of the secure electronic document on the first terminal",
+       "ref": "8873744",
+       "quote": "generates a preview screen 600b based on the rendering information and displays the preview screen 600b on the display 108",
+       "verified": false
+      },
+      {
+       "element": "E4: c) the user selecting at least one marker contained in said secure document and viewable by the user on the display",
+       "ref": "8873744",
+       "quote": "the user can easily designate a decrypting target encrypted image 602b by selecting the digital image contained in the encrypted electronic document",
+       "verified": false
+      },
+      {
+       "element": "E5: d) on the basis of said selected at least one marker, determining secure data from which it is possible to recover at least one item of sensitive text data",
+       "ref": "8873744",
+       "quote": "The encrypted data acquiring unit 27 seeks out the encrypted data associated with the encrypted image selected in step S202",
+       "verified": false
+      },
+      {
+       "element": "E6: e) the second processor unit obtaining said secure data",
+       "ref": "8873744",
+       "quote": "acquires the encrypted data from a header area",
+       "verified": true
+      },
+      {
+       "element": "E7: f) the second processor unit determining said at least one item of sensitive text data for viewing from said secure data",
+       "ref": "8873744",
+       "quote": "the data decrypting unit 28 restores the plaintext (the decrypted data) before being encrypted by decrypting the acquired encrypted data",
+       "verified": true
+      },
+      {
+       "element": "E8: g) the third processor unit obtaining said at least one item of sensitive text data",
+       "ref": "8873744",
+       "quote": "The decrypted electronic document generating unit 29 replaces the encrypted image selected in step S202 with the decrypted data generated in step S212.",
+       "verified": false
+      },
+      {
+       "element": "E9: h) the third processor unit triggering the display of said at least one item of sensitive text data",
+       "ref": "8873744",
+       "quote": "the edit-enabled decrypted data is displayed, in place of the encrypted image",
+       "verified": true
+      },
+      {
+       "element": "E10: wherein said second processor unit and said third processor unit are distinct from the first processor unit and each of said second processor unit and said third processor unit executes an operating system that is independent from the operating system of the first processor unit",
+       "ref": "8776249",
+       "quote": "the intermediary system is distinct from the computer system and distinct from the destination system",
+       "verified": true
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 34241,
+      "cached_tokens": 0,
+      "output_tokens": 10942,
+      "reasoning_tokens": 10450
+     },
+     "cost_usd_v2": 0.008895,
+     "seconds_v2": 86.916,
+     "run_v2": "runs/savant/Q-A-14557635-r1-ca7a23aa1250042d"
+    }
+   ]
+  },
+  {
+   "app_id": "14623767",
+   "publication": "US20160241386A1",
+   "title": "Multiport content encryption engine",
+   "filing_date": "20150217",
+   "claim_number": "1",
+   "claim": "1. A method for ciphering protected content communicated between a first device and a plurality of devices over a plurality of channels, said method comprising:\nperforming authentication between the first device and each of said plurality of devices to create two or more shared key and initialization vector pairs allowing the ciphering of the protected content; generating a key stream for each of said channels based on a selected one of said two or more of shared key and initialization vector pairs; maintaining a buffer for each channel, each of said buffer containing the key stream generated for the corresponding channel; and ciphering data incoming on a selected channel using the selected key stream from the buffer corresponding to the selected channel.",
+   "truth": [
+    "7636439",
+    "8345871"
+   ],
+   "claim1_elements": [
+    "A method for ciphering protected content communicated between a first device and a plurality of devices over a plurality of channels",
+    "performing authentication between the first device and each of said plurality of devices to create two or more shared key and initialization vector pairs allowing the ciphering of the protected content",
+    "generating a key stream for each of said channels based on a selected one of said two or more of shared key and initialization vector pairs",
+    "maintaining a buffer for each channel, each of said buffer containing the key stream generated for the corresponding channel",
+    "ciphering data incoming on a selected channel using the selected key stream from the buffer corresponding to the selected channel."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7636439",
+     "ref_b": "8345871",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A method for ciphering protected content communicated between a first device and a plurality of devices over a plurality of channels",
+       "ref": "7636439",
+       "quote": "encrypting data to be encrypted with a transmitting apparatus and decrypting it with a plurality of receiving apparatus",
+       "verified": true
+      },
+      {
+       "element": "performing authentication between the first device and each of said plurality of devices to create two or more shared key and initialization vector pairs allowing the ciphering of the protected content",
+       "ref": "8345871",
+       "quote": "The system uses what will be referred to as key imprints in the data stream to authenticate the key exchange.",
+       "verified": true
+      },
+      {
+       "element": "generating a key stream for each of said channels based on a selected one of said two or more of shared key and initialization vector pairs",
+       "ref": "7636439",
+       "quote": "generating a random number sequence uniquely defined from said input parameter",
+       "verified": true
+      },
+      {
+       "element": "maintaining a buffer for each channel, each of said buffer containing the key stream generated for the corresponding channel",
+       "ref": "8345871",
+       "quote": "The buffer 124 or other memory structure may store the key bit stream for input to the processor",
+       "verified": true
+      },
+      {
+       "element": "ciphering data incoming on a selected channel using the selected key stream from the buffer corresponding to the selected channel.",
+       "ref": "7636439",
+       "quote": "encrypting the data except the header and the metadata by said generated random number sequence",
+       "verified": true
+      }
+     ],
+     "verified_v2": true,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 18603,
+      "cached_tokens": 0,
+      "output_tokens": 9462,
+      "reasoning_tokens": 9103
+     },
+     "cost_usd_v2": 0.006591,
+     "seconds_v2": 102.936,
+     "run_v2": "runs/savant/Q-A-14623767-r1-1d156a737aaed2f3"
+    }
+   ]
+  },
+  {
+   "app_id": "14635265",
+   "publication": "US20160261408A1",
+   "title": "Systems and methods for securing data",
+   "filing_date": "20150302",
+   "claim_number": "1",
+   "claim": "1. A computer-implemented method for securing customer data, the method comprising:\nstoring an encrypted first key fragment associated with a master key in a first storage area; storing an encrypted second key fragment associated with the master key in a second storage area distinct from the first storage area, wherein access to the first storage area and to the second storage area is mutually exclusive; based on receiving a request to derive the master key, decrypting the encrypted first key fragment and the encrypted second key fragment to generate decrypted first key fragment and decrypted second key fragment; deriving the master key using the decrypted first key fragment and the decrypted second key fragment; and storing the master key in an in-memory cache.",
+   "truth": [
+    "7146009",
+    "8302172"
+   ],
+   "claim1_elements": [
+    "storing an encrypted first key fragment associated with a master key in a first storage area",
+    "storing an encrypted second key fragment associated with the master key in a second storage area distinct from the first storage area, wherein access to the first storage area and to the second storage area is mutually exclusive",
+    "based on receiving a request to derive the master key, decrypting the encrypted first key fragment and the encrypted second key fragment to generate decrypted first key fragment and decrypted second key fragment",
+    "deriving the master key using the decrypted first key fragment and the decrypted second key fragment",
+    "storing the master key in an in-memory cache"
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "7146009",
+     "ref_b": "8302172",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "storing an encrypted first key fragment associated with a master key in a first storage area",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "storing an encrypted second key fragment associated with the master key in a second storage area distinct from the first storage area, wherein access to the first storage area and to the second storage area is mutually exclusive",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "based on receiving a request to derive the master key, decrypting the encrypted first key fragment and the encrypted second key fragment to generate decrypted first key fragment and decrypted second key fragment",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "deriving the master key using the decrypted first key fragment and the decrypted second key fragment",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "storing the master key in an in-memory cache",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 5,
+     "usage_v2": {
+      "input_tokens": 25294,
+      "cached_tokens": 0,
+      "output_tokens": 7160,
+      "reasoning_tokens": 6912
+     },
+     "cost_usd_v2": 0.006109,
+     "seconds_v2": 88.327,
+     "run_v2": "runs/savant/Q-A-14635265-r1-52baa0727059940b"
+    }
+   ]
+  },
+  {
+   "app_id": "14675070",
+   "publication": "US20150356305A1",
+   "title": "Secure data access in a dispersed storage network",
+   "filing_date": "20150331",
+   "claim_number": "1",
+   "claim": "1. A method for execution by one or more processing modules of one or more computing devices of a dispersed storage network (DSN), the method comprises:\ndividing data into a plurality of data units; generating a plurality of encryption keys from a master key associated with the data and a data identifier associated with the data; encrypting the plurality of data units using the plurality of encryption keys to produce a plurality of encrypted data units; sending the plurality of encrypted data units to a first set of storage units of the DSN for storage therein; encoding the master key to produce a plurality of encoded master key units; and sending the plurality of encoded master key units to a second set of storage units of the DSN for storage therein.",
+   "truth": [
+    "6490353",
+    "6748084"
+   ],
+   "claim1_elements": [
+    "A method for execution by one or more processing modules of one or more computing devices of a dispersed storage network (DSN), the method comprises:",
+    "dividing data into a plurality of data units;",
+    "generating a plurality of encryption keys from a master key associated with the data and a data identifier associated with the data;",
+    "encrypting the plurality of data units using the plurality of encryption keys to produce a plurality of encrypted data units;",
+    "sending the plurality of encrypted data units to a first set of storage units of the DSN for storage therein;",
+    "encoding the master key to produce a plurality of encoded master key units; and",
+    "sending the plurality of encoded master key units to a second set of storage units of the DSN for storage therein."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6490353",
+     "ref_b": "6748084",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "A method for execution by one or more processing modules of one or more computing devices of a dispersed storage network (DSN), the method comprises:",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "dividing data into a plurality of data units;",
+       "ref": "6490353",
+       "quote": "segmenting the data into data blocks of equal or variable lengths",
+       "verified": true
+      },
+      {
+       "element": "generating a plurality of encryption keys from a master key associated with the data and a data identifier associated with the data;",
+       "ref": "6490353",
+       "quote": "using the sub-key start position and length for each data block to derive from the master key a sub-key for that data block",
+       "verified": true
+      },
+      {
+       "element": "encrypting the plurality of data units using the plurality of encryption keys to produce a plurality of encrypted data units;",
+       "ref": "6490353",
+       "quote": "encrypting each data block using its sub-key and an encryption algorithm",
+       "verified": true
+      },
+      {
+       "element": "sending the plurality of encrypted data units to a first set of storage units of the DSN for storage therein;",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      },
+      {
+       "element": "encoding the master key to produce a plurality of encoded master key units; and",
+       "ref": "6748084",
+       "quote": "dividing the master key into n initial subkeys which are kept separately, wherein a (m,n)-threshold scheme is used",
+       "verified": true
+      },
+      {
+       "element": "sending the plurality of encoded master key units to a second set of storage units of the DSN for storage therein.",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 3,
+     "usage_v2": {
+      "input_tokens": 17181,
+      "cached_tokens": 0,
+      "output_tokens": 8398,
+      "reasoning_tokens": 7982
+     },
+     "cost_usd_v2": 0.005917,
+     "seconds_v2": 75.775,
+     "run_v2": "runs/savant/Q-A-14675070-r1-54c0959dabfdc088"
+    }
+   ]
+  },
+  {
+   "app_id": "14689931",
+   "publication": "US20150222614A1",
+   "title": "Authentication server auditing of clients using cache provisioning",
+   "filing_date": "20150417",
+   "claim_number": "21",
+   "claim": "21. A computer implemented method, the method comprising:\nreceiving an availability request from a client; sending an encrypted secret to the client, wherein the encrypted secret includes a secret that is decryptable using a key; receiving a resource request from the client, wherein the resource request includes the secret; after receiving the resource request that includes the secret, caching information about the client.",
+   "truth": [
+    "6198824",
+    "6993652"
+   ],
+   "claim1_elements": [
+    "E1: receiving an availability request from a client;",
+    "E2: sending an encrypted secret to the client, wherein the encrypted secret includes a secret that is decryptable using a key;",
+    "E3: receiving a resource request from the client, wherein the resource request includes the secret;",
+    "E4: after receiving the resource request that includes the secret, caching information about the client."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6198824",
+     "ref_b": "6993652",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: receiving an availability request from a client;",
+       "ref": "6198824",
+       "quote": "initiates a request for authenticated secure access to the web server 305",
+       "verified": true
+      },
+      {
+       "element": "E2: sending an encrypted secret to the client, wherein the encrypted secret includes a secret that is decryptable using a key;",
+       "ref": "6993652",
+       "quote": "generating the TGT ticket with an identity of the client encrypted therein; sending the TGT ticket to the client",
+       "verified": true
+      },
+      {
+       "element": "E3: receiving a resource request from the client, wherein the resource request includes the secret;",
+       "ref": "6993652",
+       "quote": "receiving a request for a service ticket (ST ticket) for the application server from the client that includes the TGT ticket",
+       "verified": true
+      },
+      {
+       "element": "E4: after receiving the resource request that includes the secret, caching information about the client.",
+       "ref": "6198824",
+       "quote": "Network server 300 decodes the encoded credentials cache information and stores the permission indicator and KDC session key in a credentials cache 330.",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 0,
+     "usage_v2": {
+      "input_tokens": 17367,
+      "cached_tokens": 0,
+      "output_tokens": 11464,
+      "reasoning_tokens": 11214
+     },
+     "cost_usd_v2": 0.007469,
+     "seconds_v2": 93.839,
+     "run_v2": "runs/savant/Q-A-14689931-r1-7ffaef6e5995d1f5"
+    }
+   ]
+  },
+  {
+   "app_id": "14812297",
+   "publication": "US20150341323A1",
+   "title": "Method for data privacy in a fixed content distributed data storage",
+   "filing_date": "20150729",
+   "claim_number": "1",
+   "claim": "1. A method for a storage system having a plurality of storage nodes and storing a plurality of content data and a plurality of metadata, the method comprising the steps of:\nstoring a first piece of an encryption key in a storage node of the plurality of storage nodes and one or more second pieces of the encryption key in other storage nodes of the plurality of storage nodes; receiving, by the storage node, the one or more second pieces of the encryption key from the other storage nodes; reconstructing, by the storage node, the encryption key by using the first piece of the encryption key and the one or more second pieces of the encryption key; and encrypting, by the storage node, a plurality of search indexes of the plurality of content data and the plurality of metadata by using the reconstructed encryption key.",
+   "truth": [
+    "6363481",
+    "6842523"
+   ],
+   "claim1_elements": [
+    "E1: A method for a storage system having a plurality of storage nodes and storing content data and metadata, including storing a first piece of an encryption key in one storage node and one or more second pieces in other storage nodes.",
+    "E2: Receiving, by the storage node, the one or more second pieces of the encryption key from the other storage nodes.",
+    "E3: Reconstructing the encryption key using the first piece and the received one or more second pieces.",
+    "E4: Encrypting a plurality of search indexes of the content data and the metadata using the reconstructed encryption key."
+   ],
+   "combinations": [
+    {
+     "rank": 1,
+     "ref_a": "6363481",
+     "ref_b": "6842523",
+     "element_map": [],
+     "motivation": "",
+     "confidence": 0,
+     "verified": false,
+     "in_context": true,
+     "date_violation": false,
+     "element_map_v2": [
+      {
+       "element": "E1: A method for a storage system having a plurality of storage nodes and storing content data and metadata, including storing a first piece of an encryption key in one storage node and one or more second pieces in other storage nodes.",
+       "ref": "6363481",
+       "quote": "distributing the second plurality of shares to the plurality of distributed databases",
+       "verified": true
+      },
+      {
+       "element": "E2: Receiving, by the storage node, the one or more second pieces of the encryption key from the other storage nodes.",
+       "ref": "6363481",
+       "quote": "accessing at least a subset of the plurality of databases to retrieve a second plurality of shares",
+       "verified": true
+      },
+      {
+       "element": "E3: Reconstructing the encryption key using the first piece and the received one or more second pieces.",
+       "ref": "6363481",
+       "quote": "at least a subset of the second plurality of shares is needed to re-create the encryption key",
+       "verified": true
+      },
+      {
+       "element": "E4: Encrypting a plurality of search indexes of the content data and the metadata using the reconstructed encryption key.",
+       "ref": "none",
+       "quote": "",
+       "verified": false
+      }
+     ],
+     "verified_v2": false,
+     "not_disclosed": 1,
+     "usage_v2": {
+      "input_tokens": 17906,
+      "cached_tokens": 0,
+      "output_tokens": 6369,
+      "reasoning_tokens": 6090
+     },
+     "cost_usd_v2": 0.004975,
+     "seconds_v2": 67.047,
+     "run_v2": "runs/savant/Q-A-14812297-r1-1cdb1565fd1cf35c"
+    }
+   ]
+  }
+ ],
+ "requote": {
+  "model": "subq-savant-1.4",
+  "effort": "high",
+  "top": 1,
+  "description_cut": 120000
+ },
+ "metrics_v2": {
+  "combinations_checked": 25,
+  "failed": 0,
+  "verified_v1": 0,
+  "verified_v2": 5,
+  "verified_rate_v1": 0.0,
+  "verified_rate_v2": 0.2,
+  "quotes_given": 127,
+  "quotes_verified": 111,
+  "elements": 168,
+  "not_disclosed": 41,
+  "elements_disclosed_mean": 5.08,
+  "elements_mean": 6.72,
+  "input_tokens": 578261,
+  "cached_tokens": 0,
+  "output_tokens": 186612,
+  "reasoning_tokens": 176951,
+  "cost_usd": 0.1511
+ }
+}
