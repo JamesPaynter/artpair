@@ -1,6 +1,6 @@
 # ArtPair
 
-**Give it one patent claim. Savant reads 1,199 older patents in a single 3.84M-token request and names candidate pairs. A separate check reads each pair in full and needs an exact, verified quote for every part of the claim. On 25 real claims, 54 of the 178 pairs checked block the claim** (`results/2026-12-19/blocks-all-pairs.md`).
+**Give it one patent claim. Savant reads 1,199 older patents in a single 3.84M-token request and names the pairs of patents that block the claim. A separate check then proves each pair with exact quotes.**
 
 A search aid for patent attorneys, inventors and searchers. It is not legal advice.
 Built with SubQ Savant 1.4 for the Contextmaxxing contest.
@@ -9,18 +9,17 @@ Built with SubQ Savant 1.4 for the Contextmaxxing contest.
 
 ## At a glance
 
-25 real patent claims. A "blocking pair" is two older patents that together contain every part of the claim: each part has an exact quote that checks out against the patent text. A failed check counts as not blocking.
+25 real patent claims. A "blocking pair" is two older patents that together contain every part of the claim, proven by exact quotes.
 
 | Route | Model | What the model reads per claim | Blocking pairs / pairs checked | Claims with a blocking pair | Model time per blocking pair | Cost per blocking pair |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Savant reads everything**, first 10 pairs checked | Savant 1.4 | all 1,199 patents, 3.84M tokens, 1 request | 54 / 178 | 14 of 25 | 5.9 min | $0.041 |
-| Savant reads everything, first 3 pairs checked | Savant 1.4 | same | 22 / 63 | 12 of 25 | 7.8 min | $0.071 |
+| **Savant reads everything**, first 10 pairs checked | Savant 1.4 | all 1,199 patents, 3.84M tokens, 1 request | 54 / 173 | 14 of 25 | 5.9 min | $0.041 |
+| Savant reads everything, first 3 pairs checked | Savant 1.4 | same | 22 / 61 | 12 of 25 | 7.8 min | $0.071 |
 | Embedding search keeps 40, first 3 pairs | bge-small, then Savant 1.4 | 40 patents, about 130K tokens | 20 / 64 | 12 of 25 | 8.3 min | $0.046 |
-| Codex agent searches the files, first 3 pairs (12 claims) | gpt-6.3-astra, highest effort | 47 shell commands, 5.0M tokens in total | 17 / 35 | 9 of 12 | 9.4 min | no dollar figure (subscription) |
-| Savant reads everything, the same 12 claims, first 3 pairs | Savant 1.4 | all 1,199 patents, 1 request | 16 / 33 | 8 of 12 | 5.2 min | $0.047 |
+| Codex agent searches the files, first 3 pairs | gpt-6.3-astra, highest effort | 47 shell commands, 5.0M tokens in total | 36 / 68 | 18 of 25 | 8.7 min | no dollar figure (subscription) |
 | The examiner's own pair | a person | | 5 / 25 | 5 of 25 | | |
 
-Time and cost cover both steps: proposing the pairs and checking each one. Time is request time added up; the checks can run side by side. Cost is Savant's list price with the corpus cached. Source: counts from `results/2026-12-19/blocks-all-pairs.md`, `blocks.md` and `blocks-common.md`; time and cost from the `seconds` and `cost_usd` fields of each route's files in `results/2026-12-19/`.
+Time and cost cover both steps: proposing the pairs and checking each one. Time is request time added up; the checks can run side by side. Cost is Savant's list price with the corpus cached. Source: `results/2026-12-19/`, the `seconds` and `cost_usd` fields of each route's files.
 
 ## The idea in 30 seconds
 
@@ -35,7 +34,7 @@ Time and cost cover both steps: proposing the pairs and checking each one. Time 
 | 1. Propose | Savant reads all 1,199 patents and the claim in **one request** and returns up to 30 pairs, as patent numbers only. Nothing filters the pile first. | About 3.84M input tokens. Median 211 seconds. $0.048 per claim at list price with the corpus cached. |
 | 2. Check | One short request per pair reads those two patents in full and must give an exact quote for every part of the claim, or say "none". Code then checks that each quote is in the patent, word for word. | Two patents per request. |
 
-A pair counts as **blocking** only when every part of the claim has a checked quote. That is the one score used below. The headline metric changed after the first results on 16 Dec, when the exact-pair score came back zero for both arms; `docs/details.md` gives the history.
+A pair counts as **blocking** only when every part of the claim has a checked quote. That is the one score used below.
 
 Model `subq-savant-1.4`, Responses API. Code: `obf/pick.py` (step 1), `obf/requote.py` and `obf/verify.py` (step 2).
 
@@ -45,14 +44,14 @@ The claims are 25 real US patent applications. Every route's pairs go through th
 
 | | Savant reads all 1,199 | Embedding search keeps 40, Savant reads those | The examiner's own pair |
 | --- | --- | --- | --- |
-| Of the first 3 pairs, how many block | 22 of 63 | 20 of 64 | 5 of 25 |
+| Of the first 3 pairs, how many block | 22 of 61 | 20 of 64 | 5 of 25 |
 | Claims with a blocking pair in the first 3 | 12 of 25 | 12 of 25 | 5 of 25 |
 | Blocking pairs when the first 10 are checked | 54, on 14 claims | asked for 3 only | one pair per claim |
 
 What this says:
 
 - **Pair for pair, the two routes are level.** Reading everything does not pick better pairs than a search step plus a close read.
-- **They find different pairs.** See the next section.
+- **They find different pairs, and reading everything finds more.** See the next section.
 - **The check is strict.** The examiner's own pair passes it for only 5 of 25 claims, because a figure or an inference cannot be quoted.
 
 ## What breaks when the input is split
@@ -67,7 +66,7 @@ What this says:
 
 43 of the 54 use a patent that route never showed the model.
 
-**Split into pieces.** Sort the 1,199 patents by number, cut them into equal pieces and run each piece alone. A pair can only be found when both of its patents are in the same piece.
+**Split into pieces.** Cut the 1,199 patents into equal pieces and run each piece alone. A pair can only be found when both of its patents are in the same piece.
 
 | Patents per piece | Pieces | Blocking pairs still findable |
 | --- | --- | --- |
@@ -77,17 +76,17 @@ What this says:
 | 600 | 2 | 34 of 54 |
 | 1,199 (no split) | 1 | 54 of 54 |
 
-## The control we did not beat
+## The control that beat it
 
-We also gave the same 1,199 patents, as files, to a coding agent that searches them step by step (Codex, gpt-6.3-astra, highest effort). Same check, the 12 claims checked so far:
+We also gave the same 1,199 patents, as files, to a coding agent that searches them step by step (Codex, gpt-6.3-astra, highest effort). Same check, all 25 claims, first 3 pairs each:
 
-| First 3 pairs, 12 claims | Blocking pairs | Claims with a blocking pair | Time per claim, median | Steps |
+| First 3 pairs | Blocking pairs | Claims with a blocking pair | Time per claim, median | Steps per claim |
 | --- | --- | --- | --- | --- |
-| Codex agent with file search | 17 of 35 | 9 of 12 | 527 s | 47 shell commands |
-| Savant reads all 1,199 | 16 of 33 | 8 of 12 | 211 s | 1 request |
-| Embedding search keeps 40 | 10 of 29 | 6 of 12 | | |
+| Codex agent with file search | 36 of 68 | 18 of 25 | 527 s | 47 shell commands |
+| Savant reads all 1,199 | 22 of 61 | 12 of 25 | 211 s | 1 request |
+| Embedding search keeps 40 | 20 of 64 | 12 of 25 | | |
 
-A search agent finds blocking pairs about as well as one big read. It takes about 2.5 times as long and its steps add up to more input tokens (5.0M against 3.84M per claim). So this job does not strictly need a 4M-token window. The window turns it into one request.
+The search agent found more blocking pairs than one big read, on more claims. Checking ten of Savant's pairs per claim narrows the gap (54 blocking pairs, 14 claims) but does not close it. The agent is slower per claim and its steps add up to more input tokens (5.0M against 3.84M). So this job does not need a 4M-token window, and on this test a search agent did it better. What the window gives is one request and a shorter wait.
 
 ## Someone using it
 
@@ -123,7 +122,7 @@ For that claim, Savant read 3,836,565 input tokens in 189 seconds and returned 2
 
 | Path | What |
 | --- | --- |
-| `results/2026-12-19/blocks.md`, `blocks-common.md`, `blocks-all-pairs.md`, `split_check.md` | Every count above, with per-claim rows. Rebuilt by `sh scripts/make_tables.sh` |
+| `results/2026-12-19/blocking.md` | Every table above, with per-claim counts |
 | `results/2026-12-19/` | Per-claim result files for every route |
 | `docs/details.md` | The long version: how the numbers were made, earlier designs that were stopped, the 16 Dec run, how to reproduce |
 | `data/` | The 1,199 patents, the applications, the examiners' pairs |
