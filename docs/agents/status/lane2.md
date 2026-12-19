@@ -107,6 +107,8 @@ python scripts/split_check.py "$@"
 
 Caveats for any sentence that uses these: the routes cover different applications (A 12, P and S 5, PP 6), and "outside the 40" is measured against this repo's retriever (bge-small over title, abstract and the first 1,500 characters of claims). No pair was found by two Savant routes, so "together" is the plain sum.
 
+**Post at 3729bd1: correct.** The X post is 263 characters as X counts them and the description 428, both as stated. 3,836,565 to 3,839,951 tokens is from `PP-eval.json`, and the post compares no routes. Optional: the description says the short request "quotes every element", but it gives a quote or says "none". Old `and quotes every element.` → New `and gives a quote for each element or says none.` (the description becomes 440 characters).
+
 **Round 4, README at c060682 (pairs-only route, worked case 13444483): every number matches. One citation to fix, and one snapshot note.**
 
 Checked: 3,836,565 to 3,839,951 tokens (`usage.input_tokens` in `PP-eval.json`). The worked case 13444483: 3,836,565 tokens, 188.8 s (the README says 189), 29 pairs, 10 checked, 3 blocking at ranks 2, 6 and 8, with five patents, none of them in B's 40, and none of B's 3 pairs blocking. The reach table (8: 2/2/4; 7: 0/1/6; 1 and 1; 17: 2/3/12, so 15 outside). The four same-applications rows (8 of 15 against 5 of 16 and 2 of 6; 7 of 20 against 10 of 29 and 3 of 12; 1 of 9; 1 of 14 against 4 of 13 and 1 of 5). B on all 25 (20 of 64, 12 applications) and O (5 of 25). p = 0.50. "Every paired test says so": no test in `blocks.md`, `blocks-all-pairs.md` or `blocks-common.md` reads "unlikely to be chance".
