@@ -9,17 +9,16 @@ Built with SubQ Savant 1.4 for the Contextmaxxing contest.
 
 ## At a glance
 
-25 real patent claims. A "blocking pair" is two older patents that together contain every part of the claim, proven by exact quotes.
+Tested on 25 real patent claims. Each method proposes 3 pairs per claim, and the same check scores them.
 
-| Route | Model | What the model reads per claim | Blocking pairs / pairs checked | Claims with a blocking pair | Model time per blocking pair | Cost per blocking pair |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Savant reads everything**, first 10 pairs checked | Savant 1.4 | all 1,199 patents, 3.84M tokens, 1 request | 54 / 173 | 14 of 25 | 5.9 min | $0.041 |
-| Savant reads everything, first 3 pairs checked | Savant 1.4 | same | 22 / 61 | 12 of 25 | 7.8 min | $0.071 |
-| Embedding search keeps 40, first 3 pairs | bge-small, then Savant 1.4 | 40 patents, about 130K tokens | 20 / 64 | 12 of 25 | 8.3 min | $0.046 |
-| Codex agent searches the files, first 3 pairs | gpt-6.3-astra, highest effort | 47 shell commands, 5.0M tokens in total | 36 / 68 | 18 of 25 | 8.7 min | no dollar figure (subscription) |
-| The examiner's own pair | a person | | 5 / 25 | 5 of 25 | | |
+| Method | Pairs that block the claim | Claims with a blocking pair | Time to find pairs, per claim | Cost to find pairs, per claim |
+| --- | --- | --- | --- | --- |
+| **Savant reads all 1,199 patents in one request** | 22 | 12 of 25 | 3.5 min | $0.05 |
+| Embedding search picks 40 patents, Savant reads those | 20 | 12 of 25 | 2.9 min | $0.02 |
+| Codex agent searches the patents as files | 36 | 18 of 25 | 8.8 min | not priced (subscription) |
+| The patent examiner's own pair | 5 | 5 of 25 | | |
 
-Time and cost cover both steps: proposing the pairs and checking each one. Time is request time added up; the checks can run side by side. Cost is Savant's list price with the corpus cached. Source: `results/2026-12-19/`, the `seconds` and `cost_usd` fields of each route's files.
+Savant returns up to 30 pairs per claim. Checking its first 10 instead of 3 gives 54 blocking pairs on 14 claims.
 
 ## The idea in 30 seconds
 
@@ -123,6 +122,7 @@ For that claim, Savant read 3,836,565 input tokens in 189 seconds and returned 2
 | Path | What |
 | --- | --- |
 | `results/2026-12-19/blocking.md` | Every table above, with per-claim counts |
+| `results/2026-12-19/codex_25.md` | The Codex agent's counts on all 25 claims |
 | `results/2026-12-19/` | Per-claim result files for every route |
 | `docs/details.md` | The long version: how the numbers were made, earlier designs that were stopped, the 16 Dec run, how to reproduce |
 | `data/` | The 1,199 patents, the applications, the examiners' pairs |
