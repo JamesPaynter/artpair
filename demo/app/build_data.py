@@ -282,6 +282,7 @@ def split_tables(path: Path) -> dict:
 SHOWN = ("Applications", "Pairs checked by stage 2", "Pairs that block the claim",
          "Applications with a blocking pair in their top 3")
 REACH = "## Blocking pairs the retriever route can't reach"
+OUTSIDE = "At least one outside"  # the reach column the captions quote, picked by its header
 
 
 def first_table(text: str) -> tuple[list[str], list[list[str]]]:
@@ -327,8 +328,9 @@ def reach_all(path: Path, route: str) -> list[str] | None:
     text = path.read_text(encoding="utf-8")
     if REACH not in text:
         return None
-    _, rows = first_table(text.split(REACH, 1)[1])
-    return next((r for r in rows if r[0].startswith(f"{route}:")), None)
+    head, rows = first_table(text.split(REACH, 1)[1])
+    row = next((r for r in rows if r[0].startswith(f"{route}:")), None)
+    return row and row[head.index(OUTSIDE)]
 
 
 def coverage(path: Path) -> dict | None:
@@ -402,12 +404,12 @@ def captions(main: dict, split: dict, retr: dict | None, table: dict | None,
             out["retrieval"] += f" Of the {bb['checked']} pairs proposed from them, {bb['blocks']} block."
     every = reach_all(DEEP / "blocks-all-pairs.md", p["route"])
     if every:  # all checked pairs of the shown route, as the README counts them
-        k, n = re.match(r"(\d+)/(\d+)", every[-1]).groups()
+        k, n = re.match(r"(\d+)/(\d+)", every).groups()
         out["reach"] = f"{k} of Savant's {n} blocking pairs use a patent the retriever's 40 did not hold."
     together = table and table["reach"] and next(
         (r for r in table["reach"]["rows"] if "together" in r[0]), None)
     if together:  # the results card: blocks.md, first 3 pairs per claim
-        k, n = re.match(r"(\d+)/(\d+)", together[-1]).groups()
+        k, n = re.match(r"(\d+)/(\d+)", together[table["reach"]["head"].index(OUTSIDE)]).groups()
         out["reach_card"] = (f"First 3 pairs per claim, all Savant routes: {k} of {n} blocking pairs "
                              "use a patent the retriever's 40 did not hold.")
     out["results"] = "Pairs that block the claim, route by route" + (
