@@ -1,7 +1,7 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix, `scripts/split_check.py`, `obf/requote.py` (with `--shard` and `--from`), README and post audit rounds 1 and 2a, `scripts/compare_runs.py`. That script now also puts any number of arms side by side on the same applications (`--arm`, below).
-- **Doing now:** waiting for the final `PP-eval.json`, `PP-pairs.json`, `PP-pairs.requote.json` and `D-eval.requote.json` in `results/2026-12-19/` (asked at 17:53). The repo still has the 16:47 PP snapshot. Then I regenerate the four files, with D added, and check `blocking.md` against them.
+- **Doing now:** the final block tables are pushed (baa7f3b). Rebuild them with `sh scripts/make_tables.sh`. Next: audit the README and post against them, and rerun when Codex D's check on all 25 lands.
 - **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 
@@ -71,6 +71,15 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
+
+## Final tables (baa7f3b, from 4ae86b8's final PP files and Codex D on 12)
+
+`sh scripts/make_tables.sh` rebuilds `blocks.md`, `blocks-all-pairs.md`, `blocks-common.md` and `split_check.md` with no API calls. The counting rule is stated in each file: a failed stage 2 call counts as checked and not blocking, and an application with no pair is kept. Each file also says how lane 1's `blocking.md` differs. Its blocking pairs, and the applications with one, are the same. Only its pairs checked are lower, by the failed calls: PP first 3 is 22/63 here against 22/61, PP over all checked pairs is 54/178 against 54/173, and D is 17/35 against 17/33. A has 12 applications here against 11. The split tables count only blocking pairs, so they are the same under either rule.
+
+- **Same applications, first 3 pairs (`blocks-common.md`).** PP against B, n = 25: 22/63 against 20/64, and 12 against 12 applications. The paired test gives p = 1.00 (4 against 4). D against B, n = 12: 17/35 against 10/29, 9 against 6 applications, p = 0.25.
+- **Two paired tests are under 0.05, and both are against the examiner's pair:** PP against O, p = 0.04 (8 against 1, n = 25), and D against O, p = 0.03 (6 against 0, n = 12). They are uncorrected for the 15 tests in the file, and the examiner's pair passes this checker on only 5 of 25. "Every paired test says cannot be told apart" is no longer true; against B it still is.
+- **Reach, all checked pairs (`blocks-all-pairs.md`).** PP has 54 blocking pairs: 11 have both patents in B's 40, 24 one outside and 19 both outside, so 43 have a patent outside, the same as `blocking.md`. Savant routes pooled, distinct pairs: 52 of 63 have a patent outside. Codex D: 17 of 17 have a patent outside, 8 with both outside.
+- **`blocking.md` now traces to committed files.** PP time, tokens and cost match `PP-eval.json`: 25 runs, means 3,837,433 input, 3,836,001 cached and 18,954 output, a median of 211 s (83 to 512 s), and $0.048 per claim, $1.20 in all. 300 pairs were returned and 4 claims had none. The post's figure at f72e6fc, 3,837,433 on average, matches.
 
 ## Results from the 19 Dec JSON files (e56ba97; pairs-only is the 16:47 snapshot)
 
