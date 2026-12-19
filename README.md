@@ -54,7 +54,7 @@ This is the report a user gets back, here for the worked case (`demo/report.html
 
 ## How to use it
 
-Search your own claims. Put one claim per paragraph in a text file, numbered or not, and give the filing date to check references against:
+Search your own claims. Put one claim per paragraph in a text file, numbered or not, and give the filing date to check references against. No sample file ships; to try it, copy one claim from any patent into `my_claims.txt`.
 
 ```sh
 python -m obf.search --claims my_claims.txt --filed 2013-06-11 --title 'Key escrow device' --out report.html
@@ -149,13 +149,13 @@ pip install httpx numpy
 make test
 ```
 
-`colab.md` lists the Colab cells, in order: clone and test, API key and Drive, deep corpus (`make deep CUT=8528`), dry run (no API calls), size steps, both arms in parallel shards, an unsharded replay that writes the eval files and summary, stage 2 quoting, one search, and copying the outputs into `results/`. `scripts/colab_driver.py` is the script that actually ran the 19 Dec size steps and batch in Colab. Identical requests replay from `runs/savant/`, so a rerun costs nothing.
+`colab.md` is the run sheet for the 19 Dec run: clone, install, API key, the deep corpus, a dry run (no API calls), size steps, both arms in shards, the unsharded replay, stage 2 quoting, one search, and copying the outputs into `results/2026-12-19/`. `scripts/colab_driver.py` is the script that actually ran the 19 Dec size steps and batch in Colab. Run locally, `make dry-run` also needs `pip install fastembed` for arm B's retriever, which downloads a small embedding model on first use. Identical requests replay from `runs/savant/`, so a rerun costs nothing.
 
 The figures and tables in this file come from:
 
 ```sh
 pip install matplotlib
-python scripts/chart.py        # demo/chart.png, demo/1-one-request.png, demo/2-split.png
+python scripts/chart.py        # demo/chart.png, demo/1-one-request.png, demo/2-split.png (PNG bytes can differ with the matplotlib version; the content does not)
 python scripts/split_check.py  # results/2026-12-19/split_check.md
 python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out demo/report.html
 ```
