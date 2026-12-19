@@ -1,8 +1,8 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix, `scripts/split_check.py`, `obf/requote.py` (with `--shard` and `--from`), README and post audit rounds 1 and 2a, `scripts/compare_runs.py`. That script now also puts any number of arms side by side on the same applications (`--arm`, below).
-- **Doing now:** waiting for lane 1's pick-40 file format, then the three-arm table on the 10 applications. Audit round 2b after that.
-- **Blocked on:** nothing. One question for lane 1, through the orchestrator, below.
+- **Doing now:** waiting for lane 1's files to reach `results/2026-12-19/` (Drive fetch pending James's OK). Then the A, B, P and S tables and audit round 2b.
+- **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 - **Doing now:** watching `results/2026-12-19/` for the eval files. Audit round 2b when they land.
 - **Blocked on:** nothing.
@@ -69,26 +69,30 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
 
-## Three arms on the same 10 applications
+## Arms A, B, P and S side by side (for lane 4)
 
-Ready on main. Once lane 1's files are in `results/2026-12-19/` (file names to be confirmed by lane 1):
+Ready on main. These need lane 1's files in `results/2026-12-19/`: `A-interim.json`, `B-eval.json`, `P-eval.json` and `S-eval.json`.
+
+**The 12 applications the one-shot arm finished:**
 
 ```sh
-python scripts/compare_runs.py --common \
-  --arm "A: one-shot, whole corpus" results/2026-12-19/A-eval.json \
-  --arm "A2: Savant's 40, then the picker" results/2026-12-19/A2-eval.json \
+python scripts/compare_runs.py --common --pipeline S P \
+  --arm "A: one-shot, whole corpus" results/2026-12-19/A-interim.json \
   --arm "B: retriever's 40, then the picker" results/2026-12-19/B-eval.json \
-  --out results/arms.md
+  --arm "P: Savant's ranked list" results/2026-12-19/P-eval.json \
+  --arm "S: Savant's 40, then the picker" results/2026-12-19/S-eval.json \
+  --out results/arms-12.md
 ```
 
-- `--common` keeps only the applications present in every file, and the file states **n** in bold, n = 10 here.
-- Headline rows: "Both examiner references in the 40 sent" and "At least one examiner reference in the 40 sent". They are computed from each record's `truth` and `retrieved`, exactly as obf.eval computes B's `retrievable` and `single_retrievable`. On the 16 Dec B file they agree for all 25 applications (test). An arm whose records have no `retrieved` shows "whole corpus".
-- Then for every arm: `single_hit@3`, `pair_hit@3`, `verified_rate`, failed calls, dropped combinations, tokens, cost and median seconds. After that, a per-application grid (`k/2 in 40`, then `ref`, `pair`, `miss` or `failed`) and an exact McNemar test for each pair of arms, with "cannot be told apart at n = 10" where it applies.
+**All 25, once P finishes:** the same command without the A line, with `--out results/arms-25.md`.
 
-**Question for lane 1 (through the orchestrator), about the pick-40 file:**
+What the file holds:
 
-1. Each record needs `truth` and `retrieved`, with Savant's 40 in `retrieved` in the same form as B's (patent-number strings), plus the usual scoring fields. Is that the format? If the 40 sit under another key, tell me the key.
-2. Do `usage`, `cost_usd` and `seconds` cover both the 3.84M search call and the picker call? If the search call is kept separately (for example `search_usage`), tell me the key and I will add it to the token and cost rows. Otherwise the table would understate A2's cost by the full-size call.
+- **n** in bold. `--common` lists every application it dropped and the arms that lack it. A failed pick call writes no record, so a P failure shows up here instead of disappearing.
+- Headline rows: "Both" and "At least one examiner reference in the 40 sent". These come from `truth` and the 40 each arm put before its picker: B's and S's `retrieved`, and the top 40 of P's `ranked`. They are scored as obf.eval scores B's `retrievable` and `single_retrievable`, and on the 16 Dec B file they agree for all 25 applications (test). A shows "whole corpus".
+- Picker metrics for every arm: `single_hit@3`, `pair_hit@3`, `verified_rate`, failed calls, dropped combinations, P's dropped picks, tokens, cost and median seconds. A cell shows "-" where an arm's records lack the field, for example P's `verified_rate`, instead of a false zero. P's `single_hit@3` and `pair_hit@3` score the unquoted pairs its request named, and the file says so.
+- `--pipeline S P` adds three rows for the S column, labelled `P + S`: billed input tokens, cost and median seconds per application with P's 3.84M search call added to S's short call, matched by app_id. S's own cost row stays short-call only.
+- A per-application grid (`k/2 in 40`, then `ref`, `pair`, `miss` or `failed`), and an exact McNemar test for each pair of arms on `single_hit@3`, and on "at least one in the 40" where both arms have a 40. Each test says "cannot be told apart at n = 12" where it applies.
 
 ## For lane 4: shallow against deep in one command
 
