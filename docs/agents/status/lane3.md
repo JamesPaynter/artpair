@@ -6,7 +6,7 @@
   - `colab.md` now matches `scripts/colab_driver.py` (eb5e0a6): the full size step runs with no limit (`make size-step N=0`, the new default), the stop rule is the driver's (projected full request plus 60,000 output tokens must fit the 4M window), logs are named `A0`…`B2`, and the replay pass first deletes unfinished attempts so it retries them. The last section lists the four ways the cells differ from the driver. The warning line stays until lane 1's batch ends.
   - `colab.md` cell 9 is now lane 2's sharded stage 2 (8a72e36): 9a B in 8 shards once `B-eval.json` exists, 9b A in 8 shards `--from` the 16:00 interim, 9c B's plain run writes the file, 9d A in 16 shards after the final `A-eval.json`, then A's plain run. One addition to lane 2's cells: 9d first waits for any 9b shards still running, so the two sets never send the same request at once (both would write the same `runs/savant/Q-…` folder). The Makefile `requote` target is marked serial, for replays only.
 - **Done, for lane 4's demo item 3:** `--from-run` renders stage 2 files, with `--request` for files that lack the request's facts, such as `PP-pairs.requote.json` (it has no model, SHA-256, tokens, time or title). See "For lane 4: demo/report.html" below.
-- **Doing now:** nothing in my lane.
+- **Doing now:** final fresh-clone check, on lane 4's final README when it lands (expected 18:15 to 18:20). A rehearsal on 565b25b (17:52 README) passed every offline command, with one note on the pairs-only files; see "Final fresh-clone check" below. Result to the orchestrator by 18:30.
 - **Blocked on:** nothing.
 - **Notes for lane 1:**
   - `make search APP=13330607` sends the same bytes as the eval's call for 13330607, so it replays that answer at no cost. For a fresh call, run it before the batch or use `--claims`.
@@ -74,3 +74,19 @@ Fixed in my own files: a missing `--claims` or `--from-run` file gave a `FileNot
    → Fix: `make dry-run` needs fastembed for arm B, and `colab.md` is now the 19 Dec run sheet. Suggested text: "`colab.md` is the run sheet for the 19 Dec run: clone, install, API key, the deep corpus, a dry run (no API calls), size steps, both arms in shards, the unsharded replay, stage 2 quoting, one search, and copying the outputs into `results/2026-12-19/`. Run locally, `make dry-run` also needs `pip install fastembed` for arm B's retriever, which downloads a small embedding model on first use. Identical requests replay from `runs/savant/`, so a rerun costs nothing."
 2. Optional: under "How to use it", nothing ships a sample claims file, so `--claims my_claims.txt` needs the reader to write one. One sentence would cover it, for example "copy one claim from any patent into `my_claims.txt`".
 3. Optional: next to `python scripts/chart.py`, "PNG bytes can differ with the matplotlib version; the content does not."
+
+## Final fresh-clone check
+
+Rehearsal at 17:56 on 565b25b, the 17:52 README, before the final one. Fresh clone into `scratchpad/lane3-rehearsal/`, a new Python 3.10.18 venv with only `pip install httpx numpy`, then `matplotlib`. Clean shell, no `SUBQ_API_KEY`. Nothing was sent to Savant.
+
+| Command | Result |
+| --- | --- |
+| `pip install httpx numpy`, `make test` | pass |
+| `--from-run …PP-pairs.requote.json --request …PP-eval.json --app-id 13444483` ("How to use it") | pass |
+| `--claims my_claims.txt …` and `--app-id 13330607` | stop at "Set SUBQ_API_KEY in the environment", as they should without a key |
+| "The figures and tables" block: `chart.py`, `split_check.py`, the `demo/report.html` command | pass. `split_check.md` and `demo/report.html` are byte-identical to the committed files. The three PNGs differ only in font rendering (same numbers, same layout). |
+| "The other tables" block: three `block_table.py` runs and `split_check.py "$@"` | pass, `blocks.md`, `blocks-all-pairs.md`, `blocks-common.md` and `split_check.md` byte-identical |
+| Every file the README names | all on main |
+
+Note, not a failure: on main the pairs-only files are still the 16:47 snapshot, `PP-eval.json` with 5 applications and `PP-pairs.requote.json` with 6; P and S have 5. The README's 25-claim numbers cite `blocking.md`, which was written in Colab from the full files, so they cannot be rebuilt from main until the refetch lands. `chart.py` draws `demo/chart.png` from the snapshot: "8 of 15 pairs", 6 applications.
+
