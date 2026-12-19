@@ -1,0 +1,294 @@
+"""Draw the results chart and the first two demo figures from the files in results/.
+
+python scripts/chart.py [--case results/2026-12-16] [--app-id 13330607] [--out demo]
+
+Writes, all from result files and data/corpus.jsonl.gz:
+  demo/chart.png          per run and arm: applications with an examiner reference in what
+                          was sent, and with one proposed in the top three
+  demo/1-one-request.png  the worked case: every patent sent in one request
+  demo/2-split.png        the same application through the retriever's 40-patent slice
+
+matplotlib is needed here only. Nothing in obf/ imports it.
+"""
+
+import argparse
+import gzip
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
+
+RESULTS = Path("results")
+CORPUS = Path("data/corpus.jsonl.gz")
+COLUMNS = 40
+INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
+ARM_COLOUR = {"A": "#257de0", "B": "#f47230"}
+ARM_NAME = {"A": "A: whole corpus, one request", "B": "B: top 40 by retrieval"}
+SENT, NOT_SENT, PROPOSED, TRUTH = "#9dc8f7", "#efefef", "#1757ac", INK
+
+
+@dataclass(frozen=True)
+class Run:
+    """One results folder holding both arms' eval files."""
+
+    folder: Path
+    arms: dict
+
+    @property
+    def date(self) -> str:
+        return self.folder.name
+
+
+def load_run(folder: Path) -> Run:
+    """Both eval files of one results folder, keyed by condition."""
+    arms = {}
+    for condition in ("A", "B"):
+        path = folder / f"{condition}-eval.json"
+        if not path.exists():
+            raise FileNotFoundError(f"{path} is missing")
+        arms[condition] = json.loads(path.read_text(encoding="utf-8"))
+    return Run(folder, arms)
+
+
+def find_runs(root: Path = RESULTS) -> list[Run]:
+    """Every dated folder under results/ that has both eval files, oldest first."""
+    folders = sorted(p for p in root.iterdir() if p.is_dir())
+    runs = [load_run(f) for f in folders if all((f / f"{c}-eval.json").exists() for c in "AB")]
+    if not runs:
+        raise SystemExit(f"No folder under {root} holds A-eval.json and B-eval.json")
+    return runs
+
+
+def corpus_numbers(path: Path = CORPUS) -> list[str]:
+    """Patent numbers in packing order, which is numeric order (obf.pack.pack_subset)."""
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        numbers = [json.loads(line)["pn"] for line in stream if line.strip()]
+    return sorted(numbers, key=int)
+
+
+def sent_to_model(app: dict, corpus: list[str]) -> set[str]:
+    """The patents in the request: the retrieved 40 for arm B, the whole corpus for arm A."""
+    return set(app["retrieved"]) if "retrieved" in app else set(corpus)
+
+
+def arm_counts(arm: dict, corpus: list[str]) -> tuple[int, int, int, int]:
+    """Applications with an examiner reference sent, one proposed in the top three,
+    the exact pair in the top three, and the number of applications."""
+    apps = arm["apps"]
+    sent = sum(bool(set(a["truth"]) & sent_to_model(a, corpus)) for a in apps)
+    single = sum(a["single_hit@3"] for a in apps)
+    pair = sum(a["pair_hit@3"] for a in apps)
+    return sent, single, pair, len(apps)
+
+
+def style(ax: plt.Axes) -> None:
+    """Recessive axes: no box, light vertical grid, muted ticks."""
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.tick_params(colors=MUTED, length=0, labelsize=9)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def draw_panel(ax: plt.Axes, run: Run, corpus: list[str]) -> list[str]:
+    """Grouped bars for one run. Returns the footnote lines for exact-pair hits."""
+    measures = ["Examiner reference\nin what was sent", "Examiner reference proposed\nin the top three"]
+    notes, height = [], 0.36
+    for offset, condition in ((-height / 2 - 0.01, "A"), (height / 2 + 0.01, "B")):
+        sent, single, pair, n = arm_counts(run.arms[condition], corpus)
+        ys = [i + offset for i in range(len(measures))]
+        ax.barh(ys, [sent, single], height=height, color=ARM_COLOUR[condition],
+                label=ARM_NAME[condition])
+        for y, value in zip(ys, [sent, single]):
+            ax.text(value + 0.3, y, f"{value} of {n}", va="center", fontsize=9, color=INK)
+        notes.append(f"{condition} {pair} of {n}")
+    ax.set_yticks(range(len(measures)), measures, fontsize=9, color=INK)
+    ax.invert_yaxis()
+    ax.set_xlim(0, n + 4)
+    ax.set_xlabel(f"Eval applications (of {n})", fontsize=9, color=MUTED)
+    ax.set_title(f"Run of {run.date}", loc="left", fontsize=10, color=INK)
+    style(ax)
+    return notes
+
+
+def chart(runs: list[Run], corpus: list[str], out: Path) -> None:
+    """demo/chart.png: one panel per run, both arms side by side."""
+    fig, axes = plt.subplots(1, len(runs), figsize=(4.6 * len(runs) + 1.8, 4.0), squeeze=False)
+    notes = [draw_panel(ax, run, corpus) for ax, run in zip(axes[0], runs)]
+    fig.suptitle("Does an examiner reference reach the model, and does the model propose it?",
+                 x=0.01, ha="left", fontsize=11, color=INK)
+    fig.legend(*axes[0][0].get_legend_handles_labels(), loc="upper left",
+               bbox_to_anchor=(0.005, 0.92), ncol=2, frameon=False, fontsize=9)
+    pairs = "; ".join(f"{run.date}: {', '.join(n)}" for run, n in zip(runs, notes))
+    sources = ", ".join(f"{run.folder}/A-eval.json and B-eval.json" for run in runs)
+    fig.text(0.01, 0.01, f"Exact examiner pair in the top three: {pairs}.\nSource: {sources}.",
+             fontsize=7.5, color=MUTED, va="bottom")
+    fig.tight_layout(rect=(0, 0.1, 1, 0.88))
+    fig.savefig(out / "chart.png", dpi=200, facecolor="white")
+    plt.close(fig)
+
+
+def find_app(arm: dict, app_id: str) -> dict:
+    """One application's record from an eval file."""
+    for app in arm["apps"]:
+        if app["app_id"] == app_id:
+            return app
+    raise SystemExit(f"Application {app_id} is not in the {arm['condition']} eval file")
+
+
+def top_three(app: dict) -> list[dict]:
+    """The ranked combinations that count: in context, no date violation, rank 1 to 3."""
+    keep = [c for c in app["combinations"] if c["in_context"] and not c["date_violation"]]
+    return [c for c in keep if c["rank"] <= 3]
+
+
+def cell_xy(index: int) -> tuple[int, int]:
+    """Grid position of the index-th patent: row-major, top row first."""
+    return index % COLUMNS, -(index // COLUMNS)
+
+
+def draw_grid(ax: plt.Axes, corpus: list[str], sent: set[str], proposed: set[str],
+              truth: list[str]) -> None:
+    """One square per patent, coloured by whether it was sent, proposed, or is the answer."""
+    for index, pn in enumerate(corpus):
+        colour = TRUTH if pn in truth else PROPOSED if pn in proposed else (
+            SENT if pn in sent else NOT_SENT)
+        x, y = cell_xy(index)
+        ax.add_patch(Rectangle((x + 0.08, y + 0.08), 0.84, 0.84, color=colour, linewidth=0))
+    rows = -(-len(corpus) // COLUMNS)
+    ax.set_xlim(0, COLUMNS)
+    ax.set_ylim(-rows + 1, 1)
+    ax.set_aspect("equal")
+    ax.set_anchor("W")
+    ax.axis("off")
+
+
+def label_truth(ax: plt.Axes, corpus: list[str], notes: dict[str, str]) -> None:
+    """A level leader line from each examiner reference's square to its note at the right."""
+    placed: list[float] = []
+    for pn, note in sorted(notes.items(), key=lambda item: corpus.index(item[0])):
+        x, y = cell_xy(corpus.index(pn))
+        text_y = min([y + 0.5] + [p - 4 for p in placed])
+        placed.append(text_y)
+        ax.annotate(f"US{pn}\n{note}", xy=(x + 0.5, y + 0.5), xycoords="data",
+                    xytext=(1.04, text_y), textcoords=("axes fraction", "data"),
+                    fontsize=9, color=INK, va="center",
+                    arrowprops={"arrowstyle": "-", "color": INK, "linewidth": 0.8,
+                                "shrinkA": 0, "shrinkB": 2})
+
+
+def legend(fig: plt.Figure, entries: list[tuple[str, str]]) -> None:
+    """Squares and words under the grid, so colour never stands alone."""
+    renderer, x = fig.canvas.get_renderer(), 0.04
+    for colour, text in entries:
+        fig.patches.append(Rectangle((x, 0.115), 0.014, 0.024, color=colour,
+                                     transform=fig.transFigure, figure=fig))
+        label = fig.text(x + 0.02, 0.127, text, fontsize=8.5, color=INK, va="center")
+        width = label.get_window_extent(renderer).width / fig.bbox.width
+        x += 0.02 + width + 0.025
+
+
+def case_figure(title: str, lines: list[str], grid: dict, notes: dict[str, str],
+                keys: list[tuple[str, str]], source: str, out: Path) -> None:
+    """One worked-case figure: heading, the patent grid, notes on the two answers."""
+    fig = plt.figure(figsize=(11, 6.6))
+    fig.text(0.04, 0.95, title, fontsize=14, color=INK, weight="bold", va="top")
+    fig.text(0.04, 0.895, "\n".join(lines), fontsize=9.5, color=INK, va="top", linespacing=1.5)
+    ax = fig.add_axes((0.04, 0.17, 0.56, 0.58))
+    draw_grid(ax, **grid)
+    label_truth(ax, grid["corpus"], notes)
+    legend(fig, keys)
+    fig.text(0.04, 0.04, f"One square per patent, in patent-number order, as packed. "
+             f"Source: {source}.", fontsize=7.5, color=MUTED)
+    fig.savefig(out, dpi=200, facecolor="white")
+    plt.close(fig)
+
+
+def rank_note(app: dict, pn: str) -> str:
+    """How the model's top three used one patent: the rank and the quote check, or not at all."""
+    for combo in top_three(app):
+        if pn in (combo["ref_a"], combo["ref_b"]):
+            quotes = combo["element_map"]
+            checked = sum(e["verified"] for e in quotes)
+            return (f"examiner's reference, proposed at rank {combo['rank']},\n"
+                    f"{checked} of {len(quotes)} quotes found in the patent text")
+    return "examiner's reference, not proposed"
+
+
+def application_line(app: dict) -> str:
+    filed = app["filing_date"]
+    return f"Application {app['app_id']}, filed {filed[:4]}-{filed[4:6]}-{filed[6:]}: {app['title']}."
+
+
+def one_request(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
+    """demo/1-one-request.png: all patents sent, what came back."""
+    app = find_app(run.arms["A"], app_id)
+    usage = app["usage"]
+    proposed = {pn for c in top_three(app) for pn in (c["ref_a"], c["ref_b"])}
+    lines = [
+        application_line(app),
+        f"All {len(corpus):,} patents go to Savant in one request: "
+        f"{usage['input_tokens']:,} input tokens as billed by the API "
+        f"({usage['cached_tokens']:,} read from the prompt cache).",
+        f"It took {app['seconds']:.0f} seconds and cost ${app['cost_usd']:.3f}.",
+    ]
+    keys = [(SENT, "sent"), (PROPOSED, "proposed in the top three"),
+            (TRUTH, "examiner's reference")]
+    case_figure("1  What Savant reads in one request", lines,
+                {"corpus": corpus, "sent": sent_to_model(app, corpus), "proposed": proposed,
+                 "truth": app["truth"]},
+                {pn: rank_note(app, pn) for pn in app["truth"]}, keys,
+                f"{run.folder}/A-eval.json", out / "1-one-request.png")
+
+
+def split(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
+    """demo/2-split.png: the same application with only the retrieved 40 sent."""
+    app, arm = find_app(run.arms["B"], app_id), run.arms["B"]["apps"]
+    sent = set(app["retrieved"])
+    proposed = {pn for c in top_three(app) for pn in (c["ref_a"], c["ref_b"])}
+    any_sent = sum(bool(set(a["truth"]) & set(a["retrieved"])) for a in arm)
+    both_sent = sum(set(a["truth"]) <= set(a["retrieved"]) for a in arm)
+    held = sum(pn in sent for pn in app["truth"])
+    lines = [
+        application_line(app),
+        f"An embedding retriever keeps the {len(sent)} patents closest to the claim; "
+        f"only those are sent: {app['usage']['input_tokens']:,} input tokens billed.",
+        f"{held} of the examiner's {len(app['truth'])} references are in the {len(sent)}, "
+        f"so no answer from this request can name {'one' if held == 0 else 'the other'}.",
+        f"Across the {len(arm)} eval applications the slice held at least one examiner "
+        f"reference for {any_sent} and both for {both_sent}.",
+    ]
+    notes = {pn: rank_note(app, pn) + ("" if pn in sent else f",\nnot among the {len(sent)} sent")
+             for pn in app["truth"]}
+    keys = [(SENT, "sent"), (NOT_SENT, "not sent"), (PROPOSED, "proposed in the top three"),
+            (TRUTH, "examiner's reference")]
+    case_figure("2  The same application, split down to a retrieved slice", lines,
+                {"corpus": corpus, "sent": sent, "proposed": proposed, "truth": app["truth"]},
+                notes, keys, f"{run.folder}/B-eval.json", out / "2-split.png")
+
+
+def main() -> None:
+    """Parse arguments and write the three images."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--case", type=Path, default=RESULTS / "2026-12-16",
+                        help="results folder for the worked-case figures")
+    parser.add_argument("--app-id", default="13330607", help="the worked-case application")
+    parser.add_argument("--out", type=Path, default=Path("demo"))
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    corpus = corpus_numbers()
+    chart(find_runs(), corpus, args.out)
+    case = load_run(args.case)
+    one_request(case, args.app_id, corpus, args.out)
+    split(case, args.app_id, corpus, args.out)
+    print(f"Wrote chart.png, 1-one-request.png and 2-split.png to {args.out}/")
+
+
+if __name__ == "__main__":
+    main()
