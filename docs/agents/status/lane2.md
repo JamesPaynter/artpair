@@ -1,7 +1,7 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix, `scripts/split_check.py`, `obf/requote.py` (with `--shard` and `--from`), README and post audit rounds 1 and 2a, `scripts/compare_runs.py`. That script now also puts any number of arms side by side on the same applications (`--arm`, below).
-- **Doing now:** auditing the README short version (359d361, 4 findings sent to lane 4) and `docs/details.md` when it lands. Then rebuild the tables when Codex D's check on all 25, or arm C, lands.
+- **Doing now:** Codex on 25 is in the block tables (dfc278f). Auditing lane 4's README against them. Arm C is waiting on its stage 2 file.
 - **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 
@@ -71,6 +71,19 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
+
+## Codex agent on all 25 claims (dfc278f, from cdd46c7's `D-eval.requote.json`)
+
+`blocks-common.md`, "PP against D (and B, O)", n = 25, first 3 pairs per claim, under the agreed rule:
+
+| | Codex agent (D) | Savant pairs only (PP) | Embedding route (B) | Examiner's pair (O) |
+| --- | --- | --- | --- | --- |
+| Pairs that block | 36/71 (3 failed) | 22/63 (2 failed) | 20/64 | 5/25 |
+| Claims with a blocking pair | 18 of 25 | 12 of 25 | 12 of 25 | 5 of 25 |
+| Blocking pairs with a patent outside B's 40 | 36 of 36 (16 both) | 18 of 22 (8 both) | 0 of 20 | 5 of 5 |
+| Blocking pairs with an examiner patent | 7 of 36 | 6 of 22 | 3 of 20 | 5 of 5 |
+
+Paired tests: Savant against Codex p = 0.03 (Codex alone on 6 claims, Savant on 0). Codex against B p = 0.07 (7 against 1). Savant against B p = 1.00. Codex against O p < 0.01. Savant against O p = 0.04. All are uncorrected, out of 21 tests. Split, Codex's 36 blocking pairs: 2, 5, 5, 15 and 36 survive pieces of 40, 120, 300, 600 and 1,199. Codex time per blocking pair is 8.9 min: all 25 runs, 13,184 s, plus 5,965 s of checks. `codex_25.md` gives 8.7 because it leaves out 14350740's 320 s run. Under lane 1's rule (`codex_25.md`, `blocking.md`) the denominators are 36/68 and 22/61.
 
 ## README round 10 (7bbb5c9, the at-a-glance table) and docs/details.md (f1b70c0)
 
