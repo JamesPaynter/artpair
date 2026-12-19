@@ -166,6 +166,9 @@ class BlockTable(unittest.TestCase):
         self.assertIn("| **Pairs that block the claim** | 1/3 (33%) | 1/2 (50%) |", text)
         self.assertIn("- B against O: B only 1 (100); O only 1 (200).", text)  # short labels
         self.assertIn("Left out: 1 applications not in every file.", text)
+        noted = self.run_table(*args, "--each", "B", "--against", "O", "--note", "Lane 1 differs.")
+        self.assertIn("counts as checked and not blocking. Lane 1 differs.", noted)
+        self.assertNotIn("Lane 1 differs.", self.run_table(*args))
         with self.assertRaises(SystemExit):
             block_table.main([*args, "--each", "X", "--against", "O", "--out", str(self.dir / "x")])
 

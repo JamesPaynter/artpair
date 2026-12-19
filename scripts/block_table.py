@@ -31,6 +31,7 @@ TOP = 3
 
 
 LIMIT: list[int | None] = [None]  # --top: pairs per application, None for all
+NOTE: list[str] = []  # --note: a sentence added after the counting rules
 
 
 def checked(record: dict) -> list[dict]:
@@ -211,7 +212,8 @@ def report(
         "",
         "A pair blocks the claim when stage 2 (`obf.requote`) gave every claim element an exact"
         " quote, verified against the patent text, from one of the pair's two patents. A pair"
-        " whose stage 2 call failed cannot block. Each arm ran once at temperature 1. " + RULES,
+        " whose stage 2 call failed cannot block. Each arm ran once at temperature 1. "
+        + " ".join([RULES, *NOTE]),
         "",
         *metric_table(arms),
     ]
@@ -219,7 +221,23 @@ def report(
         lines += ["", "Dropped by `--common`:", "", *dropped]
     if retriever is not None:
         lines += reach(arms, retriever, pool)
-    return "\n".join(lines + grid(arms) + ["", "## Paired tests", "", *tests(arms)]) + "\n"
+    paired = tests(arms)
+    head = [
+        "",
+        "## Paired tests",
+        "",
+        "Exact McNemar, on having a blocking pair in the top 3. " + uncorrected(len(paired)),
+        "",
+    ]
+    return "\n".join(lines + grid(arms) + head + paired) + "\n"
+
+
+def uncorrected(n: int) -> str:
+    """The caveat for n paired tests read one at a time."""
+    return (
+        f"Each p is for its own test and is not corrected for the {n} tests in this file;"
+        " at that many tests, one or two p values under 0.05 can come from chance alone."
+    )
 
 
 def grid(arms: list[tuple[str, dict]]) -> list[str]:
@@ -274,7 +292,8 @@ def each_report(
         " applications present in all of their files (`--common`), and counts "
         + (f"each application's first {LIMIT[0]} checked pairs." if LIMIT[0] else "all pairs.")
         + " A pair blocks the claim when stage 2 gave every claim element an exact quote,"
-        " verified against the patent text, from one of its two patents. " + RULES,
+        " verified against the patent text, from one of its two patents. "
+        + " ".join([RULES, *NOTE]),
         "",
         "Paired tests (exact McNemar, on having a blocking pair in the top 3), per section:",
         "",
@@ -299,6 +318,8 @@ def each_report(
         ]
         if dropped:
             sections += [f"Left out: {len(dropped)} applications not in every file.", ""]
+    count = sum(line.startswith("- ") and " against " in line for line in sections)
+    lines += ["", uncorrected(count)]
     return "\n".join([*lines, "", *sections]).rstrip("\n") + "\n"
 
 
@@ -307,7 +328,12 @@ def summary(paired: list[str]) -> str:
     apart = sum("cannot be told apart" in line for line in paired)
     if apart == len(paired):
         return f"all {len(paired)} paired tests say the arms cannot be told apart at this n."
-    return f"{len(paired) - apart} of {len(paired)} paired tests show a difference unlikely to be chance."
+    low = [
+        line[2:].split(":")[0] + " (" + line.split(". p = ")[1].split(",")[0].join(["p = ", ")"])
+        for line in paired
+        if "cannot be told apart" not in line
+    ]
+    return f"p under 0.05 for {', '.join(low)}; the other {apart} cannot be told apart at this n."
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -321,11 +347,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     parser.add_argument("--each", nargs="+", default=[], metavar="ARM", help="one table per arm")
     parser.add_argument("--against", nargs="+", default=[], metavar="ARM", help="beside --each")
+    parser.add_argument("--note", help="a sentence added after the counting rules")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
     if args.top is not None and args.top < 1:
         parser.error("--top must be at least 1")
     LIMIT[0] = args.top
+    NOTE[:] = [args.note] if args.note else []
     files = [Path(f) for _, f in args.arm]
     loaded = load_run({str(i): f for i, f in enumerate(files)})
     arms = [(name, loaded[str(i)]) for i, (name, _) in enumerate(args.arm)]

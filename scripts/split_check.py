@@ -138,7 +138,10 @@ def run(sizes: Sequence[int], split: str, out: Path, arms: Sequence[tuple[str, P
         "## Pairs that block the claim",
         "",
         "A pair blocks the claim when stage 2 gave every claim element an exact quote, verified"
-        " against the patent text, from one of its two patents (`scripts/block_table.py`).",
+        " against the patent text, from one of its two patents (`scripts/block_table.py`)."
+        " Only blocking pairs are counted here, so these tables are the same whether a failed"
+        " stage 2 call is left out or counted as not blocking, and an application with no pair"
+        " never enters them.",
         "",
         "Stage 2 files:",
         "",
