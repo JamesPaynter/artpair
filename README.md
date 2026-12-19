@@ -159,3 +159,9 @@ flowchart TD
 ### Verification, applied to every pair
 
 ![Verification step](docs/figures/artpair-4-checker.png)
+
+### Earlier whole-corpus designs that were discontinued
+
+Three earlier designs also placed the whole corpus in one request. Each produced fewer blocking pairs than the two-step method above and was stopped before all 25 claims were run. `docs/details.md` gives their counts.
+
+![Earlier whole-corpus designs](docs/figures/artpair-5-other-routes.png)
