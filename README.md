@@ -81,7 +81,7 @@ A search agent finds blocking pairs about as well as one big read. It takes abou
 Put your claim in a text file and give its filing date:
 
 ```sh
-export SUBQ_API_KEY=...
+export SUBQ_API_KEY="<your key>"   # your SubQ API key
 python -m obf.search --claims my_claims.txt --filed 2013-06-11 --title 'Key escrow device' --out report.html
 ```
 
