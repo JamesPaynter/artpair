@@ -95,6 +95,16 @@ python scripts/block_table.py "$@" --top 3 --each PP S P A --against B O --out $
 python scripts/split_check.py "$@"
 ```
 
+**Codex arm D** (`results/2026-12-19/D-eval.json`, 5930691): checked. All 12 records have every field stage 2 needs, and a local dry run of lane 6's command (`python -m obf.requote --from results/2026-12-19/D-eval.json --condition D`) builds 35 calls, about $0.26. When the other 13 land, rerunning on the full file replays these 35 for free. When `D-eval.requote.json` is in `results/2026-12-19/`, add it to the commands above. It goes in the arm list, the reach table and `--each`, but not in `--pool`, which is Savant's routes only:
+
+```sh
+set -- "$@" --arm "D: Codex agent" $R/D-eval.requote.json
+python scripts/block_table.py "$@" --top 3 --reach $R/B-eval.json --pool A P S PP --out $R/blocks.md
+python scripts/block_table.py "$@" --reach $R/B-eval.json --pool A P S PP --out $R/blocks-all-pairs.md
+python scripts/block_table.py "$@" --top 3 --each PP S P A D --against B O --out $R/blocks-common.md
+python scripts/split_check.py "$@"
+```
+
 **Blocking pairs the retriever route can't reach** (a patent outside B's `retrieved` 40 for that application):
 
 | | First 3 pairs per application | All checked pairs |
