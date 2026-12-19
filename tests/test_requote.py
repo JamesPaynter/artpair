@@ -1,6 +1,7 @@
 """Offline tests for stage 2 quoting. Savant is a mock transport; nothing touches the network."""
 
 import gzip
+import importlib.util
 import io
 import json
 import os
@@ -231,12 +232,13 @@ class Requote(unittest.TestCase):
         failed = a["apps"][1]["combinations"][0]
         self.assertIn("Two failed attempts", failed["error_v2"])
         self.assertEqual(failed["element_map_v2"], failed["element_map"])
-        self.assertTrue(failed["verified_v2"])
+        self.assertFalse(failed["verified_v2"])  # cannot block; stage 1 stays in "verified"
+        self.assertTrue(failed["verified"])
         self.assertNotIn("combinations", a["apps"][2])
 
         m = a["metrics_v2"]
         self.assertEqual((m["combinations_checked"], m["failed"]), (3, 1))
-        self.assertEqual((m["verified_rate_v1"], m["verified_rate_v2"]), (0.3333, 0.6667))
+        self.assertEqual((m["verified_rate_v1"], m["verified_rate_v2"]), (0.3333, 0.3333))
         self.assertEqual((m["quotes_given"], m["quotes_verified"], m["not_disclosed"]), (5, 4, 1))
         self.assertEqual((m["elements_disclosed_mean"], m["elements_mean"]), (2.5, 3.0))
         self.assertEqual(
@@ -254,7 +256,7 @@ class Requote(unittest.TestCase):
         table = Path("runs/eval/requote.md").read_text()
         self.assertIn("| Metric | A: whole corpus | B: top-40 retrieval |", table)
         self.assertIn("| verified_rate before (stage 1) | 1/3 (33%) | 1/3 (33%) |", table)
-        self.assertIn("| verified_rate after (stage 2) | 2/3 (67%) | 2/3 (67%) |", table)
+        self.assertIn("| Pairs that block the claim (stage 2) | 1/3 (33%) | 1/3 (33%) |", table)
 
     def test_dry_run_and_missing_inputs(self) -> None:
         with patch("httpx.stream") as network, redirect_stdout(io.StringIO()) as out:
@@ -283,7 +285,7 @@ class Requote(unittest.TestCase):
                 data = requote.run("tune", "A")
             self.assertEqual(network.call_count, 4)  # the unsharded run only replays
         m = data["metrics_v2"]
-        self.assertEqual((m["combinations_checked"], m["failed"], m["verified_v2"]), (3, 1, 2))
+        self.assertEqual((m["combinations_checked"], m["failed"], m["verified_v2"]), (3, 1, 1))
         self.assertTrue(Path("runs/eval/A-tune.requote.json").exists())
 
     def test_interim_file_replays_in_the_final_run(self) -> None:
@@ -309,6 +311,22 @@ class Requote(unittest.TestCase):
                 requote.run("tune", "B", source=Path("runs/eval/A-interim.json"))
         self.assertEqual(first["metrics_v2"]["combinations_checked"], 2)
         self.assertTrue(Path("runs/eval/A-interim.requote.json").exists())
+
+    def test_block_table_reads_this_output(self) -> None:
+        path = FIX.parents[1] / "scripts" / "block_table.py"
+        spec = importlib.util.spec_from_file_location("block_table", path)
+        block_table = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(block_table)
+        with fake_api(FakeSubQ()):
+            data = self.run_arm("A")
+        rows = {label: cell(data["apps"]) for label, cell in block_table.ROWS}
+        self.assertEqual(rows["Pairs checked by stage 2"], "3")
+        self.assertEqual(rows["Stage 2 calls failed (cannot block)"], "1")
+        self.assertEqual(data["metrics_v2"]["verified_v2"], 1)  # the failed call cannot block
+        self.assertEqual(rows["**Pairs that block the claim**"], "1/3 (33%)")
+        self.assertEqual(rows["**Applications with a blocking pair in their top 3**"], "1/3 (33%)")
+        self.assertEqual(rows["Claim elements disclosed (returned calls)"], "5/6 (83%)")
+        self.assertEqual(rows["Stage 2 quotes that verify"], "4/5 (80%)")
 
     def test_select(self) -> None:
         combos = [combo(1, "1", "2", True), combo(2, "1", "3", True), combo(3, "2", "3", True)]
