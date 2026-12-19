@@ -1,0 +1,119 @@
+"""Offline tests for scripts/block_table.py on stage 2 records as obf.requote writes them."""
+
+import importlib.util
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("block_table", ROOT / "scripts" / "block_table.py")
+block_table = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(block_table)
+
+
+def element(ref: str, verified: bool) -> dict:
+    return {"element": "e", "ref": ref, "quote": "" if ref == "none" else "q", "verified": verified}
+
+
+def combo(rank: int, *elements: dict, error: bool = False, stage1: bool = False) -> dict:
+    """A combination after stage 2. A failed call keeps the stage 1 flag as verified_v2."""
+    if error:
+        return {"rank": rank, "verified": stage1, "verified_v2": stage1, "error_v2": "Two failed"}
+    return {
+        "rank": rank,
+        "verified": stage1,
+        "element_map_v2": list(elements),
+        "verified_v2": all(e["verified"] for e in elements),
+        "not_disclosed": sum(e["ref"] == "none" for e in elements),
+        "cost_usd_v2": 0.01,
+    }
+
+
+GOOD = (element("1", True), element("2", True))
+ARM = [
+    # Rank 2 blocks; rank 1 has an element neither patent discloses.
+    {
+        "app_id": "100",
+        "combinations": [
+            combo(2, *GOOD),
+            combo(1, element("1", True), element("none", False)),
+            {"rank": 3, "verified": True},  # never sent to stage 2 (late-filed or out of context)
+        ],
+    },
+    # The stage 2 call failed. Its stage 1 flag was true, yet it cannot block.
+    {"app_id": "200", "combinations": [combo(1, error=True, stage1=True)]},
+    {"app_id": "300", "error": "stage 1 call failed"},
+]
+YARDSTICK = [
+    {"app_id": "100", "combinations": [combo(1, element("1", True), element("2", False))]},
+    {"app_id": "200", "combinations": [combo(1, *GOOD)]},
+]
+
+
+class BlockTable(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def arm(self, name: str, apps: list[dict]) -> str:
+        path = self.dir / f"{name}.requote.json"
+        path.write_text(json.dumps({"apps": apps}))
+        return str(path)
+
+    def run_table(self, *argv: str) -> str:
+        out = self.dir / "blocks.md"
+        with redirect_stdout(io.StringIO()):
+            block_table.main([*argv, "--out", str(out)])
+        return out.read_text()
+
+    def test_counts(self) -> None:
+        rows = {label: cell(ARM) for label, cell in block_table.ROWS}
+        self.assertEqual(rows["Applications"], "3")
+        self.assertEqual(rows["Applications with no pair to check"], "1")
+        self.assertEqual(rows["Pairs checked by stage 2"], "3")
+        self.assertEqual(rows["Stage 2 calls failed (cannot block)"], "1")
+        self.assertEqual(rows["**Pairs that block the claim**"], "1/3 (33%)")
+        self.assertEqual(rows["**Applications with a blocking pair in their top 3**"], "1/3 (33%)")
+        self.assertEqual(rows["Claim elements disclosed (returned calls)"], "3/4 (75%)")
+        self.assertEqual(rows["Stage 2 quotes that verify"], "3/3 (100%)")
+        self.assertEqual(rows["Stage 2 cost"], "$0.02")
+        self.assertEqual(
+            [block_table.grid_cell(r) for r in ARM], ["1/2 block", "0/1 block, 1 failed", "no pair"]
+        )
+
+    def test_top_three_only(self) -> None:
+        record = {"app_id": "1", "combinations": [combo(r, element("1", False)) for r in (1, 2, 3)]}
+        record["combinations"].append(combo(4, *GOOD))
+        self.assertFalse(block_table.blocked(record))  # the blocking pair is fourth
+        record["combinations"][0] = combo(1, *GOOD)
+        self.assertTrue(block_table.blocked(record))
+
+    def test_report_with_common(self) -> None:
+        args = ["--arm", "B", self.arm("B", ARM), "--arm", "O", self.arm("O", YARDSTICK)]
+        mixed = self.run_table(*args)
+        self.assertIn("**The arms cover different numbers of applications.**", mixed)
+        text = self.run_table(*args, "--common")
+        self.assertIn("**n = 2** applications, the same ones for every arm (`--common`).", text)
+        self.assertIn("- 300: not in O", text)
+        self.assertIn("| **Pairs that block the claim** | 1/3 (33%) | 1/2 (50%) |", text)
+        self.assertIn("| 200 | 0/1 block, 1 failed | 1/1 block |", text)
+        self.assertIn(
+            "- B against O: B only 1 (100); O only 1 (200). p = 1.00, cannot be told apart"
+            " at n = 2.",
+            text,
+        )
+
+    def test_missing_file(self) -> None:
+        with self.assertRaises(SystemExit) as stop:
+            block_table.main(["--arm", "B", str(self.dir / "none.json")])
+        self.assertIn("Not there yet", str(stop.exception.code))
+
+
+if __name__ == "__main__":
+    unittest.main()
