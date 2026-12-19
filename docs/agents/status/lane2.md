@@ -105,6 +105,17 @@ Add the pick-only or pairs-only run and Codex D as more `--arm` lines when their
 
 README at 6a43eb8, post at 6a43eb8. Under "The score" on the board, every examiner-match number used as a score has to go, except one method sentence saying why it was replaced. Numbers available now for the new score, all from `results/2026-12-19/coverage.md`: B, 20 of 64 pairs block (31%); O (the examiner's own pairs), 5 of 25 (20%). Per-application counts and the other arms need the JSON files.
 
+**Round 3, README at 3b2dcef and post at 048d59f, on the new score: one wording fix, two checks waiting for the JSON files.**
+
+Every number matches its source. Checked: B 20 of 64 (31%) and O 5 of 25 (20%); 345 of 443 (0.78) and 127 of 168 (0.76); the 16 Dec table (26/53, 50/57, 5 and 1, 1 and 0, tokens and cost); "about half failed, against about one in eight" (51%; 7 of 57 is 12%); the size steps; 3,840,040 tokens; 8,528 characters; the corpus and answer-key facts; and the cold-cache costs. The post is 271 characters as X counts them and the description 412, both as stated. No examiner-match number is used as a score. The context paragraphs at lines 42 to 56 say they are context.
+
+1. Line 22 merges two changes into one. After 16 Dec the headline moved to `single_hit@3` (an examiner reference in a top-three pair). The blocking score came on 19 Dec.
+   - Old: `The headline metric changed after the first results on 16 Dec, when the exact-pair score came back zero for both arms. It was replaced by pairs that block the claim, because many different pairs can block the same claim, and the examiner's own pair passes this check for only 5 of 25 applications.`
+   - New: `The exact-pair score came back zero for both arms on 16 Dec, and on 19 Dec it was replaced by pairs that block the claim: many different pairs can block the same claim, and the examiner's own pair passes this check for only 5 of 25 applications.`
+   - "Many different pairs can block the same claim" is supported. B proposed the examiner's exact pair for 0 of 25 (`coverage.md`), so all 20 of B's blocking pairs differ from the examiner's.
+2. Waiting for `B-eval.json` (19 Dec): line 44, "it picks the same 40". `scripts/compare_runs.py` compares the 16 Dec and 19 Dec `retrieved` lists for every application.
+3. Waiting for `P-eval.json`: the post's "3.84M-token request". `size_steps.md` measured the one-shot task's request, not the pick request. README line 9 words it correctly ("A request holding all 1,199 patents ... was billed 3,840,040"). The post should take P's own `usage.input_tokens` when it lands.
+
 **Post at 1055d9d: no examiner-match numbers left.** 3,840,040 billed tokens is in `size_steps.md`. The X post is 265 characters as X counts them, and the description 385, both as stated. Three points:
 
 1. Description, last sentence. It is not the score: a pair with an element marked "not disclosed" has every given quote checking out, yet does not block.
