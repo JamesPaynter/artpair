@@ -8,6 +8,8 @@ One request per claim. All 1,199 patents in the corpus go to SubQ Savant 1.4 in 
 
 On 16 Dec each of these requests was billed between 2,170,829 and 2,174,361 input tokens (`usage.input_tokens` in `results/2026-12-16/A-eval.json`). The corpus text is the same in every request, so Savant can read it from its prompt cache. 23 of the 25 calls did (`usage.cached_tokens` in the same file).
 
+On 19 Dec the descriptions were made longer, and one request with all 1,199 patents was billed 3,840,040 input tokens (`results/2026-12-19/size_steps.md`).
+
 The call is the Responses API at `https://api.subq.ai/v1/responses`, model `subq-savant-1.4`, reasoning effort `high`, temperature 1, streaming, with a strict JSON schema for the answer (`obf/savant.py`).
 
 ## Demo
@@ -20,7 +22,7 @@ The worked case is application 13330607, *Memory storage apparatus, memory contr
 
 Every square is a patent, and all 1,199 were sent. The request was billed 2,174,361 input tokens. Savant put US8494169, one of the examiner's two references, in its rank 1 pair, beside US7069447. All 13 of that pair's quotes were found word for word in the patent text. It did not propose US7565702, the examiner's other reference. Source: `results/2026-12-16/A-eval.json`.
 
-This is one call at temperature 1. The same application gave a different answer at each deep-corpus size step: US7565702 at 309 patents, neither reference at 618, US8494169 at 927 (`results/2026-12-19/size_steps.md`). One answer on one application can flip between runs.
+This is one call at temperature 1. On the deep corpus the same application named US7565702 at 309 patents, neither reference at 618, and US8494169 at 927 and at all 1,199 (`results/2026-12-19/size_steps.md`). One answer on one application can flip between runs.
 
 ### 2. What breaks when the same input is split
 
@@ -109,7 +111,23 @@ What this says:
 
 ### 19 Dec: deep corpus
 
-Not in yet. The deep corpus gives every patent the same description cut, 8,528 characters, estimated at 3,837,012 tokens (`data/corpus_deep.json`). The eval files and size steps will go in `results/2026-12-19/`.
+The deep corpus gives every patent the same description cut, 8,528 characters (`data/corpus_deep.json`). The eval batch is still running. Its results go here when `results/2026-12-19/A-eval.json` and `B-eval.json` land.
+
+#### Size steps
+
+Application 13330607, whole-corpus arm, one call per step at temperature 1. Each step holds the examiner's two references plus fill in a fixed order unrelated to content. Source: `results/2026-12-19/size_steps.md`.
+
+| Patents | Billed input tokens | Estimated input tokens | Seconds | Examiner reference in the top three | Pairs kept, every quote verified |
+| --- | --- | --- | --- | --- | --- |
+| 309 | 977,321 | 981,471 | 272 | yes, US7565702 | 1 of 2 |
+| 618 | 1,965,520 | 1,966,779 | 287 | no | 0 of 2 |
+| 927 | 2,951,805 | 2,954,026 | 511 | yes, US8494169 | 0 of 1 |
+| 1,199 | 3,840,040 | 3,841,435 | 463 | yes, US8494169 | 0 of 1 |
+
+- All 1,199 patents fit in one request: 3,840,040 billed input tokens. The estimate, request bytes divided by 5.24, was within 0.5% of the bill at every step.
+- None of the four calls was served from the prompt cache.
+- No step found the examiner's exact pair. At 927 and 1,199 patents the model returned the same pair, US8315394 with US8494169, and its quotes did not all verify.
+- Time ranged from 272 to 511 seconds and did not grow steadily with size.
 
 ## How the numbers were made
 
@@ -130,7 +148,7 @@ Not in yet. The deep corpus gives every patent the same description cut, 8,528 c
 ## Limits
 
 - 25 applications, each run once per arm at temperature 1. There is no variance estimate, and the arms cannot be told apart.
-- A single hit or miss can flip between runs. The size steps show it: application 13330607 named US7565702 at 309 patents, neither examiner reference at 618, and US8494169 at 927, one call each (`results/2026-12-19/size_steps.md`). The input grew at each step, so this is not a pure repeat, but no one answer should be read as stable.
+- A single hit or miss can flip between runs. The size steps show it: application 13330607 named US7565702 at 309 patents, neither examiner reference at 618, and US8494169 at 927 and at 1,199, one call each (`results/2026-12-19/size_steps.md`). The input grew at each step, so this is not a pure repeat, but no one answer should be read as stable.
 - Neither arm found the examiner's exact pair for any of the 25 applications.
 - On 16 Dec descriptions stopped at 1,000 characters. A passage deeper in a patent was invisible to both arms.
 - The corpus is a 1,199-patent sample, and 320 of them are examiner-cited art. That makes the search easier than a real one.
