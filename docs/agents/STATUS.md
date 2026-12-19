@@ -25,20 +25,20 @@ Interim at 16:22 (`results/2026-12-19/blocking_interim.md`, not for README, post
 
 - **Superseded by "The score" above:** the headline is blocking pairs per arm. Where the examiner's patents sit (in the retriever's 40, in Savant's list, in pieces of a split corpus) is context only, labelled as what each request could read, never a score.
 - **No cut-off.** The only fixed time is the contest deadline: **18:59 Sydney**. Don't finalise README or video text on the one-shot numbers.
-- Getting the JSON files into `results/2026-12-19/` needs James's OK in the orchestrator's session for the Drive fetch.
+- **Drive route open (James's OK, 16:44).** The orchestrator fetched the deep corpus (SHA-256 checked) and the result JSONs into `results/2026-12-19/` (e56ba97). PP files are a 16:47 snapshot; the orchestrator refetches when pairs-only ends (about 17:50). Lane 1 pushes the final `blocking.md`.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 16:39) |
+| Lane | Status (as of 16:48) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
 | 5 app and video | Phase 2 redesign on blocking pairs done on interim data (c5eab3a, 1bd990f; 74 tests). No examiner-match wording. Final rebuild about 3 min: `demo/video/build.sh` in `.worktrees/lane5`. Needs the final table as **`results/2026-12-19/blocking.md`** (exact name) and, for shot 3, the stage 2 JSONs `{A,PP,P,S}-*.requote.json` in `results/2026-12-19/` (Drive fetch); otherwise it uses the labelled stage 1 fallback. |
-| 6 Codex arms | Phase A done (054436e, d7f6e3a, ac9f78c; 66 tests pass). codex-cli 0.179.0, model gpt-6.3-astra, effort max, read-only sandbox, network off, no web search, fresh session per application. Two tune runs gave valid answers with no reads outside their folders. Task text frozen. Arm D: the 12 priority applications take about 20 to 35 min at 5 at a time, all 25 about 40 to 60 min. **Blocked: needs the deep corpus from James's Drive (his OK pending).** |
+| 6 Codex arms | Phase B running since 16:46: arm D on the 12 priority applications, 5 at a time, deep corpus checked. Pushes `results/2026-12-19/D-eval.json` as soon as the 12 are done; lane 1 runs stage 2 on it (`--condition D`). Then the other 13 if time allows. |
 
 ## Reassigned files
 
