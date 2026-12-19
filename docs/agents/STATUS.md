@@ -13,9 +13,9 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 14:31) |
+| Lane | Status (as of 14:32) |
 | --- | --- |
-| 1 runs | Size steps 1M, 2M, 3M billed within 0.5% of the estimate; 3M took 511 s (`results/2026-12-19/size_steps.md`). Full size (~3.84M) next, then both arms from `runs/driver.py`. Lane 1 expects eval numbers 15:20 to 15:40. **Nobody starts a second run while it goes.** |
+| 1 runs | Size steps 1M, 2M, 3M billed within 0.5% of the estimate; 3M took 511 s. Full-size call in flight since 14:28, then both arms from `scripts/colab_driver.py` (eb5e0a6, the script as it ran). Eval numbers expected 15:20 to 15:40. **Nobody starts a second run while it goes.** |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | `obf/search.py` and `obf/report.py` done, 16 tests; `--from-run` renders 13330607. Next: Makefile targets and the Colab run sheet (below). |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
@@ -31,6 +31,8 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 - The 16 Dec run's corpus SHA-256 is `41365c3e…`; the shipped corpus now packs to `36de3f37…`. That is only the description label rename in a88f99c (`first 1,000 characters` became `opening text`): the 16 Dec code packs to `41365c3e…` exactly. Same 1,199 patents and text.
 - `corpus_token_estimate` in the 16 Dec files (2,843,299) is the old 4-bytes-per-token guess. Quote billed tokens from `usage` instead (for example 2,174,361 for 13330607).
 
+- **The worked case varies by run.** 13330607 at the deep size steps proposed US7565702 at 309 patents, neither examiner reference at 618, and US8494169 at 927 (`results/2026-12-19/size_steps.md`). One call each at temperature 1. Lanes 4 and 5: no deep-run worked-case caption until the full-size row and the batch are in. The README limits say single runs can flip.
+
 ## Handoffs
 
 | From | To | What | State |
@@ -45,4 +47,4 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 | user | 5 | a real claim from outside the 97 applications, with its filing date, for shot 5 | open |
 | 1 | 5 | the Savant run on that claim, so the app has a real second case | waits on the claim |
 | 3 | 5 | keep `obf.report.render` stable; lane 5 builds the app's result view from it | open |
-| 1 | all | push `runs/driver.py` as `scripts/colab_driver.py` when the runs end, so the README can say exactly what ran | open |
+| 1 | all | `scripts/colab_driver.py`, so the README can say exactly what ran | landed, eb5e0a6 |
