@@ -6,7 +6,7 @@ The 1,199 corpus patents are sorted by patent number and cut into consecutive pi
 
 ## Pairs that block the claim
 
-A pair blocks the claim when stage 2 gave every claim element an exact quote, verified against the patent text, from one of its two patents (`scripts/block_table.py`).
+A pair blocks the claim when stage 2 gave every claim element an exact quote, verified against the patent text, from one of its two patents (`scripts/block_table.py`). Only blocking pairs are counted here, so these tables are the same whether a failed stage 2 call is left out or counted as not blocking, and an application with no pair never enters them.
 
 Stage 2 files:
 
@@ -16,6 +16,7 @@ Stage 2 files:
 - P: Savant's ranked list: `results/2026-12-19/P-pairs.requote.json`
 - S: Savant's 40: `results/2026-12-19/S-pairs.requote.json`
 - PP: Savant pairs only: `results/2026-12-19/PP-pairs.requote.json`
+- D: Codex agent (12): `results/2026-12-19/D-eval.requote.json`
 
 ### A: one-shot (12)
 
@@ -79,15 +80,27 @@ Stage 2 files:
 
 ### PP: Savant pairs only
 
-15 blocking pairs across 5 applications.
+54 blocking pairs across 14 applications.
 
 | Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
 | --- | --- | --- | --- |
-| 40 | 30 | 1/15 (7%) | 1/5 (20%) |
-| 120 | 10 | 4/15 (27%) | 3/5 (60%) |
-| 300 | 4 | 5/15 (33%) | 2/5 (40%) |
-| 600 | 2 | 8/15 (53%) | 3/5 (60%) |
-| 1,199 | 1 | 15/15 (100%) | 5/5 (100%) |
+| 40 | 30 | 3/54 (6%) | 3/14 (21%) |
+| 120 | 10 | 10/54 (19%) | 6/14 (43%) |
+| 300 | 4 | 16/54 (30%) | 8/14 (57%) |
+| 600 | 2 | 34/54 (63%) | 11/14 (79%) |
+| 1,199 | 1 | 54/54 (100%) | 14/14 (100%) |
+
+### D: Codex agent (12)
+
+17 blocking pairs across 9 applications.
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 1/17 (6%) | 1/9 (11%) |
+| 120 | 10 | 2/17 (12%) | 2/9 (22%) |
+| 300 | 4 | 3/17 (18%) | 3/9 (33%) |
+| 600 | 2 | 6/17 (35%) | 6/9 (67%) |
+| 1,199 | 1 | 17/17 (100%) | 9/9 (100%) |
 
 ## Context: the examiner's own pairs
 
