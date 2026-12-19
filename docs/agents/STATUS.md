@@ -23,7 +23,7 @@ So far (`results/2026-12-19/coverage.md`): retriever then Savant on 40 patents, 
 | O | yardstick: stage 2 on the examiner's own pair, for coverage | `O-eval.json`, `O-eval.requote.json` | 25 |
 | C, D | Codex (lane 6) | `C-eval.json`, `D-eval.json` | the 12 first, then the rest |
 
-- Headline: examiner refs in Savant's 40 (P) against the embedding retriever's 40 (B). Same picker for S and B. Coverage (checked claim elements per pair) against the yardstick O is the looser second score James asked for.
+- **Superseded by "The score" above:** the headline is blocking pairs per arm. Where the examiner's patents sit (in the retriever's 40, in Savant's list, in pieces of a split corpus) is context only, labelled as what each request could read, never a score.
 - **No cut-off.** The only fixed time is the contest deadline: **18:59 Sydney**. Don't finalise README or video text on the one-shot numbers.
 - Getting the JSON files into `results/2026-12-19/` needs James's OK in the orchestrator's session for the Drive fetch.
 
@@ -31,7 +31,7 @@ So far (`results/2026-12-19/coverage.md`): retriever then Savant on 40 patents, 
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 16:08) |
+| Lane | Status (as of 16:12) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
