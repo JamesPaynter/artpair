@@ -5,11 +5,31 @@
   - `colab.md` "19 Dec run": the "do not start while lane 1's driver runs" line, then 11 cells in the driver's order: clone and test, key and Drive link for `runs/`, `make deep CUT=8528` with the SHA compared against `data/corpus_deep.json`, dry run, size steps 309/618/927/1,199 with billed vs estimate and the 2% stop line, A in 5 shards and B in 3 in the background, a wait cell, the unsharded replay per arm, requote, search, and the copy into `results/2026-12-19/`. The cells compile under IPython's transformer, and the size-step cell ran offline against a mocked API at 0.4% under (four rows) and 3% over (stops at 309 with the refit command). Nothing was sent to Savant.
   - `colab.md` now matches `scripts/colab_driver.py` (eb5e0a6): the full size step runs with no limit (`make size-step N=0`, the new default), the stop rule is the driver's (projected full request plus 60,000 output tokens must fit the 4M window), logs are named `A0`…`B2`, and the replay pass first deletes unfinished attempts so it retries them. The last section lists the four ways the cells differ from the driver. The warning line stays until lane 1's batch ends.
   - `colab.md` cell 9 is now lane 2's sharded stage 2 (8a72e36): 9a B in 8 shards once `B-eval.json` exists, 9b A in 8 shards `--from` the 16:00 interim, 9c B's plain run writes the file, 9d A in 16 shards after the final `A-eval.json`, then A's plain run. One addition to lane 2's cells: 9d first waits for any 9b shards still running, so the two sets never send the same request at once (both would write the same `runs/savant/Q-…` folder). The Makefile `requote` target is marked serial, for replays only.
+- **Done, for lane 4's demo item 3:** `--from-run` renders stage 2 files, with `--request` for files that lack the request's facts, such as `PP-pairs.requote.json` (it has no model, SHA-256, tokens, time or title). See "For lane 4: demo/report.html" below.
 - **Doing now:** nothing in my lane.
 - **Blocked on:** nothing.
 - **Notes for lane 1:**
   - `make search APP=13330607` sends the same bytes as the eval's call for 13330607, so it replays that answer at no cost. For a fresh call, run it before the batch or use `--claims`.
   - Three B shards that start without a cached `runs/retrieve/corpus_emb.npy` each compute it and write the same file. Running the B dry run first avoids that.
+
+## For lane 4: demo/report.html
+
+```
+python -m obf.search --from-run results/2026-12-19/PP-pairs.requote.json \
+  --request results/2026-12-19/PP-eval.json --app-id 13444483 --out demo/report.html
+```
+
+No API call. What the page shows, checked against the 16:47 files:
+
+- Header, all from `PP-eval.json`: 1,199 patents in one request, 3,836,565 tokens in as billed, 189 s, US$0.045, model `subq-savant-1.4`, corpus SHA-256 `947997927b8c…`. One more line for the second pass: 10 more requests, one per pair, 253,887 tokens in, 784 s, US$0.063.
+- The claim and its 6 elements (from arm B's stage 1, as the stage 2 file holds them).
+- "3 of 10 checked pairs block the claim: pairs 2, 6 and 8. The request proposed 29 pairs. The second pass checked the 10 below; the other 19 were not checked and are not shown." Then the definition: "A pair blocks the claim when every claim element is quoted from one of the two patents and every quote is checked against the patent text, found word for word in the patent it names."
+- The 10 pairs in rank order, headed "Pair <rank>: US… + US…". Each opens with a verdict: "Blocks the claim. All 6 elements are quoted from the pair, and every quote is checked." (ranks 2, 6, 8), or "Does not block: n of 6 elements have no checked quote." Then the second-pass quotes, one row per element with ✓ Checked or ✗ Not checked (46 and 14 over the 10 pairs).
+- No examiner section and no examiner marks. "Blocks" is lane 2's field exactly: `verified_v2` true and no `error_v2`. A pair whose second pass failed says so and does not count.
+
+The PP files are the 16:47 snapshot. When the orchestrator refetches them, run the command again; if 13444483's stage 2 results change, so does the page. Until then the committed `demo/report.html` (16 Dec) differs from its README command only in the stylesheet (two new rules for the verdict); the body is byte-identical.
+
+Without `--request`, the same command stops with "… has no model, corpus SHA-256 or billed tokens for 13444483: give the eval file of the request that proposed its pairs with --request". Stage 2 files that keep those facts (`A-interim.requote.json`, `B-eval.requote.json`) need no `--request` and now get the same blocking view.
 
 ## Render contract (for lane 5)
 
@@ -24,6 +44,7 @@
   4. `p.note`: the search-aid line.
   5. Only when `record` has `truth`: `<section>` "For comparison: the examiner's pair", one `li` per reference ending "proposed in pair n" or "not proposed" (arm B adds "in/not in the patents sent").
 - Every string from `record` and `meta` is HTML-escaped inside `render`. Do not escape it again.
+- **Added for stage 2 (nothing above changed):** `meta["blocking"]` true switches section 3 to "Pairs checked in the second pass, in the model's order": a summary line, the `BLOCKS` definition, the legend, then every pair with stage 2 results in rank order, each `section.pair` with a `p.verdict` after its `h3` (`p.verdict.blocks` "Blocks the claim." or "Does not block: …"); section 5 is left out. `meta["second_pass"]` adds a "Second pass" row to `dl.facts`. `from_run` sets both for any record with `verified_v2`. `_pair(n, combo, record, refs, blocking=False)` takes the new flag as an optional fifth argument, so `demo/app/build_data.py`'s call is unchanged; `n` is now escaped. New in `obf.report`: `blocks(combo)` (stage 2's verdict) and `BLOCKS` (its wording). `STYLE` has two new rules, `.verdict` and `.blocks strong`.
 
 ## Fresh-clone check
 
