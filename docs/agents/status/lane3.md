@@ -1,8 +1,11 @@
 # Lane 3 status
 
-- **Done:** `obf/report.py` and `obf/search.py`, all three ways in, 16 offline tests in `tests/test_search.py`.
-  - `python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 [--out demo/report.html]`: no API call. Works on A and B files and on lane 2's requote file (shows `element_map_v2` as second-pass quotes).
-  - `python -m obf.search --app-id 13330607` and `python -m obf.search --claims FILE --filed YYYY-MM-DD [--title T]`: one whole-corpus request through `obf.savant.audit`, checked with `obf.verify.verify`. Mock-tested only. Ready for lane 1's live run: needs `data/corpus.jsonl` (deep) and `SUBQ_API_KEY` in the environment. Writes `runs/search/<id>.html` and `runs/search/<id>.json`; the JSON re-renders with `--from-run`. Same prompt cache key as `obf.eval` condition A, so `--app-id` for an application already run in the eval replays the archive at no cost.
-  - Claims file: one claim per paragraph, numbered or not. With numbers, each line starting `N.` begins a claim and a heading like "What is claimed is:" is dropped. A cancelled claim 1 is skipped, as in the eval.
-- **Doing now:** nothing in my lane. For lane 1, the Makefile has no `search` target yet (the layout lists one). Suggested lines: `.PHONY` gains `search`, and `search:` runs `$(PYTHON) -m obf.search --app-id $(APP) --effort $(EFFORT)` with `APP ?= 13330607`.
+- **Done:** `obf/report.py` and `obf/search.py`, all three ways in, 16 offline tests (see `git log -- obf/search.py`). `Makefile` and `colab.md` for the 19 Dec run:
+  - New targets: `size-step N=…` (13330607 alone: it is the eval split's 4th application, so `--limit 4 --shard 3/4`), `eval-a` and `eval-b` (whole arm, or one shard with `SHARD=i/n`), `requote` (lane 2's lines), `search` (`APP ?= 13330607`), and `deep` now takes `CUT=8528` to rebuild the committed corpus.
+  - `colab.md` "19 Dec run": the "do not start while lane 1's driver runs" line, then 11 cells in the driver's order: clone and test, key and Drive link for `runs/`, `make deep CUT=8528` with the SHA compared against `data/corpus_deep.json`, dry run, size steps 309/618/927/1,199 with billed vs estimate and the 2% stop line, A in 5 shards and B in 3 in the background, a wait cell, the unsharded replay per arm, requote, search, and the copy into `results/2026-12-19/`. The cells compile under IPython's transformer, and the size-step cell ran offline against a mocked API at 0.4% under (four rows) and 3% over (stops at 309 with the refit command). Nothing was sent to Savant.
+  - Placeholder section for `scripts/colab_driver.py`, for lane 1 to fill.
+- **Doing now:** nothing in my lane.
 - **Blocked on:** nothing.
+- **Notes for lane 1:**
+  - `make search APP=13330607` sends the same bytes as the eval's call for 13330607, so it replays that answer at no cost. For a fresh call, run it before the batch or use `--claims`.
+  - Three B shards that start without a cached `runs/retrieve/corpus_emb.npy` each compute it and write the same file. Running the B dry run first avoids that.
