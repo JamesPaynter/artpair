@@ -17,10 +17,10 @@ https://github.com/JamesPaynter/artpair
 
 **Project name:** ArtPair
 
-**Short description** (at most 500 characters; this is 428):
+**Short description** (at most 500 characters; this is 451):
 
 ```
-ArtPair is a prior-art search aid for patent claims. Savant reads all 1,199 patents of a key-management corpus in one request, about 3.84M input tokens as billed, and returns pairs of patents that together may disclose every element of the claim. A short request then reads each pair's two patents in full and quotes every element. A pair counts only when every claim element has a quote that checks out against the patent text.
+ArtPair is a prior-art search aid for patent claims. Savant reads all 1,199 patents of a key-management corpus in one request, about 3.84M input tokens as billed, and returns pairs of patents that together may disclose every element of the claim. A short request then reads each pair's two patents in full and gives a quote for each element or says none. A pair counts only when every claim element has a quote that checks out against the patent text.
 ```
 
 **Category:** Best Document Intelligence
