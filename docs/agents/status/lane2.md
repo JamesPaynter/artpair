@@ -50,7 +50,12 @@ Stage 2 runs in full for both arms, at the default `--top 3`: every kept combina
 
 Then copy `runs/eval/A-eval.requote.json`, `runs/eval/B-eval.requote.json` and `runs/eval/requote.md` into `results/2026-12-19/` (cell 11 of `colab.md` does this).
 
-If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed calls". To retry it, delete its `runs/savant/Q-<arm>-<app>-r<rank>-*` folders and rerun. The driver's cleanup loop over `runs/savant/` deletes these too.
+If a call fails twice, it keeps its stage 1 element map, cannot block, and is counted under "Failed calls". To retry it, delete **only that call's folders, by their full names with the hash** (`runs/savant/Q-<arm>-<app>-r<rank>-<hash>` and `...-<hash>-retry`), then rerun. Do not use a `Q-<arm>-<app>-r<rank>-*` glob: see the warning below.
+
+**Warning, from `blocking_interim.md`:** the P route's stage 2 calls ran under the label A (the failed one is `Q-A-13027304-r3`), because `obf.requote` used to accept only A and B. Replay is safe, because each folder name carries a hash of the request. But a `Q-A-13027304-r3-*` glob would also delete arm A's own call for that application and rank, which then costs a new call and can change A's answer.
+
+- Since 70f2a53, `--condition` takes any short label (A, B, O, P, PP, S, C, D), and archives go to `Q-<label>-...`. **Use the arm's own label for new arms** (Codex D, and any arm not yet run).
+- **Do not change the label of an arm already run**, or its archived calls will not be found and will be sent again. Keep using whatever label each existing run used.
 
 ## Requests to other lanes
 
@@ -104,6 +109,8 @@ Add the pick-only or pairs-only run and Codex D as more `--arm` lines when their
 ## For lane 4: README and post against the new score
 
 README at 6a43eb8, post at 6a43eb8. Under "The score" on the board, every examiner-match number used as a score has to go, except one method sentence saying why it was replaced. Numbers available now for the new score, all from `results/2026-12-19/coverage.md`: B, 20 of 64 pairs block (31%); O (the examiner's own pairs), 5 of 25 (20%). Per-application counts and the other arms need the JSON files.
+
+**`results/2026-12-19/blocking_interim.md` (96e06c7, interim): consistent.** P and S cover the same 5 applications, and their B columns agree (4 of 13, 89 of 106 elements) as do their O columns (1 of 5, 32 of 40). The all-25 line for B (20 of 64) matches `coverage.md`. The first-3 row for PP (3 of 6, on 2 applications) fits its first-10 line (5 of 10). The new figures (B: 12 applications with a blocking pair; the per-route counts) need the JSON files to check. README line 22 is fixed in 8aef813.
 
 **Round 3, README at 3b2dcef and post at 048d59f, on the new score: one wording fix, two checks waiting for the JSON files.**
 
