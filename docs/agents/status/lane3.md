@@ -6,7 +6,7 @@
   - `colab.md` now matches `scripts/colab_driver.py` (eb5e0a6): the full size step runs with no limit (`make size-step N=0`, the new default), the stop rule is the driver's (projected full request plus 60,000 output tokens must fit the 4M window), logs are named `A0`…`B2`, and the replay pass first deletes unfinished attempts so it retries them. The last section lists the four ways the cells differ from the driver. The warning line stays until lane 1's batch ends.
   - `colab.md` cell 9 is now lane 2's sharded stage 2 (8a72e36): 9a B in 8 shards once `B-eval.json` exists, 9b A in 8 shards `--from` the 16:00 interim, 9c B's plain run writes the file, 9d A in 16 shards after the final `A-eval.json`, then A's plain run. One addition to lane 2's cells: 9d first waits for any 9b shards still running, so the two sets never send the same request at once (both would write the same `runs/savant/Q-…` folder). The Makefile `requote` target is marked serial, for replays only.
 - **Done, for lane 4's demo item 3:** `--from-run` renders stage 2 files, with `--request` for files that lack the request's facts, such as `PP-pairs.requote.json` (it has no model, SHA-256, tokens, time or title). See "For lane 4: demo/report.html" below.
-- **Doing now:** final fresh-clone check, on lane 4's final README when it lands (expected 18:15 to 18:20). A rehearsal on 565b25b (17:52 README) passed every offline command, with one note on the pairs-only files; see "Final fresh-clone check" below. Result to the orchestrator by 18:30.
+- **Doing now:** waiting for `docs/details.md` on main, then the final check again. `make dry-run` with fastembed is running in a rehearsal clone.
 - **Blocked on:** nothing.
 - **Notes for lane 1:**
   - `make search APP=13330607` sends the same bytes as the eval's call for 13330607, so it replays that answer at no cost. For a fresh call, run it before the batch or use `--claims`.
@@ -75,18 +75,25 @@ Fixed in my own files: a missing `--claims` or `--from-run` file gave a `FileNot
 2. Optional: under "How to use it", nothing ships a sample claims file, so `--claims my_claims.txt` needs the reader to write one. One sentence would cover it, for example "copy one claim from any patent into `my_claims.txt`".
 3. Optional: next to `python scripts/chart.py`, "PNG bytes can differ with the matplotlib version; the content does not."
 
-## Final fresh-clone check
+## Final fresh-clone check: FAIL on 359d361, PASS on ecc2c25
 
-Rehearsal at 17:56 on 565b25b, the 17:52 README, before the final one. Fresh clone into `scratchpad/lane3-rehearsal/`, a new Python 3.10.18 venv with only `pip install httpx numpy`, then `matplotlib`. Clean shell, no `SUBQ_API_KEY`. Nothing was sent to Savant.
+**359d361 (18:01 README, the short version): FAIL.** README line 113 links `docs/details.md` ("The long version: how the numbers were made, earlier designs that were stopped, the 16 Dec run, how to reproduce"), and that file is not on main; no commit has ever held it. Fix: lane 4 pushes `docs/details.md`. Until it lands, the README has no install or reproduce commands. The rest of 359d361 passes: the `--from-run … --request …` report for 13444483 and every other file it names. I re-run the check when `docs/details.md` lands.
 
-| Command | Result |
+My runner's fault, not the README's: the new "Someone using it" block starts `export SUBQ_API_KEY=...`, and the runner ran it as written. One `--claims` request with the literal key `...` reached api.subq.ai and was refused (HTTP 401, invalid key). No real key was in that shell, so nothing was billed. The runner now drops any line that sets the key.
+
+**ecc2c25 (main at 18:00, holding lane 4's README 65c1ef7): PASS.** Fresh clone into `scratchpad/lane3-final/`, a new Python 3.10.18 venv holding only what the README installs (`httpx numpy`, then `matplotlib`), a clean shell, no `SUBQ_API_KEY`. Every `sh` block of the README ran as written, in order. Nothing was sent to Savant.
+
+| README command | Result |
 | --- | --- |
 | `pip install httpx numpy`, `make test` | pass |
-| `--from-run …PP-pairs.requote.json --request …PP-eval.json --app-id 13444483` ("How to use it") | pass |
+| `python -m obf.search --from-run results/2026-12-19/PP-pairs.requote.json --request results/2026-12-19/PP-eval.json --app-id 13444483 --out report.html` | pass. The page says 3,836,565 tokens, 189 s, US$0.045, a second pass of 253,887 tokens, 784 s, US$0.063, "3 of 10 checked pairs block the claim: pairs 2, 6 and 8". These match the README's worked-case text. |
 | `--claims my_claims.txt …` and `--app-id 13330607` | stop at "Set SUBQ_API_KEY in the environment", as they should without a key |
-| "The figures and tables" block: `chart.py`, `split_check.py`, the `demo/report.html` command | pass. `split_check.md` and `demo/report.html` are byte-identical to the committed files. The three PNGs differ only in font rendering (same numbers, same layout). |
-| "The other tables" block: three `block_table.py` runs and `split_check.py "$@"` | pass, `blocks.md`, `blocks-all-pairs.md`, `blocks-common.md` and `split_check.md` byte-identical |
-| Every file the README names | all on main |
+| `pip install matplotlib`, `chart.py … --out demo`, the `demo/report.html` command | pass. `demo/report.html` is byte-identical. `chart.png` reads 22 of 63, 20 of 64, 5 of 25, and 12/12/5 of 25 claims, the same as the README table. Images 1 and 2 show the same squares and text as the committed ones. The PNG bytes differ only in font rendering (matplotlib 3.10.9 here), as the README says. |
+| `sh scripts/make_tables.sh` | pass. `blocks.md`, `blocks-all-pairs.md`, `blocks-common.md` and `split_check.md` are byte-identical to the committed ones. |
+| Every file path the README names | all on main: 37 paths and 17 bare file names, including every `results/2026-12-19/` file it cites |
 
-Note, not a failure: on main the pairs-only files are still the 16:47 snapshot, `PP-eval.json` with 5 applications and `PP-pairs.requote.json` with 6; P and S have 5. The README's 25-claim numbers cite `blocking.md`, which was written in Colab from the full files, so they cannot be rebuilt from main until the refetch lands. `chart.py` draws `demo/chart.png` from the snapshot: "8 of 15 pairs", 6 applications.
+Results files on main: PP-eval, PP-pairs, PP-pairs.requote, B, O and D-eval hold 25 applications each; D-eval.requote and C-eval hold 12; A-interim holds 12; P and S hold 5 (stopped by design).
 
+Optional, not a failure: "How to use it" comes before the install line, which is only under "How to reproduce". Someone following the README top to bottom in a new venv gets `ModuleNotFoundError: No module named 'httpx'` from the `--from-run` command there. A fix would be one sentence at the top of "How to use it": "Install first, with Python 3.10 or later: `pip install httpx numpy`."
+
+The earlier checks (16:00 fresh clone, 17:56 rehearsal on 565b25b before the refetch) are in this file's history.
