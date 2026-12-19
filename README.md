@@ -53,7 +53,17 @@ Across the applications run so far, most of the blocking pairs found by Savant r
 
 A pair with a patent outside the 40 could not have come from the embedding route. That is measured against this repository's embedding search; a stronger one would bring some of those patents inside.
 
-**Split into pieces.** Cut the corpus, sorted by patent number, into pieces of N patents. A request that holds one piece can only propose a pair from that piece. Context, not a score: the table counts the applications where the examiner's two patents land in the same piece (`results/2026-12-19/split_check.md`, from `python scripts/split_check.py`).
+**Split into pieces.** Cut the corpus, sorted by patent number, into pieces of N patents. A request that holds one piece can only propose a pair from that piece. Of the 15 blocking pairs the pairs-only route found (in the first 10 pairs checked per application, 5 applications), this many have both patents in one piece (`results/2026-12-19/split_check.md`, from `python scripts/split_check.py`):
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 1/15 (7%) | 1/5 (20%) |
+| 120 | 10 | 4/15 (27%) | 3/5 (60%) |
+| 300 | 4 | 5/15 (33%) | 2/5 (40%) |
+| 600 | 2 | 8/15 (53%) | 3/5 (60%) |
+| 1,199 | 1 | 15/15 (100%) | 5/5 (100%) |
+
+Piece sizes are not nested, so a larger piece can keep fewer applications than a smaller one. The same file has the table for every route. Context, not a score: the next table counts the applications where the examiner's two patents land in the same piece.
 
 | Patents per piece | Pieces | Both examiner patents in one piece |
 | --- | --- | --- |
@@ -100,7 +110,7 @@ python -m obf.search --from-run results/2026-12-19/PP-pairs.requote.json \
 
 ### Pairs that block the claim
 
-Each whole-corpus route was run on the first applications of the eval split while time allowed, so the routes cover different numbers of applications. Each row compares one route with the embedding search's 40 and with the examiner's own pair on the same applications, using the first three pairs per application. Source: `results/2026-12-19/blocks.md` (`python scripts/block_table.py`); the embedding and examiner columns are the same applications' rows of its per-application table.
+Each whole-corpus route was run on the first applications of the eval split while time allowed, so the routes cover different numbers of applications. Each row compares one route with the embedding search's 40 and with the examiner's own pair on the same applications, using the first three pairs per application. Source: `results/2026-12-19/blocks-common.md`, one section per route on only the applications all three files share (`python scripts/block_table.py`). An application with no pair to check stays in, and a failed check counts as not blocking.
 
 | How Savant was used | Applications | Savant's pairs that block | Embedding search's 40, same applications | Examiner's own pair, same applications |
 | --- | --- | --- | --- | --- |
@@ -115,10 +125,10 @@ All 25 applications, the embedding search's 40: 20 of 64 pairs block (31%), and 
 
 What this says:
 
-- **Pairs only is the best route so far, on 6 applications.** 8 of its 15 first-three pairs block, against 5 of 16 for the embedding search on the same applications, and 5 applications against 3 have a blocking pair. Six applications cannot separate the two: the paired test in `blocks.md` gives p = 0.50.
+- **Pairs only is the best route so far, on 6 applications.** 8 of its 15 first-three pairs block, against 5 of 16 for the embedding search on the same applications, and 5 applications against 3 have a blocking pair. Six applications cannot separate the two: the paired test in `blocks-common.md` gives p = 0.50.
 - **Asking Savant for 40 patents did not help.** When Savant kept 40 and the short request picked from them, 1 of 9 pairs blocked, against 4 of 13 from the embedding search's 40 on the same 5 applications. The ranked list did no better.
 - **When it helps, it reaches patents the embedding search never kept.** Of 17 distinct blocking pairs from the whole-corpus routes, 15 have at least one patent outside the embedding 40.
-- **No route is shown better at these numbers.** Every paired test in `blocks.md` says the routes cannot be told apart at this many applications.
+- **No route is shown better at these numbers.** Every paired test in `blocks-common.md` says the routes cannot be told apart at this many applications.
 
 ### 16 Dec: the first run, one request does everything
 
@@ -204,6 +214,19 @@ python -m obf.search --from-run $R/PP-pairs.requote.json --request $R/PP-eval.js
   --app-id 13444483 --out demo/report.html
 ```
 
-`results/2026-12-19/blocks.md` comes from `scripts/block_table.py` (first three pairs per application) and `split_check.md` from `scripts/split_check.py`; each file lists the stage 2 files it read. `demo/3-report.png` is a headless-browser screenshot of `demo/report.html`. PNG bytes can differ with the matplotlib version; the content does not.
+The tables in `results/2026-12-19/` come from:
+
+```sh
+R=results/2026-12-19
+set -- --arm "A: one-shot (12)" $R/A-interim.requote.json --arm "B: retriever's 40" $R/B-eval.requote.json \
+  --arm "O: examiner's pair" $R/O-eval.requote.json --arm "P: Savant's ranked list" $R/P-pairs.requote.json \
+  --arm "S: Savant's 40" $R/S-pairs.requote.json --arm "PP: Savant pairs only" $R/PP-pairs.requote.json
+python scripts/block_table.py "$@" --top 3 --reach $R/B-eval.json --pool A P S PP --out $R/blocks.md
+python scripts/block_table.py "$@" --reach $R/B-eval.json --pool A P S PP --out $R/blocks-all-pairs.md
+python scripts/block_table.py "$@" --top 3 --each PP S P A --against B O --out $R/blocks-common.md
+python scripts/split_check.py "$@"
+```
+
+`demo/3-report.png` is a headless-browser screenshot of `demo/report.html`. PNG bytes can differ with the matplotlib version; the content does not.
 
 `viewer.html` loads `runs/eval/*.json` and shows each application's proposed pairs, their quotes and the checks. `DESIGN.md` is the original plan.
