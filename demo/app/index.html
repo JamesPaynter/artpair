@@ -569,7 +569,7 @@ function buildRetrieval() {
   box.append(v);
   if (b.blocking && b.blocking.checked) box.append(el("p", `Pairs proposed from these ${b.sent.length}: ${b.blocking.blocks} of ${b.blocking.checked} block the claim.`, "lead"));
   if (D.captions.reach) box.append(el("p", D.captions.reach, "lead"));
-  box.append(el("p", [b.source, b.blocking && b.blocking.source, D.blocking && D.blocking.reach ? D.blocking.source : null].filter(Boolean).join(" · "), "src"));
+  box.append(el("p", [b.source, b.blocking && b.blocking.source, D.captions.reach ? "results/2026-12-19/blocks-all-pairs.md" : null].filter(Boolean).join(" · "), "src"));
 }
 
 function buildResults() {
@@ -581,13 +581,13 @@ function buildResults() {
     const head = el("tr"); for (const h of t.head) head.append(el("th", h));
     $("btable").append(head);
     for (const r of t.rows) { const tr = el("tr"); r.forEach((c, i) => tr.append(el("td", c, i ? "n" : ""))); $("btable").append(tr); }
-    $("btable-src").textContent = `${t.source}${t.read ? ` (${t.read})` : ""}`;
+    $("btable-src").textContent = `${t.source}${t.scope ? `, ${t.scope}` : ""}${t.read ? ` (${t.read})` : ""}`;
   } else {
     $("btable-src").textContent = "No blocking table in results/2026-12-19 yet.";
   }
   const y = $("yards");
   if (t && t.warning) y.append(el("li", t.warning, "warn-line"));
-  if (D.captions.reach) y.append(el("li", D.captions.reach));
+  if (D.captions.reach_card) y.append(el("li", D.captions.reach_card));
   if (D.coverage) {
     const c = D.coverage, li = el("li", `Yardstick: the examiner's own pair passes the same check for ${c.O[0]} of ${c.O[1]}. `);
     li.append(el("span", c.source, "src")); y.append(li);

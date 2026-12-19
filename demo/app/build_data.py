@@ -312,10 +312,23 @@ def blocking_table(folder: Path, final: bool) -> dict | None:
         rh, rr = first_table(text.split(REACH, 1)[1])
         reach = {"head": rh, "rows": rr}
     warn = re.search(r"\*\*(The arms cover different numbers of applications\.)\*\*", text)
+    top = re.search(r"^Each application's first (\d+) checked pairs only", text, re.MULTILINE)
     return {"source": rel(path), "interim": "interim" in path.name or not final,
             "head": [head[i] for i in keep], "rows": [[r[i] for i in keep] for r in body],
             "read": read[0].split(" from ")[0].rstrip(", ") if read else None,
-            "reach": reach, "warning": warn[1] if warn else None}
+            "reach": reach, "warning": warn[1] if warn else None,
+            "scope": f"each claim's first {top[1]} checked pairs" if top else None}
+
+
+def reach_all(path: Path, route: str) -> list[str] | None:
+    """The route's row of the reach table in blocks-all-pairs.md (every checked pair)."""
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    if REACH not in text:
+        return None
+    _, rows = first_table(text.split(REACH, 1)[1])
+    return next((r for r in rows if r[0].startswith(f"{route}:")), None)
 
 
 def coverage(path: Path) -> dict | None:
@@ -370,11 +383,10 @@ def captions(main: dict, split: dict, retr: dict | None, table: dict | None,
     arm = next((a for a in split["arms"] if a["rows"] and a["name"].startswith(f"{p['route']}:")),
                next((a for a in split["arms"] if a["rows"]), None))
     row = arm and next((r for r in arm["rows"] if r["size"] == PIECE), None)
-    if row:
-        k, n = re.match(r"(\d+)/(\d+)", row["apps"]).groups()
-        short = arm["name"].split(": ", 1)[-1]
-        out["split"] = (f"Cut the pile into pieces of {PIECE} and {k} of {n} applications keep a "
-                        f"blocking pair in one piece ({short}).")
+    if row:  # all checked pairs, as split_check.md and the README count them
+        k, n = re.match(r"(\d+)/(\d+)", row["together"]).groups()
+        out["split"] = (f"Cut into pieces of {PIECE}, {k} of Savant's {n} blocking pairs keep both "
+                        "patents in one piece.")
     else:
         c = next(r for r in split["context"] if r["size"] == PIECE)
         out["split"] = (f"Context: the examiner's own two patents share a piece of {PIECE} "
@@ -388,12 +400,16 @@ def captions(main: dict, split: dict, retr: dict | None, table: dict | None,
         bb = retr.get("blocking")
         if bb and bb["checked"]:
             out["retrieval"] += f" Of the {bb['checked']} pairs proposed from them, {bb['blocks']} block."
+    every = reach_all(DEEP / "blocks-all-pairs.md", p["route"])
+    if every:  # all checked pairs of the shown route, as the README counts them
+        k, n = re.match(r"(\d+)/(\d+)", every[-1]).groups()
+        out["reach"] = f"{k} of Savant's {n} blocking pairs use a patent the retriever's 40 did not hold."
     together = table and table["reach"] and next(
         (r for r in table["reach"]["rows"] if "together" in r[0]), None)
-    if together:
+    if together:  # the results card: blocks.md, first 3 pairs per claim
         k, n = re.match(r"(\d+)/(\d+)", together[-1]).groups()
-        out["reach"] = (f"Across the Savant routes, {k} of {n} blocking pairs have a patent the "
-                        "retriever's 40 did not hold.")
+        out["reach_card"] = (f"First 3 pairs per claim, all Savant routes: {k} of {n} blocking pairs "
+                             "use a patent the retriever's 40 did not hold.")
     out["results"] = "Pairs that block the claim, route by route" + (
         ": interim numbers, the run is still going." if table and table["interim"] else ".")
     if cov:
