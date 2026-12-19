@@ -1,6 +1,7 @@
 """Stage 2: exact quotes from the nominated pair, read in full.
 
 python -m obf.requote --split eval --condition A|B [--top 3] [--effort high] [--dry-run]
+                      [--shard i/n] [--from runs/eval/<any stage 1 file>.json]
 python -m obf.requote --summary
 
 Reads runs/eval/<arm>-<split>.json from obf.eval. For each application, its first --top
@@ -11,7 +12,11 @@ discloses it or "none", with an exact quote. Quotes are checked against the text
 exactly as obf.verify checks stage 1. Stage 2 never changes which pair was nominated, its rank
 or any hit metric: it only adds quotes. A failed call keeps the stage 1 result and is counted.
 
-Writes runs/eval/<arm>-<split>.requote.json and runs/eval/requote.md.
+Calls go one at a time. For parallel processes, run --shard 0/n to --shard n-1/n side by side,
+then once without --shard: that run replays every archived call and writes the file.
+
+Writes runs/eval/<source stem>.requote.json (by default <arm>-<split>.requote.json) and
+runs/eval/requote.md.
 """
 
 import argparse
@@ -262,13 +267,10 @@ def metrics_v2(apps: list[dict]) -> dict:
     }
 
 
-def load(split: str, condition: str, desc: Path) -> tuple[dict, dict, dict]:
+def load(source: Path, desc: Path) -> tuple[dict, dict, dict]:
     """Stage 1 run, patents by number and descriptions. Stops when an input is missing."""
-    source = OUT / f"{condition}-{split}.json"
     if not source.exists():
-        raise SystemExit(
-            f"No {source}. Run python -m obf.eval --split {split} --condition {condition} first."
-        )
+        raise SystemExit(f"No {source}. Run python -m obf.eval for that split and arm first.")
     if not desc.exists():
         raise SystemExit(
             f"No {desc}. It is exported from BigQuery in Colab, see docs/agents/01-runs.md."
@@ -289,31 +291,60 @@ def estimate_cost(tokens: list[int]) -> str:
     )
 
 
-def run(
-    split: str,
-    condition: str,
-    *,
-    top: int = 3,
-    effort: str = "high",
-    desc: Path = DESC,
-    dry_run: bool = False,
-) -> dict | None:
-    """Requote one stage 1 run and write <arm>-<split>.requote.json and requote.md."""
-    if not dry_run:
-        require("SUBQ_API_KEY")
-    data, patents, descriptions = load(split, condition, desc)
+def jobs_for(data: dict, top: int, shard: tuple[int, int]) -> list[tuple[dict, dict]]:
+    """(record, combination) pairs to send: every n-th of them for shard i/n."""
     jobs = [
         (record, combo)
         for record in data["apps"]
         if record.get("claim1_elements")
         for combo in select(record.get("combinations", []), top)
     ]
+    return jobs[shard[0] :: shard[1]]
+
+
+def save(data: dict, source: Path, *, top: int, effort: str) -> Path:
+    """Write OUT/<source stem>.requote.json and rewrite requote.md."""
+    data["requote"] = {"model": MODEL, "effort": effort, "top": top, "description_cut": CUT}
+    data["metrics_v2"] = metrics_v2(data["apps"])
+    path = OUT / f"{source.stem}.requote.json"
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_table()
+    print(json.dumps(data["metrics_v2"], indent=1))
+    print(f"Wrote {path}")
+    return path
+
+
+def run(
+    split: str | None = None,
+    condition: str | None = None,
+    *,
+    source: Path | None = None,
+    top: int = 3,
+    effort: str = "high",
+    desc: Path = DESC,
+    dry_run: bool = False,
+    shard: tuple[int, int] = (0, 1),
+) -> dict | None:
+    """Requote one stage 1 file, by default runs/eval/<arm>-<split>.json.
+
+    A sharded run sends its share of the calls and writes nothing; one unsharded run after it
+    replays every archived call and writes the file. Any eval-format file can be the source,
+    such as an interim file, and its calls replay later from the final file at no cost.
+    """
+    if not dry_run:
+        require("SUBQ_API_KEY")
+    source = source or OUT / f"{condition}-{split}.json"
+    data, patents, descriptions = load(source, desc)
+    if condition and data["condition"] != condition:
+        raise SystemExit(f"{source} is arm {data['condition']}, not {condition}")
+    condition = data["condition"]
+    jobs = jobs_for(data, top, shard)
     needed = {pn for _, c in jobs for pn in (c["ref_a"], c["ref_b"])}
     missing = sorted(needed - (descriptions.keys() & patents.keys()))
     if missing:
         raise SystemExit(f"No corpus row or description for {len(missing)} patents: {missing[:5]}")
     filed = {pn: p.filing_date for pn, p in patents.items()}
-    print(f"Stage 2, condition {condition}, {split}: {len(jobs)} combinations.", flush=True)
+    print(f"Stage 2, {source}, shard {shard[0]}/{shard[1]}: {len(jobs)} combinations.", flush=True)
     tokens = []
     for record, combo in jobs:
         text = pair_text(patents, descriptions, [combo["ref_a"], combo["ref_b"]])
@@ -326,13 +357,10 @@ def run(
     if dry_run:
         print(estimate_cost(tokens))
         return None
-    data["requote"] = {"model": MODEL, "effort": effort, "top": top, "description_cut": CUT}
-    data["metrics_v2"] = metrics_v2(data["apps"])
-    path = OUT / f"{condition}-{split}.requote.json"
-    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    write_table()
-    print(json.dumps(data["metrics_v2"], indent=1))
-    print(f"Wrote {path}")
+    if shard[1] > 1:
+        print(f"Shard {shard[0]}/{shard[1]} done. Run once without --shard to write the file.")
+        return None
+    save(data, source, top=top, effort=effort)
     return data
 
 
@@ -392,9 +420,13 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--split", choices=SPLITS)
     parser.add_argument("--condition", choices=("A", "B"))
+    parser.add_argument(
+        "--from", dest="source", type=Path, help="stage 1 file to use instead of the default"
+    )
     parser.add_argument("--top", type=int, default=3, help="combinations per application")
     parser.add_argument("--effort", choices=EFFORTS, default="high")
     parser.add_argument("--desc", type=Path, default=DESC, help="full descriptions, JSONL(.gz)")
+    parser.add_argument("--shard", default="0/1", help="i/n: send every n-th call from i, no file")
     parser.add_argument(
         "--dry-run", action="store_true", help="build requests, estimate cost, no API"
     )
@@ -403,18 +435,24 @@ def main(argv: list[str] | None = None) -> None:
     if args.summary:
         print(write_table().read_text(encoding="utf-8"))
         return
-    if not (args.split and args.condition):
-        parser.error("--split and --condition are required")
+    if not (args.source or (args.split and args.condition)):
+        parser.error("give --split and --condition, or --from")
     if args.top < 1:
         parser.error("--top must be at least 1")
+    index, _, count = args.shard.partition("/")
+    shard = (int(index), int(count or 1))
+    if not 0 <= shard[0] < shard[1]:
+        parser.error("--shard must be i/n with 0 <= i < n")
     logging.basicConfig(format="%(levelname)s %(message)s")
     run(
         args.split,
         args.condition,
+        source=args.source,
         top=args.top,
         effort=args.effort,
         desc=args.desc,
         dry_run=args.dry_run,
+        shard=shard,
     )
 
 

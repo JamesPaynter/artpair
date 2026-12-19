@@ -270,6 +270,37 @@ class Requote(unittest.TestCase):
         with patch.dict(os.environ, {"SUBQ_API_KEY": ""}), self.assertRaises(SystemExit):
             requote.run("tune", "A")
 
+    def test_shards_then_one_replay(self) -> None:
+        api = FakeSubQ()
+        args = ["--split", "tune", "--condition", "A", "--shard"]
+        with fake_api(api) as network, redirect_stdout(io.StringIO()):
+            with self.assertLogs("obf", "WARNING"):
+                requote.main(args + ["0/2"])  # r1 of 14282150, then the failing pair twice
+            requote.main(args + ["1/2"])  # r2 of 14282150
+            self.assertEqual(network.call_count, 4)
+            self.assertFalse(Path("runs/eval/A-tune.requote.json").exists())
+            with self.assertLogs("obf", "WARNING"):
+                data = requote.run("tune", "A")
+            self.assertEqual(network.call_count, 4)  # the unsharded run only replays
+        m = data["metrics_v2"]
+        self.assertEqual((m["combinations_checked"], m["failed"], m["verified_v2"]), (3, 1, 2))
+        self.assertTrue(Path("runs/eval/A-tune.requote.json").exists())
+
+    def test_interim_file_replays_in_the_final_run(self) -> None:
+        interim = {**STAGE1, "condition": "A", "apps": STAGE1["apps"][:1]}
+        Path("runs/eval/A-interim.json").write_text(json.dumps(interim))
+        api = FakeSubQ()
+        with fake_api(api) as network, redirect_stdout(io.StringIO()):
+            first = requote.run(source=Path("runs/eval/A-interim.json"))
+            self.assertEqual(network.call_count, 2)
+            with self.assertLogs("obf", "WARNING"):
+                requote.run("tune", "A")
+            self.assertEqual(network.call_count, 4)  # only the application not in the interim
+            with self.assertRaises(SystemExit):
+                requote.run("tune", "B", source=Path("runs/eval/A-interim.json"))
+        self.assertEqual(first["metrics_v2"]["combinations_checked"], 2)
+        self.assertTrue(Path("runs/eval/A-interim.requote.json").exists())
+
     def test_select(self) -> None:
         combos = [combo(1, "1", "2", True), combo(2, "1", "3", True), combo(3, "2", "3", True)]
         combos[0]["in_context"] = False
