@@ -11,12 +11,17 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 ## Lanes
 
-| Lane | Status (as of 14:35) |
+| Lane | Status (as of 14:20) |
 | --- | --- |
 | 1 runs | Unknown. Nothing in `results/2026-12-19/` from lane 1 yet. |
 | 2 quoting | Test fix pushed (17679bb, 7/7 pass). `scripts/split_check.py` and `results/2026-12-19/split_check.md` pushed (262584f). Doing `obf/requote.py`, offline. |
-| 3 use it | Waiting for its first report. Priority is `obf.search --from-run`, which lane 4 needs. |
+| 3 use it | Worktree up, rebased on 262584f. Doing `obf/report.py` and `--from-run` first, then the live paths (mock-tested). |
 | 4 demo | Worked case 13330607 checked against `results/2026-12-16/`. Doing `scripts/chart.py` and demo images 1 and 2, then README and post. |
+
+## Notes
+
+- The 16 Dec run's corpus SHA-256 is `41365c3e…`; the shipped corpus now packs to `36de3f37…`. That is only the description label rename in a88f99c (`first 1,000 characters` became `opening text`): the 16 Dec code packs to `41365c3e…` exactly. Same 1,199 patents and text.
+- `corpus_token_estimate` in the 16 Dec files (2,843,299) is the old 4-bytes-per-token guess. Quote billed tokens from `usage` instead (for example 2,174,361 for 13330607).
 
 ## Handoffs
 
