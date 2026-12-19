@@ -87,6 +87,20 @@ For all 25, drop the A line and write to `results/blocks-25.md`. Add the pairs-o
 - A pair blocks when `verified_v2` is true and its stage 2 call returned. **Fixed in a0a83c2:** a failed stage 2 call used to keep its stage 1 flag in `verified_v2`, which would have counted it as blocking in `requote.md`. Now it is false, with stage 1 still in `verified`. B and O had 0 failed calls, so `coverage.md` (20 of 64, 5 of 25) is unaffected. `block_table.py` also handles files written before the fix.
 - Tested on stage 2 output written by `obf.requote` itself (`tests/test_requote.py`), so the two stay in step.
 
+## What breaks when split, on blocking pairs (`scripts/split_check.py`)
+
+Ready on main. This is lane 4's spec, approved by the orchestrator. One table per arm with a stage 2 file. Each row is a piece size (40, 120, 300, 600 and 1,199) with two counts: the arm's blocking pairs whose two patents fall in one piece, out of all its blocking pairs, and the applications that keep at least one blocking pair. The examiner-pair table stays below as context. I run it as each stage 2 file reaches `results/2026-12-19/`:
+
+```sh
+python scripts/split_check.py \
+  --arm "S: Savant's 40" results/2026-12-19/S-eval.requote.json \
+  --arm "B: retriever's 40" results/2026-12-19/B-eval.requote.json
+```
+
+Add the pick-only or pairs-only run and Codex D as more `--arm` lines when theirs exist. It writes `results/2026-12-19/split_check.md`. The file lists the stage 2 files it read, and a test rebuilds the committed file from that list. A pair blocks exactly as in `scripts/block_table.py`: a failed stage 2 call cannot block.
+
+**For lane 4:** `split_check.md` now opens with "Pairs that block the claim" (no stage 2 files yet, so it says "none yet"). The examiner-pair table follows under "Context: the examiner's own pairs", with the same five rows as before. README lines 39 to 49 quote that context table. Point demo item 2 at the blocking-pair tables once they have rows.
+
 ## For lane 4: README and post against the new score
 
 README at 6a43eb8, post at 6a43eb8. Under "The score" on the board, every examiner-match number used as a score has to go, except one method sentence saying why it was replaced. Numbers available now for the new score, all from `results/2026-12-19/coverage.md`: B, 20 of 64 pairs block (31%); O (the examiner's own pairs), 5 of 25 (20%). Per-application counts and the other arms need the JSON files.
