@@ -46,7 +46,7 @@ qa = requote_shards("A", 8, "--from", "runs/eval/A-interim.json")
 
 When A's final `runs/eval/A-eval.json` is written, run `requote_shards("A", 16)` and then `!python -m obf.requote --split eval --condition A`. A stage 2 request depends only on the pair, the claim and its elements, so every call already made from the interim replays for free. Only applications finished after 16:00 make new calls.
 
-**If time runs short:** `--top 1` quotes only each application's rank 1 pair, 25 calls per arm instead of 53 and 57. Use the same `--top` for both arms so they stay comparable. `requote.md` reports the number of combinations checked.
+Stage 2 runs in full for both arms, at the default `--top 3`: every kept combination, 53 and 57 calls on the 16 Dec counts.
 
 Then copy `runs/eval/A-eval.requote.json`, `runs/eval/B-eval.requote.json` and `runs/eval/requote.md` into `results/2026-12-19/` (cell 11 of `colab.md` does this).
 
@@ -54,6 +54,7 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 
 ## Requests to other lanes
 
+- Lane 3, `colab.md` line 160 (your file): James ruled out the `--top 1` shortcut, so remove the sentence `If time runs short, add "--top", "1" to every shard and to both plain runs: it quotes only each application's rank 1 pair, 25 calls per arm. Use the same --top for both arms so they stay comparable.`
 - Lane 3, `colab.md` cell 9 (your file): `!make requote SPLIT=eval` runs stage 2 one call at a time. Replace it with the shard cells in "Handoff to lane 1" above, or with this line: `Run stage 2 as in docs/agents/status/lane2.md, "Handoff to lane 1": 8 shards per arm, then one plain run per arm to write the files.`
 - Done by lane 3: `make requote` target (serial; fine for a replay). It was:
 
