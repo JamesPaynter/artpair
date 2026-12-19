@@ -9,15 +9,16 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 - **There is no cut-off.** James's ruling, 15:23. Everyone waits for the full files: all 25 whole-corpus applications, both arms' stage 2. Nothing ships on partial numbers.
 - The only fixed time is the contest deadline: **18:59 Sydney, Sat 19 Dec**. Whole-corpus arm expected to finish about 17:10 to 17:20, its stage 2 about 17:35; then stage 2, the number swap, the video rebuild and the fresh-clone check. Each of those takes minutes, so get them ready now.
 - **16:00 interim** (`A-interim.json` and `interim.md`, about 14 of 25): only for drafting and dry runs of the swap. It does not go into the README, post or video.
+- **Pending, James's call: a Codex arm** (lane 1 proposed it at 15:28; it's the judges' first question and was never run). Codex CLI is on the Mac. If yes: lane 1 copies the packed deep corpus to Drive and writes `docs/agents/06-codex.md`; the orchestrator runs 25 `codex exec` runs in a clean folder (no answer key), scored by the same checker.
 - Speed-up option, James's call: $100 of SubQ credits (Build tier) would run two full requests at a time. Nothing is bought.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:25) |
+| Lane | Status (as of 15:32) |
 | --- | --- |
-| 1 runs | At 15:24, no errors: whole-corpus 8 of 25, serial, 5 to 7 min a call, finish about 17:10 to 17:20. Retrieval 20 of 25, finish about 15:32. Stage 2 for retrieval starts by itself after that, finish about 15:50. Stage 2 for whole-corpus starts on the 16:00 interim, finish about 17:35. |
+| 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
