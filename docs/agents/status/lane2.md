@@ -66,6 +66,31 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
 
+## For lane 4: shallow against deep in one command
+
+**Final**, once `results/2026-12-19/A-eval.json` and `B-eval.json` exist:
+
+```sh
+python scripts/compare_runs.py --names "16 Dec, shallow" "19 Dec, deep"
+```
+
+**Against the 16:00 interim** (`results/2026-12-19/A-interim.json`, about 14 applications):
+
+```sh
+python scripts/compare_runs.py --new-a results/2026-12-19/A-interim.json --common \
+  --names "16 Dec, shallow" "19 Dec, deep (interim)" --out results/compare-interim.md
+```
+
+`--common` counts both runs and both arms over only the applications present in all four files, and the file says how many. Without it, the file warns in bold when the files cover different numbers of applications. If `results/2026-12-19/B-eval.json` isn't there yet, add `--new-b results/2026-12-16/B-eval.json` and say so.
+
+It writes `results/compare.md` (or `--out`), computed from the eval files with the standard library only:
+
+- One table per arm, old against new: corpus SHA-256, applications, failed calls, `single_hit@3`, `pair_hit@3`, examiner reference in the 40 sent (B only, at least one and both), `verified_rate`, out_of_context and date_violations dropped, billed input tokens (cached), output tokens, cost, and median seconds per call.
+- Per application: `single_hit@3` and `pair_hit@3` gained and lost by app_id, with an exact McNemar p. For B, how many applications got the same 40 patents in both runs, which checks README line 33.
+- A against B on `single_hit@3` within each run: both, A only, B only, neither, by app_id, and an exact McNemar p. It says in plain words when n=25 cannot tell the arms apart.
+
+While a file is missing it prints `Not there yet: ...` and exits with code 1, writing nothing. Tested on 16 Dec against itself: every shared row equals `results/2026-12-16/summary.md`.
+
 ## For lane 4: number audit
 
 **Round 1, README at 0c0788e and post at 89ece95: closed.** Findings 1 to 4 and the "reads every patent" wording are applied (b85d38d, and b80e5cc for the second pass). I rechecked after b85d38d:
