@@ -1,116 +1,131 @@
 # ArtPair
 
-## 1. Problem statement
+ArtPair reads one patent claim and proposes pairs of older patents that, read together, may disclose every part of it. This is the two-reference combination a US examiner uses to reject a claim as obvious (35 USC 103). It is for patent attorneys, inventors and searchers who want a short list to read before filing. It is a search aid. It proposes candidates for a person to read, quotes the passages it relies on, and checks each quote against the patent text. It is not legal advice, and it misses references.
 
-Given a new patent application and a pile of older patents, can a model find the two older patents an examiner would combine to reject it, and does it need to read the whole pile to do so?
+## How Savant is used
 
-Concretely: ArtPair is a pre-filing obviousness audit (35 USC 103). It takes one pending patent application and a corpus of granted US patents, asks a model for up to three two-reference combinations that would make claim 1 obvious, each with an element-by-element map and verbatim quotes, and grades the answer against the pair of references the real USPTO examiner cited in the first 103 rejection of that application.
+One request per claim. All 1,199 patents in the corpus go to SubQ Savant 1.4 in a single prompt, with the claim after them. Nothing sits between the corpus and the model: no chunking, no retriever, no summaries. Savant reads every patent and returns up to three pairs. For each pair it maps every claim element to one of the two patents and quotes the passage.
 
-The second half of the question is the one the Subquadratic Contextmaxxing judges ask first: does this need a model that sees the entire corpus in one request, or would a short-context model with retrieval do the same job?
+On 16 Dec each of these requests was billed between 2,170,829 and 2,174,361 input tokens (`usage.input_tokens` in `results/2026-12-16/A-eval.json`). The corpus text is the same in every request, so after the first call it is read from Savant's prompt cache.
 
-## 2. Data sources
+The call is the Responses API at `https://api.subq.ai/v1/responses`, model `subq-savant-1.4`, reasoning effort `high`, temperature 1, streaming, with a strict JSON schema for the answer (`obf/savant.py`).
 
-Everything the code reads is a local file under `data/`. Nothing is fetched at run time.
+## Demo
 
-**Examiner ground truth: `data/truth.json` (97 applications).**
-Source: Google BigQuery, `patents-public-data.uspto_oce_office_actions`, the USPTO Office of the Chief Economist dataset of office actions mailed 2008 to mid-2017, with the citations each action makes. For each application the first office action containing a 103 rejection that cites exactly two US patents, both classified in CPC group H04L9/08 (key distribution / key management in cryptographic protocols), gives the truth pair. Actions were mailed 2012-11 to 2016-12. Applications whose own granted patent is in the corpus were excluded. The 97 are split with a fixed seed into `tune` 5, `eval` 25 and `holdout` 67.
+The worked case is application 13330607, *Memory storage apparatus, memory controller and password verification method*, filed 2011-12-19. The examiner rejected claim 1 over US7565702 and US8494169.
 
-**Application text: `data/apps.jsonl.gz` (97 applications).**
-Source: the A1 publication page on Google Patents for each application. Holds title, abstract, the claims as published, and the first 3,000 characters of the description. Where claim 1 is cancelled or the publication starts at a later claim, the audit targets the first pending claim. Published claims can differ from the claims the examiner actually rejected (preliminary amendments), which is a known noise source.
+### 1. What was fed to Savant in one request
 
-**Prior-art corpus: `data/corpus.jsonl.gz` (1,199 granted patents).**
-Source: Google BigQuery, `patents-public-data.patents.publications`, restricted to US grants in H04L9/08, 1976–2016. The corpus is every patent cited by an examiner anywhere in the source office actions (320, which includes all 173 distinct truth references) plus 879 randomly chosen H04L9/08 grants as fill. Each patent carries title, abstract, claims capped at 10,000 characters (407 patents are cut and marked `[claims truncated]`), and the first 1,000 characters of the description. **It is not full text.** The full group would be roughly 23M tokens even at abstract-plus-claims depth, and roughly 170M at full text, so a sample was unavoidable; the depth cut was a choice made to fit 1,199 patents under the model's window and is discussed under limitations.
+![All 1,199 patents in one request for application 13330607](demo/1-one-request.png)
 
-The raw BigQuery result rows (with 3,000-character descriptions) and the examiner-pair table are kept outside the repo; the shipped files are derived from them.
+Every square is a patent, and all 1,199 were sent. The request was billed 2,174,361 input tokens. Savant put US8494169, one of the examiner's two references, in its rank 1 pair, beside US7069447. All 13 of that pair's quotes were found word for word in the patent text. It did not propose US7565702, the examiner's other reference. Source: `results/2026-12-16/A-eval.json`.
 
-## 3. Experiment setup
+### 2. What breaks when the same input is split
 
-One task, one prompt, one output schema, one scorer. The arms differ in which model answers and what text it is given.
+We split the input two ways.
 
-| Arm | Model | What the model sees | Status |
-| --- | --- | --- | --- |
-| A | SubQ Savant 1.4 | All 1,199 patents in one request, ~2.17M tokens as counted by the API | run (tune + eval) |
-| B | SubQ Savant 1.4 | The top 40 patents chosen by a local embedding retriever, ~75K tokens | run (tune + eval) |
-| C | A frontier short-context LLM | The same top-40 slice as B, identical prompt and schema; optionally a second row with as much of the corpus as that model's window holds | planned |
-| D | Claude Code (general agent with file tools) | The corpus as files on disk, with grep and read, told to find two patents that make claim 1 obvious and quote the passages; output forced into the same schema | planned |
+**Split by retrieval.** Arm B sends Savant only the 40 patents an embedding retriever ranks closest to the claim. Everything else about the request is the same.
 
-A against B isolates context length on the same model. C asks whether Savant at short context is competitive with an ordinary model at short context. D is the practical alternative anyone would try first. A matched-cost variant of B (the same dollars as an A call spent on retrieval, e.g. a larger slice or several differently-framed calls) is also planned, since A costs about three times B per application with a warm prompt cache and about fourteen times without one.
+![The same application through the retriever's 40 patents](demo/2-split.png)
 
-**The B retriever.** fastembed `BAAI/bge-small-en-v1.5` on CPU, one vector per patent over title + abstract + the first 1,500 characters of claims. Claim 1 is split locally on semicolons, line breaks, `comprising:` and `wherein`; each element and the whole claim are queries; the union of each query's top 20 is ranked by best cosine and cut to 40. This is whole-patent retrieval over summaries, not passage retrieval over full text, and the eval shows it is the weak link in B (see results).
+For 13330607, neither of the examiner's references was in the 40. No answer from that request could name one, and none did. Across the 25 eval applications, the 40 held at least one examiner reference for 6 and both for 0. Whole-corpus requests proposed an examiner reference for 7 applications. For 4 of those 7, the reference Savant found was not in the retriever's 40: 13330607, 13677451, 13791462 and 14307594. Sources: `results/2026-12-16/A-eval.json` and `B-eval.json`, counted by `python scripts/chart.py`.
 
-**The prompt.** Corpus first, then the application, then the instructions. The packed corpus is byte-identical on every run, so in arm A every request after the first reads the corpus from SubQ's prompt cache (`prompt_cache_key` is derived from the corpus SHA-256). Savant is called through the OpenAI-compatible Responses API (`https://api.subq.ai/v1/responses`, model `subq-savant-1.4`) at temperature 1, reasoning effort `high`, streaming, strict JSON-schema output, no output cap.
+**The 6 of 25 will not change in the deep run.** The retriever never reads descriptions. It embeds each patent's title, abstract and the first 1,500 characters of its claims (`index_text` in `obf/retrieve.py`). The deep run makes only the descriptions longer. The retriever's input is the same, so it picks the same 40, and an examiner reference is still in the 40 for 6 of 25 applications. Savant reads longer text for those 40, so what arm B proposes can change. What it is able to see cannot.
 
-**Metrics.** Computed per arm over every application in the split; a failed call counts as a miss.
+**Split into pieces.** Cut the corpus, sorted by patent number, into pieces of N patents. A request that holds one piece can only propose a pair from that piece. This table counts the applications where the examiner's two references land in the same piece (`results/2026-12-19/split_check.md`, from `python scripts/split_check.py`):
 
-- `pair_hit@1` / `pair_hit@3`: the examiner's pair, as an unordered set, is the rank-1 combination or appears in the top three.
-- `single_hit@3`: at least one examiner reference appears in a top-three combination.
-- `verified_rate`: the share of returned combinations in which both references were in the context sent and every quote is an exact substring of the cited reference's block after whitespace normalisation. Hits do not require verification, so this reports grounding separately.
-- `date_violations`: combinations citing a reference filed after the application; dropped before ranking.
-- `out_of_context`: combinations citing a reference not in the text sent; dropped before ranking, so a retrieval arm cannot score with a reference it never saw.
-- Retrieval arms only: `retrievable` (both examiner references in the slice) and `single_retrievable` (at least one). These separate retrieval misses from reasoning misses.
-- Tokens (input, cached, output including reasoning) and cost per application, from each response's `usage`.
-
-`pair_hit` is reported but is expected to be near zero for any system: with ~718,000 candidate pairs, the examiner's pair is one defensible rejection among many. `single_hit@3` and `verified_rate` are the headline numbers.
-
-## 4. Results so far
-
-Eval split, 25 applications, arms A and B, one run each at temperature 1.
-
-| Metric | A: whole corpus | B: top-40 retrieval |
+| Patents per piece | Pieces | Both references in one piece |
 | --- | --- | --- |
-| pair_hit@1 / @3 | 0/25 | 0/25 |
+| 40 | 30 | 1/25 (4%) |
+| 120 | 10 | 6/25 (24%) |
+| 300 | 4 | 9/25 (36%) |
+| 600 | 2 | 15/25 (60%) |
+| 1,199 | 1 | 25/25 (100%) |
+
+This counts what a request could see, not what Savant found. With the whole corpus in one request, Savant proposed the examiner's exact pair for 0 of 25 applications on 16 Dec. So the table shows a limit that splitting puts on any system. It is not a gain we measured. Pieces grouped by topic might keep more pairs together. That was not tested.
+
+## Results
+
+The headline metric changed after the first results on 16 Dec, when the exact-pair score came back zero for both arms. The numbers we lead with now are `single_hit@3`, an examiner reference in the top three pairs, and `verified_rate`, the share of pairs whose quotes all check out.
+
+### 16 Dec: shallow corpus, eval split
+
+![Examiner references sent and proposed, by arm](demo/chart.png)
+
+Sources: `results/2026-12-16/summary.md`; the out-of-context row is `metrics.out_of_context` in `A-eval.json` and `B-eval.json` in the same folder.
+
+| Metric | A: whole corpus | B: top 40 by retrieval |
+| --- | --- | --- |
+| Applications | 25 | 25 |
+| Failed calls (scored as misses) | 0 | 0 |
+| pair_hit@1 | 0/25 (0%) | 0/25 (0%) |
+| pair_hit@3 | 0/25 (0%) | 0/25 (0%) |
 | single_hit@3 | 7/25 (28%) | 4/25 (16%) |
-| Both truth refs in context | all | 0/25 |
-| At least one truth ref in context | all | 6/25 (24%) |
+| Both examiner references in context | all | 0/25 (0%) |
+| At least one examiner reference in context | all | 6/25 (24%) |
 | verified_rate (combinations) | 26/53 (49%) | 50/57 (88%) |
 | date_violations (dropped) | 1 | 0 |
 | out_of_context (dropped) | 5 | 1 |
-| Input tokens (cached) | 54.3M (49.9M) | 1.9M (0) |
+| Input tokens (cached) | 54,296,064 (49,909,632) | 1,907,862 (0) |
+| Output tokens | 449,099 | 421,941 |
 | Cost | $1.16 ($0.046/app) | $0.40 ($0.016/app) |
 
 What this says:
 
-- A found an examiner reference for 7 applications and B for 4; they overlap on 2. The difference is not statistically distinguishable at n=25.
-- B is retriever-bound. The embedding retriever put an examiner reference in its top 40 for only 6 of 25 applications and never both; when it did, B's model converted 4 of 6. Retrieval over summaries misses most of what examiners cite, which is the real argument for reading everything.
-- A had both examiner references in context every time and still missed 18 of 25. Whether that is a model limitation or a consequence of the 1,000-character description stubs is not yet known; an oracle check (hand the model only the examiner's two patents and ask for the element map) is the next experiment and decides whether a full-text corpus is worth building.
-- Grounding degrades with context length. At 2.17M tokens, 49% of the model's quoted evidence was an exact substring of the cited patent; at 75K tokens, 88%. A also produced five combinations citing patents not in its context versus one for B.
+- **The two arms cannot be told apart at 25 applications.** A found an examiner reference for 7 and B for 4. Both found one for 2 (13091343 and 14200812). A alone found 5 and B alone found 2. That gap is too small to separate from chance.
+- **B is limited by its retriever.** When an examiner reference was in its 40 (6 applications), B proposed it for 4.
+- **A saw both references every time and named one for 7 of 25.** The 16 Dec corpus cut every description at 1,000 characters. Examiners mostly cite the detailed description, so the deep run tests whether more text helps.
+- **Long context finds references but quotes them loosely.** 49% of A's pairs had every quote check out, against 88% for B. A also returned 5 pairs citing a patent that was not in the request, against 1 for B. A second pass that re-reads only the two nominated patents in full and quotes them again is being built for this gap.
 
-The tune split (5 applications) is in `runs/eval/summary.md` alongside; it is too small to read anything from on its own.
+### 19 Dec: deep corpus
 
-## 5. Running it
+Not in yet. The deep corpus gives every patent the same description cut, 8,528 characters, estimated at 3,837,012 tokens (`data/corpus_deep.json`). The eval files and size steps will go in `results/2026-12-19/`.
 
-Offline tests, Python 3.10+:
+## How the numbers were made
+
+**Answer key.** For each application, the examiner's pair comes from the first office action with an obviousness (103) rejection citing exactly two US patents, both in CPC group H04L9/08 (key management in cryptographic protocols). Source: the USPTO Office of the Chief Economist office-action data on BigQuery, `patents-public-data.uspto_oce_office_actions`. That gives 97 applications in `data/truth.json`, with actions mailed 2012-11-26 to 2016-12-28. The `split` field divides them into tune 5, eval 25 and holdout 67. The holdout has not been run.
+
+**Applications.** `data/apps.jsonl.gz` holds the 97 applications as published (A1) on Google Patents. The audit targets the first pending claim. Published claims can differ from the claims the examiner rejected.
+
+**Corpus.** `data/corpus.jsonl.gz` holds 1,199 granted US patents in H04L9/08, granted 1980 to 2016, from BigQuery `patents-public-data.patents.publications`. 320 are patents cited by an examiner anywhere in the source office actions, which covers all 173 examiner references in the answer key. The other 879 are randomly chosen grants from the same group. Claims are capped at 10,000 characters (404 patents are cut). The shipped descriptions stop at 1,000 characters.
+
+**The uniform cut.** Every patent gets the same description length. For the deep run it is the largest cut that keeps the packed corpus under the token target, found by bisection (`obf/deepen.py`). The examiner's citations play no part in the choice, so the cut cannot favour the answer. The full descriptions were pulled once from BigQuery (`data/desc_full.sql`).
+
+**Checks.** A quote counts as verified only if it is an exact substring of the cited patent's text as sent, after collapsing whitespace. A pair is verified only if both patents were in the request and every quote checks. Pairs citing a patent filed after the application are dropped before ranking. So are pairs citing a patent that was not in the request, so the retrieval arm cannot score with a patent it never saw (`obf/verify.py`, `obf/eval.py`).
+
+**Metrics.** `pair_hit@k`: the examiner's two references, in either order, are the rank 1 pair (k=1) or one of the top three (k=3). `single_hit@3`: at least one examiner reference is in a top-three pair. A failed call counts as a miss. Hits do not require verified quotes; `verified_rate` reports that separately.
+
+**Runs.** One run per arm per split, temperature 1, effort `high`. Every raw response is archived under `runs/` and replays for free, so scores can be recomputed without new calls.
+
+## Limits
+
+- 25 applications and one run per arm. There is no variance estimate, and the arms cannot be told apart.
+- Neither arm found the examiner's exact pair for any of the 25 applications.
+- On 16 Dec descriptions stopped at 1,000 characters. A passage deeper in a patent was invisible to both arms.
+- The corpus is a 1,199-patent sample, and 320 of them are examiner-cited art. That makes the search easier than a real one.
+- At 2.17M tokens, only 49% of Savant's pairs had every quote check out. Every quote needs reading before use.
+- Examiner pairs are a noisy answer key. An examiner picks one adequate rejection, not the best one, so other valid pairs score as misses.
+- For application 13848464, one examiner reference (8756419, filed 2013-07-12) was filed after the application (2013-03-21). The date rule drops it, so that pair can never score.
+- The prompt cache was cold for 2 of the 25 whole-corpus calls. Those two cost $0.226 and $0.224, against $0.027 to $0.041 for the rest (`cost_usd` in `results/2026-12-16/A-eval.json`).
+- We did not compare other models, or an agent that searches the files with grep.
+
+## How to reproduce
+
+Offline tests, Python 3.10 or later. They use real fixture patents, a mocked Savant and no network:
 
 ```sh
 pip install httpx numpy
 make test
 ```
 
-The tests use 6 real patents, 2 real applications and their truth rows from `tests/fixtures/`, a mocked Savant event stream and a stub embedder. They cover the loaders, deterministic packing, claim splitting, retrieval ranking and caching, quote and date checks, request shape and size guards, retry and replay, and end-to-end scoring of both arms. Nothing touches the network.
+`colab.md` lists the Colab cells that made the runs: clone, install, read `SUBQ_API_KEY` from Colab secrets, then `make dry-run` (no API calls), `make eval` and `make summary`. Identical requests replay from `runs/savant/`, so a rerun costs nothing.
 
-On Colab, `colab.md` lists the cells: clone, install, read `SUBQ_API_KEY` from Colab secrets, then:
+The figures and tables in this file come from:
 
-| Command | Does |
-| --- | --- |
-| `make pack` | writes `runs/pack/corpus.txt` and `manifest.json` (SHA-256, chars, token estimate) |
-| `make dry-run [SPLIT=eval]` | builds every A and B prompt, prints token counts, retrievability and a cost estimate; no API calls |
-| `make tune` / `make eval` | runs arm A then B on that split |
-| `make summary` | rewrites `runs/eval/summary.md` from `runs/eval/*.json` |
-| `python -m obf.eval --split S --condition A\|B [--effort low\|high\|max] [--limit N] [--dry-run] [--rescore]` | runs or rescores one arm |
+```sh
+pip install matplotlib
+python scripts/chart.py        # demo/chart.png, demo/1-one-request.png, demo/2-split.png
+python scripts/split_check.py  # results/2026-12-19/split_check.md
+```
 
-Every raw event stream is archived to `runs/savant/<arm>-<app>-<request hash>/response.json` before parsing, with `usage.json` beside it. An identical request replays from the archive, so reruns and `--rescore` cost nothing. A 429, 5xx or dropped stream is retried once. Results go to `runs/eval/<arm>-<split>.json`; `viewer.html` loads those files and shows, per application, the examiner pair, each arm's top three, the verified flags and the quotes.
-
-Measured costs at Savant's rates ($0.10/M input, $0.01/M cached input, $0.50/M output including reasoning): a cold A call is about $0.23, a cached A call $0.03–0.04, a B call $0.01–0.02. The prompt cache held between back-to-back calls but was lost once during the 25-call eval run; its lifetime appears to be well under 25 minutes.
-
-## 6. Known limitations
-
-- Patent text is shallow: claims stop at 10,000 characters and descriptions at 1,000. Examiners mostly cite the detailed description, so a disclosure deeper in a reference is invisible to every arm. This is the largest open question in the results.
-- The corpus is a 1,199-patent sample, and more than a quarter of it is examiner-cited art, which makes the search easier than a real one.
-- The B retriever is whole-patent embedding over summaries. Passage-level retrieval over full text, or an iterative search loop, would be a stronger baseline and is part of the planned arms.
-- Application 13848464 has a truth reference (8756419) filed after the application's filing date; the date rule drops that combination, so this pair can never score.
-- Examiner pairs are a noisy gold standard: examiners pick one adequate rejection, not the best one, and other valid pairs score as misses.
-- One run per arm at temperature 1; no variance estimate yet. The 67-application holdout is untouched.
-
-## 7. Files
-
-`obf/ingest.py` (loaders), `obf/pack.py` (corpus text), `obf/savant.py` (request, guards, parsing), `obf/retrieve.py` (arm B), `obf/verify.py` (quotes and dates), `obf/eval.py` (CLI, scoring, summary), `viewer.html`, `colab.md`, `tests/`. `DESIGN.md` is the original plan; its PatentSearch and USPTO API ingestion was replaced by the local data above.
+`viewer.html` loads `runs/eval/*.json` and shows each application's examiner pair beside both arms' top three. `DESIGN.md` is the original plan.
