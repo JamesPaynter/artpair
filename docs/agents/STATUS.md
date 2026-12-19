@@ -14,7 +14,7 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:05) |
+| Lane | Status (as of 15:09) |
 | --- | --- |
 | 1 runs | The account tier allows 5M concurrent input tokens, so only one full request (3.84M) runs at a time. Since 15:01 the whole-corpus arm runs serially: 5 of 25 done, **finish about 16:45**. Retrieval arm runs alongside in 3 streams. **Interim per-application table about 16:00**; draft against it and say how many applications it covers. Stage 2 for B starts when B's file is written, for A after A finishes. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
@@ -40,7 +40,8 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 | --- | --- | --- | --- |
 | 2 | 4 | `results/2026-12-19/split_check.md` | landed, 262584f |
 | 3 | 4 | `obf.search --from-run` for the report HTML and image 3 | landed, 8bf33c9 |
-| 2 | 1 | stage-2 quoting calls, cells in `status/lane2.md` | ready to run |
+| 2 | 1 | stage-2 quoting in **8 shards per arm**, never `make requote` (serial, over 2 h per arm). Cells in `status/lane2.md`, "Handoff to lane 1" (4949098, 8a72e36). B starts when B-eval.json is written; A starts on the 16:00 interim with `--from`. `--top 1` for both arms if time is short. | relayed to lane 1 at 15:09 |
+| 1 | 2 | the 16:00 interim as eval-format JSON (`runs/eval/A-interim.json`), so stage 2 can start on it | asked 15:09 |
 | 3 | 1 | one live `obf.search --app-id` run for demo item 3 | ready to run |
 | 3 | 1 | one run sheet in `colab.md`, top to bottom | open |
 | 1 | 4 | `results/2026-12-19/size_steps.md` | all 4 steps in (5f89743) |
