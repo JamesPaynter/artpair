@@ -4,7 +4,7 @@ Numbers here: 1,199 patents, `data/corpus.jsonl.gz`. 3.84M tokens: the full-size
 
 ## X post
 
-Attach `demo/1-one-request.png`, then `demo/2-split.png` and `demo/3-report.png`, in that order. The post is 268 characters as X counts them (a link counts as 23).
+Attach `demo/1-one-request.png`, then `demo/2-split.png` and `demo/3-report.png`, in that order. The post is 265 characters as X counts them (a link counts as 23).
 
 ```
 Give ArtPair a patent claim. Savant reads all 1,199 patents in one 3.84M-token request and picks 40. A short request proposes pairs and quotes every claim element; each quote is checked. A search aid.
