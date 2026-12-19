@@ -13,8 +13,8 @@ Stage 2 files:
 - A: one-shot (12): `results/2026-12-19/A-interim.requote.json`
 - B: retriever's 40: `results/2026-12-19/B-eval.requote.json`
 - O: examiner's pair: `results/2026-12-19/O-eval.requote.json`
-- P: Savant's ranked list, 3 pairs: `results/2026-12-19/P-pairs.requote.json`
-- S: Savant's 40, short request: `results/2026-12-19/S-pairs.requote.json`
+- P: Savant's ranked list: `results/2026-12-19/P-pairs.requote.json`
+- S: Savant's 40: `results/2026-12-19/S-pairs.requote.json`
 - PP: Savant pairs only: `results/2026-12-19/PP-pairs.requote.json`
 
 ### A: one-shot (12)
@@ -53,7 +53,7 @@ Stage 2 files:
 | 600 | 2 | 3/5 (60%) | 3/5 (60%) |
 | 1,199 | 1 | 5/5 (100%) | 5/5 (100%) |
 
-### P: Savant's ranked list, 3 pairs
+### P: Savant's ranked list
 
 1 blocking pair across 1 application.
 
@@ -65,7 +65,7 @@ Stage 2 files:
 | 600 | 2 | 1/1 (100%) | 1/1 (100%) |
 | 1,199 | 1 | 1/1 (100%) | 1/1 (100%) |
 
-### S: Savant's 40, short request
+### S: Savant's 40
 
 1 blocking pair across 1 application.
 
