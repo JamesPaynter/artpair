@@ -6,7 +6,7 @@
   - `colab.md` now matches `scripts/colab_driver.py` (eb5e0a6): the full size step runs with no limit (`make size-step N=0`, the new default), the stop rule is the driver's (projected full request plus 60,000 output tokens must fit the 4M window), logs are named `A0`…`B2`, and the replay pass first deletes unfinished attempts so it retries them. The last section lists the four ways the cells differ from the driver. The warning line stays until lane 1's batch ends.
   - `colab.md` cell 9 is now lane 2's sharded stage 2 (8a72e36): 9a B in 8 shards once `B-eval.json` exists, 9b A in 8 shards `--from` the 16:00 interim, 9c B's plain run writes the file, 9d A in 16 shards after the final `A-eval.json`, then A's plain run. One addition to lane 2's cells: 9d first waits for any 9b shards still running, so the two sets never send the same request at once (both would write the same `runs/savant/Q-…` folder). The Makefile `requote` target is marked serial, for replays only.
 - **Done, for lane 4's demo item 3:** `--from-run` renders stage 2 files, with `--request` for files that lack the request's facts, such as `PP-pairs.requote.json` (it has no model, SHA-256, tokens, time or title). See "For lane 4: demo/report.html" below.
-- **Doing now:** waiting for `docs/details.md` on main, then the final check again. `make dry-run` with fastembed is running in a rehearsal clone.
+- **Doing now:** final fresh-clone check passed on ecb67ce. I re-run it when README.md or docs/details.md change again before 18:59.
 - **Blocked on:** nothing.
 - **Notes for lane 1:**
   - `make search APP=13330607` sends the same bytes as the eval's call for 13330607, so it replays that answer at no cost. For a fresh call, run it before the batch or use `--claims`.
@@ -75,13 +75,26 @@ Fixed in my own files: a missing `--claims` or `--from-run` file gave a `FileNot
 2. Optional: under "How to use it", nothing ships a sample claims file, so `--claims my_claims.txt` needs the reader to write one. One sentence would cover it, for example "copy one claim from any patent into `my_claims.txt`".
 3. Optional: next to `python scripts/chart.py`, "PNG bytes can differ with the matplotlib version; the content does not."
 
-## Final fresh-clone check: FAIL on 359d361, PASS on ecc2c25
+## Final fresh-clone check: PASS on ecb67ce
 
-**359d361 (18:01 README, the short version): FAIL.** README line 113 links `docs/details.md` ("The long version: how the numbers were made, earlier designs that were stopped, the 16 Dec run, how to reproduce"), and that file is not on main; no commit has ever held it. Fix: lane 4 pushes `docs/details.md`. Until it lands, the README has no install or reproduce commands. The rest of 359d361 passes: the `--from-run … --request …` report for 13444483 and every other file it names. I re-run the check when `docs/details.md` lands.
+**ecb67ce (main at 18:06: README.md 5aef1bd, 18:05; docs/details.md f1b70c0, 18:03): PASS.** README.md has two editors, so this result is for that commit only. Fresh clone into `scratchpad/lane3-final/`, a new Python 3.10.18 venv holding only what the docs install, a clean shell, no `SUBQ_API_KEY`. Every `sh` block of README.md and then docs/details.md ran as written, from the repository root as details.md line 3 says. The one line that sets the key (`export SUBQ_API_KEY="<your key>"`) was left out, so the live commands stop at the key check. No `runs/` was created: nothing was sent to Savant.
 
-My runner's fault, not the README's: the new "Someone using it" block starts `export SUBQ_API_KEY=...`, and the runner ran it as written. One `--claims` request with the literal key `...` reached api.subq.ai and was refused (HTTP 401, invalid key). No real key was in that shell, so nothing was billed. The runner now drops any line that sets the key.
+| Command (where) | Result |
+| --- | --- |
+| `--from-run …PP-pairs.requote.json --request …PP-eval.json --app-id 13444483` (README and details) | pass, the same page as `demo/report.html` |
+| `--claims my_claims.txt …`, `--app-id 13330607` (details) | stop at "Set SUBQ_API_KEY in the environment", as they should without a key |
+| `pip install httpx numpy`, `make test` (details) | pass |
+| `pip install matplotlib`, `chart.py … --out demo`, the `demo/report.html` command (details) | pass. `demo/report.html` byte-identical. `chart.png` reads 22 of 63, 20 of 64, 5 of 25, matching the table. Images 1 and 2 show the same squares and text as the committed ones. PNG bytes differ only in font rendering. |
+| `sh scripts/make_tables.sh` (details) | pass. `blocks.md`, `blocks-all-pairs.md`, `blocks-common.md`, `split_check.md` byte-identical to the committed files |
+| Every path README.md and details.md name | all on main |
+| Image links | resolve: README's `demo/…` from the root; details.md's `../demo/1-one-request.png`, `2-split.png`, `3-report.png`, `chart.png` from `docs/` |
+| `make dry-run` with `pip install fastembed` (details' prose) | pass on d77e7dd; `obf/` and the Makefile have not changed since |
 
-**ecc2c25 (main at 18:00, holding lane 4's README 65c1ef7): PASS.** Fresh clone into `scratchpad/lane3-final/`, a new Python 3.10.18 venv holding only what the README installs (`httpx numpy`, then `matplotlib`), a clean shell, no `SUBQ_API_KEY`. Every `sh` block of the README ran as written, in order. Nothing was sent to Savant.
+Earlier on: 359d361 (18:01) failed because `docs/details.md` was missing; f1b70c0 added it. Then 8ae4192 and 7bbb5c9 passed the same check. My runner's fault, not the docs': on 359d361 it ran the README's `export SUBQ_API_KEY=...` line as written, so one `--claims` request with the literal key `...` reached api.subq.ai and was refused (HTTP 401, invalid key). No real key was in that shell, so nothing was billed. The runner now leaves out any line that sets the key.
+
+Optional, not a failure: README.md's "Someone using it" shows `--from-run` and `--claims` before any install line (that is in details.md). Someone running them in a new venv gets `No module named 'httpx'`. One clause would fix it: "after `pip install httpx numpy` (Python 3.10 or later)".
+
+**Before the short README, ecc2c25 (main at 18:00, holding lane 4's README 65c1ef7): PASS.** Fresh clone into `scratchpad/lane3-final/`, a new Python 3.10.18 venv holding only what the README installs (`httpx numpy`, then `matplotlib`), a clean shell, no `SUBQ_API_KEY`. Every `sh` block of the README ran as written, in order. Nothing was sent to Savant.
 
 | README command | Result |
 | --- | --- |
