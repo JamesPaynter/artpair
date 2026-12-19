@@ -146,6 +146,13 @@ class BlockTable(unittest.TestCase):
             "| PP + A together, distinct pairs | 4 | 1/4 (25%) | 1/4 (25%) | 2/4 (50%) | 3/4 (75%) |",
             every,
         )
+        truth = self.dir / "truth.json"
+        truth.write_text(json.dumps([{"app_id": "1", "refs": ["99", "5"]}]))
+        cited = self.run_table(*args, "--truth", str(truth))
+        self.assertIn(
+            "| PP: pairs | 3 | 1/3 (33%) | 1/3 (33%) | 1/3 (33%) | 2/3 (67%) | 1/3 (33%) |", cited
+        )
+        self.assertIn("Contains an examiner patent |", cited)
         with self.assertRaises(SystemExit):
             block_table.main([*args, "--pool", "X", "--out", str(self.dir / "x.md")])
 

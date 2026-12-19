@@ -18,6 +18,7 @@ Standard library only.
 """
 
 import argparse
+import json
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -32,6 +33,7 @@ TOP = 3
 
 LIMIT: list[int | None] = [None]  # --top: pairs per application, None for all
 NOTE: list[str] = []  # --note: a sentence added after the counting rules
+EXAMINER: dict[str, set[str]] = {}  # --truth: the examiner's two patents per application
 
 
 def checked(record: dict) -> list[dict]:
@@ -128,7 +130,7 @@ def tests(arms: list[tuple[str, dict]]) -> list[str]:
             short_i, short_j = tag(name_i), tag(name_j)
             lines.append(
                 f"- {short_i} against {short_j}: {short_i} only {ids(only_i)}; {short_j} only"
-                f" {ids(only_j)}. p = {p:.2f}, {verdict} at n = {len(common)}."
+                f" {ids(only_j)}. {'p < 0.01' if p < 0.01 else f'p = {p:.2f}'}, {verdict} at n = {len(common)}."
             )
     return lines
 
@@ -170,8 +172,9 @@ def reach(
         "",
         *head,
         "",
-        "| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |"
+        + (" Contains an examiner patent |" if EXAMINER else ""),
+        "| --- | --- | --- | --- | --- | --- |" + (" --- |" if EXAMINER else ""),
     ]
     rows = [
         (name, [(a["app_id"], c) for a in d["apps"] for c in checked(a) if blocks(c)])
@@ -187,6 +190,9 @@ def reach(
         n = len(pairs)
         counts = [inside.count(2), inside.count(1), inside.count(0)]
         cells = [frac(k, n) for k in (*counts, counts[1] + counts[2])]
+        if EXAMINER:
+            cited = [bool({c["ref_a"], c["ref_b"]} & EXAMINER.get(app, set())) for app, c in pairs]
+            cells.append(frac(sum(cited), n))
         lines.append(f"| {name} | {n} | " + " | ".join(cells) + " |")
     return lines
 
@@ -348,7 +354,7 @@ def summary(paired: list[str]) -> str:
     if apart == len(paired):
         return f"all {len(paired)} paired tests say the arms cannot be told apart at this n."
     low = [
-        line[2:].split(":")[0] + " (" + line.split(". p = ")[1].split(",")[0].join(["p = ", ")"])
+        line[2:].split(":")[0] + " (" + "p " + line.split(". p ")[1].split(",")[0] + ")"
         for line in paired
         if "cannot be told apart" not in line
     ]
@@ -367,12 +373,17 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--each", nargs="+", default=[], metavar="ARM", help="one table per arm")
     parser.add_argument("--against", nargs="+", default=[], metavar="ARM", help="beside --each")
     parser.add_argument("--note", help="a sentence added after the counting rules")
+    parser.add_argument("--truth", type=Path, help="data/truth.json, for the examiner column")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
     if args.top is not None and args.top < 1:
         parser.error("--top must be at least 1")
     LIMIT[0] = args.top
     NOTE[:] = [args.note] if args.note else []
+    EXAMINER.clear()
+    if args.truth:
+        truth = json.loads(args.truth.read_text(encoding="utf-8"))
+        EXAMINER.update({t["app_id"]: set(map(str, t["refs"])) for t in truth})
     files = [Path(f) for _, f in args.arm]
     loaded = load_run({str(i): f for i, f in enumerate(files)})
     arms = [(name, loaded[str(i)]) for i, (name, _) in enumerate(args.arm)]

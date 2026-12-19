@@ -16,8 +16,8 @@ set -- \
   --arm "S: Savant's 40" $R/S-pairs.requote.json \
   --arm "PP: Savant pairs only" $R/PP-pairs.requote.json \
   --arm "D: Codex agent" $R/D-eval.requote.json
-$PY scripts/block_table.py "$@" --note "$NOTE" --top 3 --reach $R/B-eval.json --pool A P S PP --out $R/blocks.md >/dev/null
-$PY scripts/block_table.py "$@" --note "$NOTE" --reach $R/B-eval.json --pool A P S PP --out $R/blocks-all-pairs.md >/dev/null
-$PY scripts/block_table.py "$@" --note "$NOTE" --top 3 --reach $R/B-eval.json --each PP+D PP D S P A --against B O --out $R/blocks-common.md >/dev/null
+$PY scripts/block_table.py "$@" --note "$NOTE" --truth data/truth.json --top 3 --reach $R/B-eval.json --pool A P S PP --out $R/blocks.md >/dev/null
+$PY scripts/block_table.py "$@" --note "$NOTE" --truth data/truth.json --reach $R/B-eval.json --pool A P S PP --out $R/blocks-all-pairs.md >/dev/null
+$PY scripts/block_table.py "$@" --note "$NOTE" --truth data/truth.json --top 3 --reach $R/B-eval.json --each PP+D PP D S P A --against B O --out $R/blocks-common.md >/dev/null
 $PY scripts/split_check.py "$@" >/dev/null
 echo "wrote $R/blocks.md, blocks-all-pairs.md, blocks-common.md, split_check.md"
