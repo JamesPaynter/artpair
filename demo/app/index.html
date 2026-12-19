@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArtPair</title>
+<!-- One self-contained page: no framework, no build step, no network. It reads data.js,
+     written by build_data.py from results/ and data/. Strings go in with textContent; the
+     report parts are obf.report.render output, which escapes every string itself. -->
+<style>
+:root{
+  --paper:#f3f0e8;--card:#fbfaf6;--ink:#17191e;--muted:#5d6068;--rule:#d8d1c3;
+  --dot:#c7bfae;--sent:#33415c;--exam:#d98a00;--exam-ink:#8a5300;--pick:#2b5bd7;
+  --ok:#11602b;--bad:#a3141c;--cap:96px;
+  --serif:"Iowan Old Style","Charter",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 var(--sans);overflow:hidden}
+button{font:inherit;cursor:pointer}
+.bar{height:56px;display:flex;align-items:center;gap:28px;padding:0 32px;border-bottom:1px solid var(--rule);background:var(--card)}
+.brand{font:600 20px/1 var(--serif);letter-spacing:.01em;display:flex;align-items:baseline;gap:12px}
+.brand small{font:13px var(--sans);color:var(--muted)}
+nav{display:flex;gap:4px}
+.tab{border:0;background:none;padding:8px 14px;border-radius:6px;color:var(--muted);font-weight:500}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.mode{margin-left:auto;font:12px var(--mono);color:var(--muted);border:1px solid var(--rule);padding:4px 8px;border-radius:4px}
+main{position:absolute;top:56px;left:0;right:0;bottom:0;padding:24px 32px 20px}
+.capture main{bottom:var(--cap)}
+.view,.screen{display:none;height:100%}
+.view.on,.screen.on{display:flex;gap:32px}
+.left{flex:1.55;min-width:0;display:flex;flex-direction:column}
+.right{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.kicker{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font:500 29px/1.2 var(--serif);margin:0 0 18px;max-width:30ch}
+h2{font:500 22px/1.25 var(--serif);margin:0 0 12px}
+label{font-weight:600;font-size:13px;display:block;margin-bottom:5px}
+textarea{width:100%;flex:1;min-height:150px;max-height:260px;resize:none;border:1px solid var(--rule);border-radius:6px;background:#fff;padding:12px 14px;font:14px/1.5 var(--serif);color:var(--ink)}
+textarea:focus,input:focus{outline:2px solid var(--sent);outline-offset:-1px}
+.go{display:flex;align-items:flex-end;gap:14px;margin-top:14px}
+.go input{width:150px;border:1px solid var(--rule);border-radius:6px;background:#fff;padding:10px 12px;font:14px var(--mono)}
+.search{border:0;background:var(--ink);color:#fff;font-weight:600;font-size:16px;padding:12px 22px;border-radius:6px}
+.search.down{transform:translateY(1px);background:#000;box-shadow:0 0 0 4px rgba(23,25,30,.15)}
+.sends{margin:12px 0 0;color:var(--muted)}
+.sends b{color:var(--ink);font-weight:600}
+.pick{display:flex;gap:16px;margin-top:10px;font-size:13px}
+.pick button{border:0;background:none;padding:0;color:var(--sent);text-decoration:underline}
+.msg{color:var(--bad);font-size:13px;margin-top:8px;min-height:1em}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.pile svg{display:block;width:100%;height:auto}
+.pile p{margin:10px 0 0;color:var(--muted);font-size:13px}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+.facts dt{color:var(--muted)}.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.big{font:500 64px/1 var(--mono);letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.status{color:var(--muted)}
+.wait{height:3px;background:var(--rule);border-radius:2px;overflow:hidden;margin:10px 0 0}
+.wait i{display:block;height:100%;width:22%;background:var(--sent);border-radius:2px}
+.replay{font:12px var(--mono);color:var(--muted);border-top:1px dashed var(--rule);padding-top:8px;margin-top:10px}
+.elist{flex:1;overflow:hidden;position:relative;margin:0;padding:0;list-style:none}
+.elist li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font:15px/1.4 var(--serif)}
+.elist li b{font:600 12px/20px var(--mono);color:var(--sent);min-width:30px}
+.strip{font-size:13px;color:var(--muted);margin:-6px 0 10px}
+.doc{flex:1;overflow:auto;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:4px 22px 22px}
+.toggle{border:1px solid var(--ink);background:var(--card);border-radius:6px;padding:10px 14px;font-weight:600;text-align:left}
+.toggle[aria-pressed=true]{background:var(--ink);color:#fff}
+.exam{display:none}.exam.on{display:block}
+.exam ul{list-style:none;margin:10px 0 0;padding:0}
+.exam li{padding:10px 12px;border-radius:6px;margin-bottom:8px;border:2px solid var(--rule);font-size:14px}
+.exam li.found{border-color:var(--ok)}.exam li.missed{border-color:var(--bad)}
+.exam li strong{display:block;font-size:17px;margin-top:2px}
+.exam li.found strong{color:var(--ok)}.exam li.missed strong{color:var(--bad)}
+.exam p{font-size:13px;color:var(--muted);margin:0}
+.exam a{color:inherit;font-weight:600}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:var(--card);padding:8px 14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.stat{font:500 56px/1 var(--serif);margin:4px 0}
+.stat small{font:16px var(--sans);color:var(--muted)}
+.sizes{width:100%;border-collapse:collapse;font-size:13px}
+.sizes td{padding:4px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.sizes td:first-child{width:118px;color:var(--muted)}
+.sizes .barcell{width:55%}
+.sizes .bar2{height:10px;background:var(--rule);border-radius:2px}.sizes .bar2 i{display:block;height:100%;background:var(--exam);border-radius:2px}
+.sizes tr.this td{color:var(--ink);font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font:11.5px var(--mono)}
+.chips span{border-left:3px solid var(--pick);padding:2px 6px;background:#fff}
+.verdict{list-style:none;margin:6px 0 0;padding:0}
+.verdict li{padding:6px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px}
+.verdict .no{color:var(--bad);font-weight:600}.verdict .yes{color:var(--ok);font-weight:600}
+.legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.src{font:11.5px var(--mono);color:var(--muted)}
+.results{flex-direction:column}
+.rtable{border-collapse:collapse;font-size:17px;max-width:980px;background:var(--card)}
+.rtable th,.rtable td{border-bottom:1px solid var(--rule);padding:11px 18px;text-align:left}
+.rtable th{font-weight:600;font-size:14px;color:var(--muted)}
+.rtable td.n{font:600 22px var(--serif);font-variant-numeric:tabular-nums}
+.note{border:1px solid var(--ink);padding:12px 16px;max-width:980px;font:17px/1.45 var(--serif);margin:18px 0 10px}
+.repo{font:600 18px var(--mono)}
+#caption{display:none;position:fixed;left:0;right:0;bottom:0;height:var(--cap);background:#111317;color:#fff;align-items:center;justify-content:center;text-align:center;padding:0 80px;font:600 26px/1.3 var(--sans);letter-spacing:.005em;text-wrap:balance}
+#caption.on{display:flex}
+#pointer{position:fixed;left:0;top:0;width:26px;height:26px;pointer-events:none;display:none;z-index:9}
+#pointer.on{display:block}
+#pointer .ring{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid var(--sent);opacity:0}
+.capture *{transition:none!important;animation:none!important;caret-color:transparent}
+#pile-split{flex:1;min-height:0;margin-top:4px}#pile-split svg{height:100%;width:auto;max-width:100%;display:block}
+.fill{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}.fill>div{flex:1;min-height:0}
+.fill svg{height:100%;width:auto;max-width:100%;margin:0 auto}
+.sizes td:last-child{padding-left:12px;text-align:right;white-space:nowrap}
+#v-results .kicker{margin-bottom:4px}.rtable{margin:6px 0 0}#v-results .left{flex:2.1}
+.steps-col{justify-content:flex-start}.steps{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.steps th,.steps td{text-align:right;padding:5px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.steps th{font-size:12px;color:var(--muted);font-weight:600}.steps td:first-child,.steps th:first-child{text-align:left}
+.steps tr.full td{font-weight:700}#steps p{margin:0;font-size:13px;color:var(--muted)}
+#res-facts{font-size:14px;gap:2px 16px}
+.exam p{font-size:12px;line-height:1.35}.exam li{padding:6px 10px;font-size:12.5px;line-height:1.35;margin-bottom:6px}
+.exam li strong{font-size:15px;margin-top:1px}
+#s-result .right{gap:10px}#s-result .panel{padding:12px 16px}#s-result .replay{margin-top:6px;padding-top:6px}
+.rtable{font-size:17px;width:100%}.rtable td.n{font-size:25px;white-space:nowrap}.rtable th{font-size:14px}
+.rtable th,.rtable td{padding:9px 14px}.note{font-size:17px;margin:14px 0 8px}.repo{font-size:19px;margin:8px 0 4px}
+#v-results .src{margin:0}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">ArtPair <small>prior-art pair search</small></div>
+  <nav>
+    <button class="tab" data-tab="search">Search</button>
+    <button class="tab" data-tab="split">Split the pile</button>
+    <button class="tab" data-tab="results">Results</button>
+  </nav>
+  <div class="mode" id="mode">replay</div>
+</header>
+<main>
+  <section class="view" id="v-search">
+    <div class="screen" id="s-start">
+      <div class="left">
+        <p class="kicker">Prior-art pair search</p>
+        <h1>Which two earlier patents would an examiner combine against this claim?</h1>
+        <label for="claim">Claim</label>
+        <textarea id="claim" spellcheck="false" placeholder="Paste one claim"></textarea>
+        <div class="go">
+          <div><label for="filed">Filed</label><input id="filed" placeholder="YYYY-MM-DD"></div>
+          <button class="search" id="go"></button>
+        </div>
+        <p class="sends" id="sends"></p>
+        <div class="pick" id="pick"></div>
+        <div class="msg" id="msg"></div>
+      </div>
+      <div class="right">
+        <div class="panel pile"><p class="kicker">The pile</p><div id="pile-start"></div><p id="pile-start-cap"></p></div>
+      </div>
+    </div>
+    <div class="screen" id="s-running">
+      <div class="left">
+        <p class="kicker">The claim, element by element</p>
+        <h2 id="run-title"></h2>
+        <ol class="elist" id="elist"></ol>
+      </div>
+      <div class="right">
+        <div class="panel">
+          <p class="kicker">One request</p>
+          <dl class="facts">
+            <dt>Patents sent</dt><dd id="r-patents"></dd>
+            <dt>Tokens sent</dt><dd id="r-tokens"></dd>
+          </dl>
+          <div class="big" id="clock">0:00</div>
+          <div class="status" id="r-status"></div>
+          <div class="wait"><i id="wait"></i></div>
+          <div class="replay" id="r-replay"></div>
+        </div>
+        <div class="panel pile fill"><div id="pile-run"></div></div>
+      </div>
+    </div>
+    <div class="screen" id="s-result">
+      <div class="left">
+        <h2 id="res-title"></h2>
+        <p class="strip" id="res-strip"></p>
+        <div class="doc" id="doc"></div>
+      </div>
+      <div class="right">
+        <div class="panel">
+          <p class="kicker">This search</p>
+          <dl class="facts" id="res-facts"></dl>
+          <div class="replay" id="res-replay"></div>
+        </div>
+        <button class="toggle" id="exam-btn" aria-pressed="false">Show the examiner's pair</button>
+        <div class="panel exam" id="exam"></div>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="v-split">
+    <div class="left">
+      <p class="kicker">What breaks when the pile is split</p>
+      <h2 id="split-title"></h2>
+      <div id="pile-split"></div>
+      <div class="legend" id="split-legend"></div>
+    </div>
+    <div class="right">
+      <div class="seg"><button data-stage="1" id="seg-pieces">Pieces</button><button data-stage="2" id="seg-retrieval">Retrieval</button></div>
+      <div class="panel" id="p-pieces"></div>
+      <div class="panel" id="p-retrieval"></div>
+    </div>
+  </section>
+  <section class="view" id="v-results">
+    <div class="left">
+      <p class="kicker" id="res-kicker"></p>
+      <h2 id="tbl-title"></h2>
+      <table class="rtable" id="rtable"></table>
+      <p class="note" id="note"></p>
+      <p class="repo">github.com/JamesPaynter/artpair</p>
+      <p class="src" id="res-src"></p>
+    </div>
+    <div class="right steps-col">
+      <div class="panel" id="steps"></div>
+    </div>
+  </section>
+</main>
+<div id="caption"></div>
+<div id="pointer"><svg viewBox="0 0 26 26" width="26" height="26"><path d="M3 2 L3 21 L8 16.5 L11.5 24 L14.5 22.6 L11 15.4 L18 15.4 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="ring"></div></div>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.ARTPAIR;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n).toLocaleString("en-US");
+const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const CAPTURE = new URLSearchParams(location.search).has("capture");
+const SVGNS = "http://www.w3.org/2000/svg";
+const REPORT_EXTRA = `
+.doc{font:14.5px/1.45 var(--serif,Georgia,serif);color:#17191e}
+h2{font-size:19px;border-bottom:1px solid #999;margin:14px 0 6px;font-weight:500}
+h3{font-size:17px;margin:20px 0 2px}
+.legend,.flags{color:#444;font-size:13px;margin:4px 0}
+ul{margin:4px 0 8px;padding-left:20px}
+table{font-size:13px}th,td{padding:5px 7px}
+a{color:inherit}a.exam{background:#fde7b5;outline:2px solid #d98a00;border-radius:2px;text-decoration:none}`;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function facts(dl, rows) {
+  dl.replaceChildren();
+  for (const [k, v] of rows) { dl.append(el("dt", k), el("dd", v)); }
+}
+
+/* The pile: one square per patent, 40 to a row, in patent-number order, so each row is one
+   piece of 40. gap 0 draws one block; a gap cuts it into pieces. */
+function pile(host, opts) {
+  const order = D.split.order, per = D.split.piece, size = opts.size, gap = opts.gap;
+  const rows = Math.ceil(order.length / per), labelW = opts.labels ? 30 : 0, tagW = opts.tags ? 120 : 0;
+  const w = labelW + per * size + tagW, h = rows * size + (rows - 1) * gap;
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const rects = new Map(), outlines = new Map();
+  for (let r = 0; r < rows; r++) {
+    const y = r * (size + gap);
+    if (opts.labels) {
+      const t = document.createElementNS(SVGNS, "text");
+      t.setAttribute("x", labelW - 8); t.setAttribute("y", y + size - 1.5);
+      t.setAttribute("text-anchor", "end"); t.setAttribute("font-size", size); t.setAttribute("fill", "#8a8577");
+      t.setAttribute("font-family", "Menlo, monospace"); t.textContent = String(r + 1);
+      svg.append(t);
+    }
+    const box = document.createElementNS(SVGNS, "rect");
+    box.setAttribute("x", labelW - 2); box.setAttribute("y", y - 2);
+    box.setAttribute("width", per * size + 3); box.setAttribute("height", size + 3);
+    box.setAttribute("fill", "none"); box.setAttribute("stroke", "none"); box.setAttribute("rx", 2);
+    svg.append(box); outlines.set(r, box);
+  }
+  order.forEach((pn, i) => {
+    const r = Math.floor(i / per), c = i % per;
+    const q = document.createElementNS(SVGNS, "rect");
+    q.setAttribute("x", labelW + c * size); q.setAttribute("y", r * (size + gap));
+    q.setAttribute("width", size - 1.5); q.setAttribute("height", size - 1.5); q.setAttribute("rx", 1);
+    q.setAttribute("fill", opts.fill || "var(--dot)");
+    svg.append(q); rects.set(pn, q);
+  });
+  host.replaceChildren(svg);
+  return { svg, rects, outlines, size, gap, labelW, per };
+}
+
+function tag(p, pn, text, color) {
+  const i = D.split.order.indexOf(pn), r = Math.floor(i / p.per);
+  const t = document.createElementNS(SVGNS, "text");
+  t.setAttribute("x", p.labelW + p.per * p.size + 8); t.setAttribute("y", r * (p.size + p.gap) + p.size - 1.5);
+  t.setAttribute("font-size", p.size * 1.05); t.setAttribute("fill", color); t.setAttribute("font-weight", "600");
+  t.setAttribute("font-family", "Menlo, monospace"); t.textContent = text;
+  p.svg.append(t);
+  return t;
+}
+
+/* ---------- state ---------- */
+const S = { tab: null, which: null, screen: null, filled: null, pressed: null, run: -1, scroll: -1,
+            examiner: null, stage: null, caption: null, pointer: null };
+let piles = {}, splitTags = [], shadow = null;
+
+function current() { return S.which === "own" && D.own ? D.own : D.main; }
+
+const App = {
+  tab(name) {
+    if (S.tab === name) return;
+    S.tab = name;
+    for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab === name));
+    for (const v of document.querySelectorAll(".view")) v.classList.toggle("on", v.id === `v-${name}`);
+  },
+  load(which) {
+    if (S.which === which) return;
+    S.which = which;
+    const c = current();
+    $("sends").replaceChildren("Sends the claim and all ", el("b", `${fmt(c.n_patents)} patents`),
+      " in one request: ", el("b", `${fmt(c.input_tokens)} input tokens`), `, as billed on ${D.run.day.replace(" ", "\u00a0")}.`);
+    $("go").textContent = `Search ${fmt(c.n_patents)} patents`;
+    $("run-title").textContent = c.title;
+    $("r-patents").textContent = fmt(c.n_patents);
+    $("r-tokens").textContent = `${fmt(c.input_tokens)} (billed)`;
+    $("r-replay").textContent = c.label;
+    $("res-replay").textContent = $("r-replay").textContent;
+    const list = $("elist"); list.replaceChildren();
+    c.elements.forEach((e, i) => {
+      const m = /^([A-Za-z]?\d+[a-z]?):\s*(.*)$/s.exec(e);
+      const li = el("li"); li.append(el("b", m ? m[1] : `E${i + 1}`), el("span", m ? m[2] : e));
+      li.style.display = "none"; list.append(li);
+    });
+    $("res-title").textContent = c.title;
+    $("res-strip").textContent = [c.publication, `claim 1`, `filed ${c.filing_date}`, c.app_id && c.publication ? `application ${c.app_id}` : ""].filter(Boolean).join(" · ");
+    facts($("res-facts"), [["Searched", `${fmt(c.n_patents)} patents in one request`],
+      ["Tokens in", `${fmt(c.input_tokens)}, as billed`], ["Time", `${Math.round(c.seconds)} s (${c.real_time})`],
+      ["Cost", `US$${c.cost_usd.toFixed(3)}`], ["Model", c.model]]);
+    renderReport(c);
+    S.filled = S.screen = S.examiner = null; S.run = S.scroll = -1;
+  },
+  fill(on) {
+    if (S.filled === on) return;
+    S.filled = on;
+    const c = current();
+    $("claim").value = on ? c.claim : "";
+    $("filed").value = on ? c.filing_date : "";
+  },
+  press(on) {
+    if (S.pressed === on) return;
+    S.pressed = on; $("go").classList.toggle("down", on);
+  },
+  screen(name) {
+    if (S.screen === name) return;
+    S.screen = name;
+    for (const s of document.querySelectorAll(".screen")) s.classList.toggle("on", s.id === `s-${name}`);
+  },
+  /* Real seconds of the archived run shown on the clock; elements appear as it runs. */
+  run(seconds) {
+    const c = current(), s = Math.max(0, Math.min(seconds, c.seconds));
+    const key = Math.floor(s * 4);
+    if (S.run === key) return;
+    S.run = key;
+    const done = s >= c.seconds;
+    $("clock").textContent = done ? c.real_time : clockText(s);
+    $("r-status").textContent = done ? "Answer received. Checking each quote against the patent text." : "Waiting for the answer";
+    const shown = Math.min(c.elements.length, Math.ceil((s / (c.seconds * 0.9)) * c.elements.length));
+    const items = $("elist").children;
+    for (let i = 0; i < items.length; i++) items[i].style.display = i < shown ? "" : "none";
+    $("elist").scrollTop = $("elist").scrollHeight;
+    $("wait").style.width = done ? "100%" : "22%";
+    $("wait").style.marginLeft = done ? "0" : `${((s * 7) % 100) * 0.78}%`;
+  },
+  scroll(px) {
+    const y = Math.round(px);
+    if (S.scroll === y) return;
+    S.scroll = y; $("doc").scrollTop = y;
+  },
+  examiner(on) {
+    if (S.examiner === on) return;
+    S.examiner = on;
+    $("exam-btn").setAttribute("aria-pressed", String(on));
+    $("exam-btn").textContent = on ? "✓ Showing the examiner's pair" : "Show the examiner's pair";
+    $("exam").classList.toggle("on", on);
+    const truth = new Set(current().truth.map((pn) => `US${pn}`));
+    if (shadow) for (const a of shadow.querySelectorAll("a")) a.classList.toggle("exam", on && truth.has(a.textContent));
+  },
+  stage(n) {
+    if (S.stage === n) return;
+    S.stage = n;
+    const p = piles.split, m = D.main, sent = new Set(D.retrieval.sent.map((x) => x.pn));
+    for (const [pn, q] of p.rects) {
+      const isExam = m.truth.includes(pn), isSent = sent.has(pn);
+      q.setAttribute("fill", n >= 1 && isExam ? "var(--exam)" : n >= 2 && isSent ? "var(--pick)" : "var(--dot)");
+    }
+    for (const [r, box] of p.outlines) box.setAttribute("stroke", "none");
+    if (n >= 1) for (const pn of m.truth) {
+      const r = Math.floor(D.split.order.indexOf(pn) / p.per);
+      p.outlines.get(r).setAttribute("stroke", "var(--exam)"); p.outlines.get(r).setAttribute("stroke-width", "1.5");
+    }
+    splitTags.forEach((t) => t.setAttribute("visibility", n >= 1 ? "visible" : "hidden"));
+    $("p-pieces").style.display = n === 2 ? "none" : "";
+    $("p-pieces").style.visibility = n >= 1 ? "visible" : "hidden";
+    $("p-retrieval").style.display = n === 2 ? "" : "none";
+    $("seg-pieces").setAttribute("aria-pressed", String(n <= 1));
+    $("seg-retrieval").setAttribute("aria-pressed", String(n === 2));
+    $("split-legend").querySelector(".lg-pick").style.visibility = n >= 2 ? "visible" : "hidden";
+  },
+  caption(text) {
+    if (S.caption === text) return;
+    S.caption = text;
+    $("caption").textContent = text || "";
+    $("caption").classList.toggle("on", Boolean(text));
+  },
+  pointer(x, y, click) {
+    const key = x === null ? "off" : `${Math.round(x)},${Math.round(y)},${click.toFixed(2)}`;
+    if (S.pointer === key) return;
+    S.pointer = key;
+    const p = $("pointer");
+    p.classList.toggle("on", x !== null);
+    if (x === null) return;
+    p.style.transform = `translate(${x - 3}px, ${y - 2}px)`;
+    const ring = p.querySelector(".ring");
+    ring.style.opacity = click > 0 && click < 1 ? String(1 - click) : "0";
+    ring.style.transform = `scale(${0.6 + click * 1.4})`;
+  },
+  /* Centre of a named control, for the video's pointer. */
+  anchor(name) {
+    const sel = { claim: "#claim", go: "#go", exam: "#exam-btn", retrieval: "#seg-retrieval",
+                  search: '[data-tab="search"]', split: '[data-tab="split"]', results: '[data-tab="results"]' }[name];
+    const r = document.querySelector(sel).getBoundingClientRect();
+    return { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height / 2 };
+  },
+  /* Scroll offset that brings the end of pair 1's table to the bottom of the report pane. */
+  pairEnd() {
+    const pair = shadow && shadow.querySelector("section.pair");
+    if (!pair) return 0;
+    const doc = $("doc"), box = doc.getBoundingClientRect(), r = pair.getBoundingClientRect();
+    return Math.max(0, r.bottom - box.top + doc.scrollTop - doc.clientHeight + 16);
+  },
+};
+
+function renderReport(c) {
+  const host = $("doc");
+  if (!host.shadowRoot) host.attachShadow({ mode: "open" });
+  shadow = host.shadowRoot;
+  // report parts come from obf.report.render, which escapes every string it is given
+  shadow.innerHTML = `<style>${D.report_style}${REPORT_EXTRA}</style><div class="doc">${c.report.pairs}</div>`;
+  const exam = $("exam");
+  exam.innerHTML = c.report.truth || "";
+  const h2 = exam.querySelector("h2");
+  if (h2) { const k = el("p", "The examiner's pair", "kicker"); h2.replaceWith(k); }
+  for (const li of exam.querySelectorAll("li")) {
+    const s = li.querySelector("strong");
+    li.classList.add(s && s.textContent.startsWith("not proposed") ? "missed" : "found");
+  }
+  $("exam-btn").style.display = c.truth.length ? "" : "none";
+}
+
+/* ---------- static views ---------- */
+function buildSplit() {
+  const m = D.main, row = D.split.rows.find((r) => r.size === D.split.piece);
+  const whole = D.split.rows.find((r) => r.pieces === 1);
+  $("split-title").textContent = `The same ${fmt(D.split.order.length)} patents, cut into ${row.pieces} pieces of ${D.split.piece}`;
+  piles.split = pile($("pile-split"), { size: 12, gap: 3.6, labels: true, tags: true });
+  splitTags = m.truth.map((pn) => tag(piles.split, pn, `US${pn}`, "var(--exam-ink)"));
+  const lg = $("split-legend");
+  const item = (color, text, cls) => { const s = el("span", null, cls); const i = el("i"); i.style.background = color; s.append(i, text); return s; };
+  lg.append(item("var(--dot)", "one patent"), item("var(--exam)", `the examiner's two references for ${m.app_id}`),
+    item("var(--pick)", `the ${D.retrieval.sent.length} that retrieval sent for the same claim`, "lg-pick"));
+  const pieces = $("p-pieces");
+  pieces.append(el("p", `Pieces of ${D.split.piece}`, "kicker"));
+  const stat = el("div", null, "stat"); stat.append(`${row.together} of ${row.pairs}`); pieces.append(stat);
+  pieces.append(el("p", `test applications where both of the examiner's references fall in the same piece`));
+  const t = el("table", null, "sizes");
+  for (const r of D.split.rows) {
+    const tr = el("tr", null, r.size === D.split.piece ? "this" : "");
+    const bar = el("div", null, "bar2"); const fill = el("i"); fill.style.width = `${(100 * r.together) / r.pairs}%`; bar.append(fill);
+    const cell = el("td", null, "barcell"); cell.append(bar);
+    tr.append(el("td", r.pieces === 1 ? `whole pile` : `pieces of ${fmt(r.size)}`), cell, el("td", `${r.together} of ${r.pairs}`));
+    t.append(tr);
+  }
+  pieces.append(t, el("p", "results/2026-12-19/split_check.md", "src"));
+  const ret = $("p-retrieval"), b = D.retrieval;
+  ret.append(el("p", `Retrieval for ${m.app_id}`, "kicker"));
+  ret.append(el("p", `The ${b.sent.length} patents most like this claim, out of ${fmt(b.corpus)}:`));
+  const chips = el("div", null, "chips");
+  for (const x of b.sent) { const s = el("span", x.pn); s.title = x.title; chips.append(s); }
+  ret.append(chips);
+  const v = el("ul", null, "verdict");
+  for (const pn of m.truth) {
+    const li = el("li"); const ok = b.truth_sent.includes(pn);
+    li.append(el("span", `US${pn}, examiner's reference`), el("span", ok ? "in the 40" : `not in the ${b.sent.length}`, ok ? "yes" : "no"));
+    v.append(li);
+  }
+  ret.append(v, el("p", `${D.run.folder}/B-eval.json`, "src"));
+}
+
+function buildResults() {
+  const A = D.arms.A, B = D.arms.B;
+  $("res-kicker").textContent = `The ${D.run.day} run`;
+  $("tbl-title").textContent = `${A.applications} test applications, each searched both ways`;
+  const t = $("rtable");
+  const head = el("tr"); head.append(el("th", ""), el("th", "Whole pile, one request"), el("th", `Top ${D.retrieval.sent.length} by retrieval`));
+  t.append(head);
+  const of = (k, arm) => `${arm[k]} of ${arm.applications}`;
+  const rows = [
+    ["Proposed one of the examiner's two references in its top three", of("single", A), of("single", B)],
+    ["Proposed the examiner's exact pair", of("pair", A), of("pair", B)],
+    ["Both of the examiner's references were in what was sent", of("both_sent", A), of("both_sent", B)],
+    ["Cost per application", `US$${A.cost_per_app.toFixed(3)}`, `US$${B.cost_per_app.toFixed(3)}`],
+  ];
+  for (const r of rows) { const tr = el("tr"); tr.append(el("td", r[0]), el("td", r[1], "n"), el("td", r[2], "n")); t.append(tr); }
+  $("note").textContent = D.note;
+  $("res-src").textContent = `${D.run.folder}/A-eval.json and B-eval.json`;
+  buildSteps();
+}
+
+/* Size steps: one request with more and more patents, billed tokens and time per call. */
+function buildSteps() {
+  const z = D.size_steps, box = $("steps");
+  if (!z || !z.rows.length) { box.parentElement.style.display = "none"; return; }
+  box.append(el("p", `One request, more patents: ${z.day}`, "kicker"));
+  box.append(el("p", `Full patent descriptions, application ${z.app}, one call per row.`));
+  const t = el("table", null, "steps"), head = el("tr");
+  head.append(el("th", "Patents"), el("th", "Billed input tokens"), el("th", "Time"));
+  t.append(head);
+  const most = Math.max(...z.rows.map((r) => r.patents));
+  for (const r of z.rows) {
+    const tr = el("tr", null, r.patents === most ? "full" : "");
+    tr.append(el("td", fmt(r.patents)), el("td", fmt(r.billed)), el("td", clockText(r.seconds)));
+    t.append(tr);
+  }
+  box.append(t, el("p", z.source, "src"));
+}
+
+function buildStart() {
+  piles.start = pile($("pile-start"), { size: 8, gap: 0 });
+  $("pile-start-cap").textContent = `${fmt(D.split.order.length)} US patents, one square each, all sent in one request`;
+  piles.run = pile($("pile-run"), { size: 6, gap: 0, fill: "var(--sent)" });
+  const pick = $("pick");
+  const add = (label, which) => { const b = el("button", label); b.onclick = () => { App.load(which); App.fill(true); }; pick.append(b); };
+  add(`Use application ${D.main.app_id} (archived run)`, "main");
+  if (D.own) add("Use the claim from outside the test set (archived run)", "own");
+}
+
+/* ---------- interactive replay (not used by the video, which drives App directly) ---------- */
+const REPLAY_S = 20;
+let raf = 0;
+function startReplay() {
+  const c = current();
+  if ($("claim").value.trim() !== c.claim.trim()) {
+    const match = D.own && $("claim").value.trim() === D.own.claim.trim() ? "own" : $("claim").value.trim() === D.main.claim.trim() ? "main" : null;
+    if (!match) { $("msg").textContent = "This page replays archived runs only. For a new claim run: python -m obf.search --claims FILE --filed YYYY-MM-DD"; return; }
+    App.load(match); App.fill(true);
+  }
+  $("msg").textContent = "";
+  App.screen("running");
+  const t0 = performance.now(), rate = current().seconds / REPLAY_S;
+  const step = (now) => {
+    const s = ((now - t0) / 1000) * rate;
+    App.run(s);
+    if (s < current().seconds + rate * 1.5) raf = requestAnimationFrame(step);
+    else { App.screen("result"); App.scroll(0); }
+  };
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+}
+
+function wire() {
+  for (const b of document.querySelectorAll(".tab")) b.onclick = () => App.tab(b.dataset.tab);
+  $("go").onclick = startReplay;
+  $("exam-btn").onclick = () => App.examiner(!S.examiner);
+  $("seg-pieces").onclick = () => App.stage(1);
+  $("seg-retrieval").onclick = () => App.stage(2);
+  $("claim").oninput = () => { S.filled = null; };
+}
+
+buildStart(); buildSplit(); buildResults();
+if (CAPTURE) document.documentElement.classList.add("capture");
+App.tab("search"); App.load("main"); App.screen("start"); App.fill(false); App.examiner(false); App.stage(CAPTURE ? 0 : 1); App.run(0);
+wire();
+window.App = App;
+</script>
+</body>
+</html>
