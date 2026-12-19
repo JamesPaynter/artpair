@@ -136,6 +136,17 @@ While a file is missing it prints `Not there yet: ...` and exits with code 1, wr
 
 **Interim at fab577d (`results/2026-12-19/interim.md`, drafting only): consistent.** Its per-application rows sum to its totals: 15 kept, 10 fully verified, 184,770 output tokens. The token counts give $0.784 at list prices, as stated. Its 16 Dec rows match `results/2026-12-16/`: on the same nine applications A hit 2 (13091343, 13330607) and B hit 3 (13027304, 13091343, 13640180), and A's stage 1 verified 7 of 17. Line 118's "randomly chosen" became "added as fill" in 6a43eb8, so round 1 has nothing open.
 
+**`results/2026-12-19/coverage.md` (1f566e2): consistent, and one point for the README.** Every derived figure follows from its own rows. B: 443 elements less 98 not disclosed leaves 345, which matches its 345 quotes given. 345/64 = 5.39 and 443/64 = 6.92 per pair, 345/443 = 0.78, and 20/64 = 0.3125. O: 168 less 41 leaves 127, and 127/25 = 5.08, 168/25 = 6.72, 127/168 = 0.76 and 5/25 = 0.20. Stage 1 B's verified_rate of 0.8594 is 55/64, and single_hit@3 of 0.24 is the "6 of 25" it states.
+
+**For lane 4, before any sentence about stage 2:** B's verified_rate goes from 55/64 (86%) at stage 1 to 20/64 (31%) at stage 2, by `coverage.md`'s own counts. That is not stage 2 quoting worse. The two measure different things:
+
+- Stage 1 "verified" means every quote the model chose was found. The model chose which elements to map, and it maps every one, disclosed or not.
+- Stage 2 "verified" means every element of the claim was disclosed and quoted exactly. An element the model honestly marks "not disclosed" fails the pair. This is the stage 1 rule applied strictly. `requote.md` says so in its header.
+- Stage 2's own quotes are accurate: 319 of 345 given (92%) verify for B, and 111 of 127 (87%) for O.
+- The ceiling: the examiner's own pair passes the strict test for 5 of 25 applications (0.20). So 20/64 for B is not low on this checker.
+
+Suggested README wording: "Stage 2 re-reads only the two patents of each pair in full. It found an exact quote for 92% of the elements it said were disclosed (319 of 345). By its stricter rule, every claim element disclosed and quoted, 20 of B's 64 pairs pass. The examiner's own pairs pass for 5 of 25 (`results/2026-12-19/coverage.md`)."
+
 **Round 2b:** when the eval numbers go in. I run `scripts/compare_runs.py` on them first and check the README's "same 40" claim (line 33). For the size-step table: in `results/2026-12-19/size_steps.md` the 1,199 row estimates 3,841,435 tokens, while `data/corpus_deep.json` says 3,837,012. Both are right: the first is the whole request (corpus plus application and task), the second the corpus alone. Say which one a sentence quotes.
 
 Sources used in round 1, for reuse:
