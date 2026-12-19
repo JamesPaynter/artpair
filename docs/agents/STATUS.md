@@ -4,6 +4,12 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 **Talking through the repo is the default.** Each lane keeps its own `docs/agents/status/laneN.md` with three lines: done, doing now, blocked on. Update it in the same push as your work. Never edit another lane's status file or this one; ask in your own file instead.
 
+## The score (James, about 16:05)
+
+**The only score is pairs that block the claim:** of the pairs an arm returns, how many have every claim element covered by a quote from one of the two patents that checks out against the patent text (stage 2, `obf.requote`). Matching the examiner's own patents is dropped as a score everywhere: README, post, video, tables. One sentence in the method may say the examiner-match score was the original plan and why it was replaced; no examiner-match numbers in headlines.
+
+So far (`results/2026-12-19/coverage.md`): retriever then Savant on 40 patents, 20 of 64 pairs block (31%); the examiner's own pairs, 5 of 25 (20%). Savant reading all 1,199 (ranked-list and pairs-only versions): being checked as they land, first numbers about 16:22. Codex (lane 6): its pairs go through the same stage 2 check.
+
 ## Clock and design
 
 - **Design change, agreed by James with lane 1 at 15:46** (`status/lane1.md`, 07ec6ea). The 4M window is used as the *search step*; a short request maps and quotes. Arms and their files (all in Colab `runs/eval/`, synced to James's Drive):
@@ -25,7 +31,7 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:57) |
+| Lane | Status (as of 16:08) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
