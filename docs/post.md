@@ -1,6 +1,6 @@
 # Post and entry form
 
-Numbers here: 1,199 patents, `data/corpus.jsonl.gz`. 3.84M tokens: each pairs-only request was billed 3,836,565 to 3,839,951 input tokens (`usage.input_tokens` in `results/2026-12-19/PP-eval.json`). The score is pairs that block the claim: every claim element covered by a quote that checks out against the patent text. The post makes no comparison between routes: the whole-corpus routes ran on too few applications to tell them apart from the embedding search (`results/2026-12-19/blocks.md`); the README gives the numbers with their counts.
+Numbers here: 1,199 patents, `data/corpus.jsonl.gz`. 3.84M tokens: over the 25 claims each pairs-only request was billed 3,837,433 input tokens on average (`results/2026-12-19/blocking.md`, "Time and tokens per claim"). The score is pairs that block the claim: every claim element covered by a quote that checks out against the patent text. The post makes no comparison between routes: on the like-for-like count the pairs-only route and the embedding search are level (`results/2026-12-19/blocking.md`); the README gives the numbers with their counts.
 
 ## X post
 
