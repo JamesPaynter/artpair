@@ -62,6 +62,17 @@ The table below covers the first three pairs per claim for all 25 claims. Every 
 
 Savant returns up to 30 pairs per claim. When the first 10 pairs are verified instead of the first 3, 54 of 178 pairs are blocking, and they cover 14 claims.
 
+### Agreement with the examiners
+
+The verification step shows that a pair blocks the claim. It does not rank blocking pairs by quality. As an external indication of quality, the table shows how many of each method's blocking pairs contain one of the two patents that the examiner cited for the same claim.
+
+| Method | Blocking pairs | Contain a patent cited by the examiner |
+| --- | --- | --- |
+| Savant 1.4 reads all 1,199 patents, first 3 pairs | 22 | 6 (27%) |
+| GPT Astra 6.3 at maximum effort (Codex), first 3 pairs | 36 | 7 (19%) |
+| Embedding search selects 40 patents, first 3 pairs | 20 | 3 (15%) |
+| Savant 1.4 reads all 1,199 patents, first 10 pairs | 54 | 17 (31%) |
+
 ### Effect of splitting the corpus
 
 We examined those 54 blocking pairs to determine whether a method without the full corpus in context could have found them.
@@ -86,6 +97,13 @@ A single Savant request finds verified blocking pairs for about five cents and 3
 An agent that searches the corpus step by step, GPT Astra 6.3 at maximum effort, covers more claims (18 of 25 against 12). It does so at about 80 times the cost and 2.5 times the time per claim, and it needs an agent loop of about 47 commands where Savant needs one request.
 
 A claim can be decomposed into elements, and each element can be searched for separately. That is why iterative search performs well on this task, and it marks the limit of what the large context window contributes here: lower cost, lower latency and a simpler system, with every reported pair verified by exact quotation.
+
+## Future work
+
+- A corpus with one known answer per claim. In the current corpus many different pairs can block the same claim, so the methods are compared by how many verified pairs they find. A stricter benchmark would prune the corpus: remove every patent that appears in a verified blocking pair other than the examiner's, so that the pair cited by the examiner is the only known answer for each claim. Each method would then be scored on whether it returns that pair.
+- Savant at reasoning effort "max", for a like-for-like comparison with GPT Astra 6.3.
+- An independent grader, a second model or a patent professional, to assess whether each quotation discloses its claim element.
+- A stronger retrieval baseline, for example an index built from model-written summaries of each patent.
 
 ## Usage
 
