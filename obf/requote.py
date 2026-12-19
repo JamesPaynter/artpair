@@ -291,6 +291,16 @@ def estimate_cost(tokens: list[int]) -> str:
     )
 
 
+def arm(data: dict, condition: str | None, source: Path) -> str:
+    """The file's arm, or --condition for a hand-made file that names none. They must agree."""
+    named = data.get("condition")
+    if condition and named and named != condition:
+        raise SystemExit(f"{source} is arm {named}, not {condition}")
+    if (named or condition) not in ("A", "B"):
+        raise SystemExit(f"{source} names no arm. Pass --condition A or B.")
+    return named or condition
+
+
 def jobs_for(data: dict, top: int, shard: tuple[int, int]) -> list[tuple[dict, dict]]:
     """(record, combination) pairs to send: every n-th of them for shard i/n."""
     jobs = [
@@ -335,9 +345,7 @@ def run(
         require("SUBQ_API_KEY")
     source = source or OUT / f"{condition}-{split}.json"
     data, patents, descriptions = load(source, desc)
-    if condition and data["condition"] != condition:
-        raise SystemExit(f"{source} is arm {data['condition']}, not {condition}")
-    condition = data["condition"]
+    condition = arm(data, condition, source)
     jobs = jobs_for(data, top, shard)
     needed = {pn for _, c in jobs for pn in (c["ref_a"], c["ref_b"])}
     missing = sorted(needed - (descriptions.keys() & patents.keys()))

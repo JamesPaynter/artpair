@@ -287,7 +287,16 @@ class Requote(unittest.TestCase):
         self.assertTrue(Path("runs/eval/A-tune.requote.json").exists())
 
     def test_interim_file_replays_in_the_final_run(self) -> None:
-        interim = {**STAGE1, "condition": "A", "apps": STAGE1["apps"][:1]}
+        interim = {**STAGE1, "apps": STAGE1["apps"][:1]}  # hand-made: no "condition" key
+        with self.assertRaises(SystemExit):
+            requote.run(source=Path("runs/eval/A-interim.json"), dry_run=True)  # not written yet
+        Path("runs/eval/A-interim.json").write_text(json.dumps(interim))
+        with redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+            requote.run(source=Path("runs/eval/A-interim.json"), dry_run=True)  # no arm named
+        with redirect_stdout(io.StringIO()) as out:  # --condition names it
+            requote.run(condition="A", source=Path("runs/eval/A-interim.json"), dry_run=True)
+        self.assertIn("2 calls, ~", out.getvalue())
+        interim["condition"] = "A"
         Path("runs/eval/A-interim.json").write_text(json.dumps(interim))
         api = FakeSubQ()
         with fake_api(api) as network, redirect_stdout(io.StringIO()):
