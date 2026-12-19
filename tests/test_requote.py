@@ -328,6 +328,22 @@ class Requote(unittest.TestCase):
         self.assertEqual(rows["Claim elements disclosed (returned calls)"], "5/6 (83%)")
         self.assertEqual(rows["Stage 2 quotes that verify"], "4/5 (80%)")
 
+    def test_other_arm_labels_keep_their_own_archive(self) -> None:
+        data = {**STAGE1, "condition": "P", "apps": STAGE1["apps"][:1]}
+        Path("runs/eval/P-tune.json").write_text(json.dumps(data))
+        with fake_api(FakeSubQ()), redirect_stdout(io.StringIO()):
+            result = requote.run("tune", "P")
+        runs = {
+            c["run_v2"].split("/")[2].rsplit("-", 1)[0]
+            for c in result["apps"][0]["combinations"]
+            if "run_v2" in c
+        }
+        self.assertEqual(runs, {"Q-P-14282150-r1", "Q-P-14282150-r2"})
+        self.assertTrue(Path("runs/eval/P-tune.requote.json").exists())
+        for bad in ("p", "A-B", "TOOLONGLABEL"):
+            with self.assertRaises(SystemExit):
+                requote.arm({"condition": bad}, None, Path("x.json"))
+
     def test_select(self) -> None:
         combos = [combo(1, "1", "2", True), combo(2, "1", "3", True), combo(3, "2", "3", True)]
         combos[0]["in_context"] = False

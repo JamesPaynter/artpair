@@ -24,6 +24,7 @@ import hashlib
 import html
 import json
 import logging
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -291,14 +292,20 @@ def estimate_cost(tokens: list[int]) -> str:
     )
 
 
+# An arm label, used in archive folder names (runs/savant/Q-<arm>-<app>-r<rank>-<hash>), so
+# each arm's stage 2 calls stay apart: A, B, O, P, PP, S, C, D.
+ARM = re.compile(r"[A-Z][A-Z0-9]{0,7}")
+
+
 def arm(data: dict, condition: str | None, source: Path) -> str:
     """The file's arm, or --condition for a hand-made file that names none. They must agree."""
     named = data.get("condition")
     if condition and named and named != condition:
         raise SystemExit(f"{source} is arm {named}, not {condition}")
-    if (named or condition) not in ("A", "B"):
-        raise SystemExit(f"{source} names no arm. Pass --condition A or B.")
-    return named or condition
+    label = named or condition
+    if not label or not ARM.fullmatch(label):
+        raise SystemExit(f"{source} names no arm. Pass --condition, a short label such as A or P.")
+    return label
 
 
 def jobs_for(data: dict, top: int, shard: tuple[int, int]) -> list[tuple[dict, dict]]:
@@ -430,7 +437,7 @@ def main(argv: list[str] | None = None) -> None:
         prog="python -m obf.requote", description=__doc__.splitlines()[0]
     )
     parser.add_argument("--split", choices=SPLITS)
-    parser.add_argument("--condition", choices=("A", "B"))
+    parser.add_argument("--condition", help="arm label: A, B, or another short label such as P")
     parser.add_argument(
         "--from", dest="source", type=Path, help="stage 1 file to use instead of the default"
     )
