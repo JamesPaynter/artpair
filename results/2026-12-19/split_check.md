@@ -16,7 +16,7 @@ Stage 2 files:
 - P: Savant's ranked list: `results/2026-12-19/P-pairs.requote.json`
 - S: Savant's 40: `results/2026-12-19/S-pairs.requote.json`
 - PP: Savant pairs only: `results/2026-12-19/PP-pairs.requote.json`
-- D: Codex agent (12): `results/2026-12-19/D-eval.requote.json`
+- D: Codex agent: `results/2026-12-19/D-eval.requote.json`
 
 ### A: one-shot (12)
 
@@ -90,7 +90,7 @@ Stage 2 files:
 | 600 | 2 | 34/54 (63%) | 11/14 (79%) |
 | 1,199 | 1 | 54/54 (100%) | 14/14 (100%) |
 
-### D: Codex agent (12)
+### D: Codex agent
 
 17 blocking pairs across 9 applications.
 

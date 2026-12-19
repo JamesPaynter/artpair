@@ -8,7 +8,7 @@ All checked pairs of each application.
 
 A pair blocks the claim when stage 2 (`obf.requote`) gave every claim element an exact quote, verified against the patent text, from one of the pair's two patents. A pair whose stage 2 call failed cannot block. Each arm ran once at temperature 1. Counting rules: an application in the file with no pair to check stays in and has no blocking pair. A pair whose stage 2 call failed counts as checked and not blocking. Lane 1's `results/2026-12-19/blocking.md` leaves failed stage 2 calls out and leaves the one-shot arm's application with no pair out, so its pairs checked are lower by the number of failed calls and its one-shot row covers 11 applications; the blocking pairs, and the applications with one, are the same.
 
-| Metric | A: one-shot (12) | B: retriever's 40 | O: examiner's pair | P: Savant's ranked list | S: Savant's 40 | PP: Savant pairs only | D: Codex agent (12) |
+| Metric | A: one-shot (12) | B: retriever's 40 | O: examiner's pair | P: Savant's ranked list | S: Savant's 40 | PP: Savant pairs only | D: Codex agent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Applications | 12 | 25 | 25 | 5 | 5 | 25 | 12 |
 | Applications with no pair to check | 1 | 1 | 0 | 0 | 0 | 4 | 0 |
@@ -32,14 +32,14 @@ For each blocking pair, how many of its two patents were among the 40 the embedd
 | P: Savant's ranked list | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
 | S: Savant's 40 | 1 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |
 | PP: Savant pairs only | 54 | 11/54 (20%) | 24/54 (44%) | 19/54 (35%) | 43/54 (80%) |
-| D: Codex agent (12) | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
+| D: Codex agent | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
 | A + P + S + PP together, distinct pairs | 63 | 11/63 (17%) | 25/63 (40%) | 27/63 (43%) | 52/63 (83%) |
 
 ## Per application
 
 `k/m block`: k of the m pairs stage 2 checked block the claim.
 
-| Application | A: one-shot (12) | B: retriever's 40 | O: examiner's pair | P: Savant's ranked list | S: Savant's 40 | PP: Savant pairs only | D: Codex agent (12) |
+| Application | A: one-shot (12) | B: retriever's 40 | O: examiner's pair | P: Savant's ranked list | S: Savant's 40 | PP: Savant pairs only | D: Codex agent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 13027304 | 2/3 block | 3/3 block | 1/1 block | 1/3 block, 1 failed | 1/3 block | 4/7 block | 2/3 block |
 | 13091343 | 0/3 block | 0/1 block | 0/1 block | 0/3 block | 0/1 block | 1/3 block | 2/3 block |

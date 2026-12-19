@@ -19,7 +19,7 @@ Each p is for its own test and is not corrected for the 21 tests in this file; a
 
 **n = 12** applications.
 
-| Metric | PP: Savant pairs only | D: Codex agent (12) | B: retriever's 40 | O: examiner's pair |
+| Metric | PP: Savant pairs only | D: Codex agent | B: retriever's 40 | O: examiner's pair |
 | --- | --- | --- | --- | --- |
 | Applications | 12 | 12 | 12 | 12 |
 | Applications with no pair to check | 1 | 0 | 1 | 0 |
@@ -45,7 +45,7 @@ Blocking pairs with a patent outside the retriever's 40 for the same application
 | Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
 | --- | --- | --- | --- | --- | --- |
 | PP: Savant pairs only | 16 | 2/16 (12%) | 7/16 (44%) | 7/16 (44%) | 14/16 (88%) |
-| D: Codex agent (12) | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
+| D: Codex agent | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
 | B: retriever's 40 | 10 | 10/10 (100%) | 0/10 (0%) | 0/10 (0%) | 0/10 (0%) |
 | O: examiner's pair | 3 | 0/3 (0%) | 2/3 (67%) | 1/3 (33%) | 3/3 (100%) |
 
@@ -85,7 +85,7 @@ Blocking pairs with a patent outside the retriever's 40 for the same application
 
 **n = 12** applications.
 
-| Metric | D: Codex agent (12) | B: retriever's 40 | O: examiner's pair |
+| Metric | D: Codex agent | B: retriever's 40 | O: examiner's pair |
 | --- | --- | --- | --- |
 | Applications | 12 | 12 | 12 |
 | Applications with no pair to check | 0 | 1 | 0 |
@@ -107,7 +107,7 @@ Blocking pairs with a patent outside the retriever's 40 for the same application
 
 | Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |
 | --- | --- | --- | --- | --- | --- |
-| D: Codex agent (12) | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
+| D: Codex agent | 17 | 0/17 (0%) | 9/17 (53%) | 8/17 (47%) | 17/17 (100%) |
 | B: retriever's 40 | 10 | 10/10 (100%) | 0/10 (0%) | 0/10 (0%) | 0/10 (0%) |
 | O: examiner's pair | 3 | 0/3 (0%) | 2/3 (67%) | 1/3 (33%) | 3/3 (100%) |
 
