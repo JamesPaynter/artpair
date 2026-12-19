@@ -74,7 +74,7 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 
 ## README round 8 (7da4509): the new sections match
 
-"In short", "Time and tokens" and "examiner agreement" were all checked against the committed files. The overlap counts were recomputed from `verified_v2` and `truth.json`: 54 with 17, 22 with 6, Codex 17 with 6, and B 20 with 3. Also checked: the time and token table against `PP-eval.json` and `D-eval.json`, the split figures (3 and 34 of 54), and $0.048 and $1.20. Round 7's two fixes (21 tests, and the "PP against D (and B, O)" citation) are still open.
+"In short", "Time and tokens" and "examiner agreement" were all checked against the committed files. The overlap counts were recomputed from `verified_v2` and `truth.json`: 54 with 17, 22 with 6, Codex 17 with 6, and B 20 with 3. Also checked: the time and token table against `PP-eval.json` and `D-eval.json`, the split figures (3 and 34 of 54), and $0.048 and $1.20. Round 7's two fixes were applied in 9e3aad5 and 65c1ef7 and checked. The Codex bullet's figures match the "PP against D (and B, O)" section: 16 of 33 against 17 of 35, p = 1.00, 10 of 29, 14 of 16 and 17 of 17 outside, and pairs-only against O p = 0.06 on the 12. **No open README findings.**
 
 ## README round 7 (d77e7dd): two fixes, everything else matches
 
