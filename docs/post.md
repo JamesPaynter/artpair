@@ -4,10 +4,10 @@ Numbers here come from `results/2026-12-16/`. 1,199 patents: `data/corpus.jsonl.
 
 ## X post
 
-Attach `demo/1-one-request.png`, then `demo/2-split.png` and `demo/3-report.png`, in that order. The post is 267 characters as X counts them (a link counts as 23).
+Attach `demo/1-one-request.png`, then `demo/2-split.png` and `demo/3-report.png`, in that order. The post is 270 characters as X counts them (a link counts as 23).
 
 ```
-Give ArtPair a patent claim. Savant reads 1,199 patents in one 2.17M-token request and proposes prior-art pairs. Each quote is checked. It named an examiner's reference for 7 of 25 claims. A search aid.
+Give ArtPair a patent claim. Savant gets all 1,199 patents in one 2.17M-token request and proposes prior-art pairs. Each quote is checked. It named an examiner's reference for 7 of 25 claims. A search aid.
 
 https://github.com/JamesPaynter/artpair
 @subquadratic #BuiltWithSavant #contest

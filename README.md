@@ -4,15 +4,15 @@ ArtPair reads one patent claim and proposes pairs of older patents that, read to
 
 ## How Savant is used
 
-One request per claim. All 1,199 patents in the corpus go to SubQ Savant 1.4 in a single prompt, with the claim after them. Nothing sits between the corpus and the model: no chunking, no retriever, no summaries. Savant reads every patent and returns up to three pairs. For each pair it maps every claim element to one of the two patents and quotes the passage.
+One request per claim. All 1,199 patents in the corpus go to SubQ Savant 1.4 in a single prompt, with the claim after them. Nothing sits between the corpus and the model: no chunking, no retriever, no summaries. Every patent is in Savant's input, and it returns up to three pairs. For each pair it maps every claim element to one of the two patents and quotes the passage.
 
-On 16 Dec each of these requests was billed between 2,170,829 and 2,174,361 input tokens (`usage.input_tokens` in `results/2026-12-16/A-eval.json`). The corpus text is the same in every request, so after the first call it is read from Savant's prompt cache.
+On 16 Dec each of these requests was billed between 2,170,829 and 2,174,361 input tokens (`usage.input_tokens` in `results/2026-12-16/A-eval.json`). The corpus text is the same in every request, so Savant can read it from its prompt cache. 23 of the 25 calls did (`usage.cached_tokens` in the same file).
 
 The call is the Responses API at `https://api.subq.ai/v1/responses`, model `subq-savant-1.4`, reasoning effort `high`, temperature 1, streaming, with a strict JSON schema for the answer (`obf/savant.py`).
 
 ## Demo
 
-The worked case is application 13330607, *Memory storage apparatus, memory controller and password verification method*, filed 2011-12-19. The examiner rejected claim 1 over US7565702 and US8494169.
+The worked case is application 13330607, *Memory storage apparatus, memory controller and password verification method*, filed 2011-12-19. The examiner's obviousness rejection cited US7565702 and US8494169 (`data/truth.json`). ArtPair audits claim 1, the first pending claim as published.
 
 ### 1. What was fed to Savant in one request
 
@@ -30,7 +30,7 @@ We split the input two ways.
 
 For 13330607, neither of the examiner's references was in the 40. No answer from that request could name one, and none did. Across the 25 eval applications, the 40 held at least one examiner reference for 6 and both for 0. Whole-corpus requests proposed an examiner reference for 7 applications. For 4 of those 7, the reference Savant found was not in the retriever's 40: 13330607, 13677451, 13791462 and 14307594. Sources: `results/2026-12-16/A-eval.json` and `B-eval.json`, counted by `python scripts/chart.py`.
 
-**The 6 of 25 will not change in the deep run.** The retriever never reads descriptions. It embeds each patent's title, abstract and the first 1,500 characters of its claims (`index_text` in `obf/retrieve.py`). The deep run makes only the descriptions longer. The retriever's input is the same, so it picks the same 40, and an examiner reference is still in the 40 for 6 of 25 applications. Savant reads longer text for those 40, so what arm B proposes can change. What it is able to see cannot.
+**The 6 of 25 will not change in the deep run.** The retriever never reads descriptions. It embeds each patent's title, abstract and the first 1,500 characters of its claims (`index_text` in `obf/retrieve.py`). The deep run makes only the descriptions longer. The retriever's input is the same, so it picks the same 40, and an examiner reference is still in the 40 for 6 of 25 applications. Savant gets longer text for those 40, so what arm B proposes can change. What it is able to see cannot.
 
 **Split into pieces.** Cut the corpus, sorted by patent number, into pieces of N patents. A request that holds one piece can only propose a pair from that piece. This table counts the applications where the examiner's two references land in the same piece (`results/2026-12-19/split_check.md`, from `python scripts/split_check.py`):
 
@@ -102,7 +102,7 @@ What this says:
 
 - **The two arms cannot be told apart at 25 applications.** A found an examiner reference for 7 and B for 4. Both found one for 2 (13091343 and 14200812). A alone found 5 and B alone found 2. That gap is too small to separate from chance.
 - **B is limited by its retriever.** When an examiner reference was in its 40 (6 applications), B proposed it for 4.
-- **A saw both references every time and named one for 7 of 25.** The 16 Dec corpus cut every description at 1,000 characters. Examiners mostly cite the detailed description, so the deep run tests whether more text helps.
+- **A saw both references every time and named one for 7 of 25.** The 16 Dec corpus cut every description at 1,000 characters. The deep run tests whether more description text helps.
 - **Long context finds references but quotes them loosely.** 49% of A's pairs had every quote check out, against 88% for B. A also returned 5 pairs citing a patent that was not in the request, against 1 for B. A second pass that re-reads only the two nominated patents in full and quotes them again is built for this gap (`obf/requote.py`). It has not been run yet.
 
 ### 19 Dec: deep corpus
