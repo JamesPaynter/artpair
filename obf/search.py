@@ -3,10 +3,14 @@
 python -m obf.search --claims my_claims.txt --filed 2013-06-11 [--title 'Key escrow device']
 python -m obf.search --app-id 13330607
 python -m obf.search --from-run runs/eval/A-eval.json --app-id 13330607
+python -m obf.search --from-run PP-pairs.requote.json --request PP-eval.json --app-id 13444483
 
 Each takes [--out report.html]. The first two send one whole-corpus Savant request (identical
 requests replay from runs/ at no cost) and also save the answer as runs/search/<id>.json, which
---from-run renders again. --from-run makes no API call.
+--from-run renders again. --from-run makes no API call. A stage 2 file (obf.requote) renders as
+the pairs its second pass checked, each marked as blocking the claim or not; --request names the
+eval file of the request that proposed those pairs, when the stage 2 file lacks its model,
+corpus SHA-256, tokens and time.
 """
 
 import argparse
@@ -148,28 +152,62 @@ def meta_for(record: dict, model: str, sha256: str, n_patents: int, corpus_size:
     return meta
 
 
-def from_run(path: Path, app_id: str) -> tuple[dict, dict]:
-    """Record and meta for one application of a saved eval file. No API call.
-
-    The SHA-256 and model come from the run file, tokens, time and cost from the record.
-    Titles and filing dates of cited patents come from the local corpus, which holds the
-    same patents at every description depth.
-    """
+def _load(path: Path, app_id: str, needs: str) -> tuple[dict, dict]:
+    """(run file, its record for app_id); stops when the record lacks the key `needs`."""
     run = json.loads(Path(path).read_text(encoding="utf-8"))
     record = next((a for a in run["apps"] if a["app_id"] == app_id), None)
     if record is None:
         raise SystemExit(f"Application {app_id} is not in {path}")
-    if "combinations" not in record:
+    if needs not in record:
         reason = record.get("error", "no answer recorded")
         raise SystemExit(f"Application {app_id} has no answer in {path}: {reason}")
+    return run, record
+
+
+def from_run(path: Path, app_id: str, request: Path | None = None) -> tuple[dict, dict]:
+    """Record and meta for one application of a saved eval file. No API call.
+
+    The SHA-256 and model come from the run file, tokens, time and cost from the record. A
+    stage 2 file may lack them: `request` is then the eval file of the request that proposed
+    the pairs, and the header facts (model, SHA-256, billed tokens, time, cost, patents sent)
+    and the title come from it. A record with stage 2 results gets the blocking view.
+    Titles and filing dates of cited patents come from the local corpus, which holds the
+    same patents at every description depth.
+    """
+    run, record = _load(path, app_id, "combinations")
+    source, facts = run, record
+    if request:
+        source, facts = _load(request, app_id, "usage")
+        named = {k: facts[k] for k in ("title", "publication", "mail_dt") if k in facts}
+        billed = {k: facts[k] for k in ("usage", "seconds", "cost_usd")}
+        record = {**named, **record, **billed}
+    model = source.get("model") or facts.get("model")
+    sha256 = source.get("corpus_sha256") or facts.get("corpus_sha256")
+    if not (model and sha256 and "usage" in record):
+        raise SystemExit(
+            f"{path} has no model, corpus SHA-256 or billed tokens for {app_id}:"
+            " give the eval file of the request that proposed its pairs with --request"
+        )
     size = len(load_corpus())
-    sent = len(record["retrieved"]) if "retrieved" in record else size
-    return record, meta_for(record, run["model"], run["corpus_sha256"], sent, size)
+    sent = len(facts["retrieved"]) if "retrieved" in facts else size
+    meta = meta_for(record, model, sha256, sent, size)
+    checked = [c for c in record["combinations"] if "verified_v2" in c]
+    if checked:
+        billed = [c for c in checked if "usage_v2" in c]
+        meta["blocking"] = True
+        meta["second_pass"] = {
+            "pairs": len(billed),
+            "input_tokens": sum(c["usage_v2"]["input_tokens"] for c in billed),
+            "seconds": sum(c["seconds_v2"] for c in billed),
+            "cost_usd": sum(c["cost_usd_v2"] for c in billed),
+        }
+    return record, meta
 
 
 def write(record: dict, meta: dict, out: Path | None) -> Path:
-    """Write the report; by default to runs/search/<app_id>[-B].html."""
+    """Write the report; by default to runs/search/<app_id>[-B][-checked].html."""
     arm = "-B" if "retrieved" in record else ""
+    arm += "-checked" if meta.get("blocking") else ""
     path = out or OUT / f"{record['app_id']}{arm}.html"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(render(record, meta), encoding="utf-8")
@@ -194,6 +232,12 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--title", default="", help="title for --claims (optional)")
     parser.add_argument("--app-id", help="one of the shipped applications")
     parser.add_argument("--from-run", type=Path, help="saved eval file; renders without the API")
+    parser.add_argument(
+        "--request",
+        type=Path,
+        help="with --from-run on a stage 2 file: the eval file of the request whose pairs it"
+        " checked, for the header",
+    )
     parser.add_argument("--effort", choices=EFFORTS, default="high")
     parser.add_argument("--out", type=Path, help="report path (default runs/search/<id>.html)")
     return parser
@@ -210,11 +254,13 @@ def main(argv: list[str] | None = None) -> Path:
         parser.error("--filed and --title go with --claims")
     if not (args.claims or args.app_id):
         parser.error("give --claims, --app-id, or --from-run with --app-id")
-    for path in (args.claims, args.from_run):
+    if args.request and not args.from_run:
+        parser.error("--request goes with --from-run")
+    for path in (args.claims, args.from_run, args.request):
         if path and not path.is_file():
             parser.error(f"no such file: {path}")
     if args.from_run:
-        record, meta = from_run(args.from_run, args.app_id)
+        record, meta = from_run(args.from_run, args.app_id, args.request)
         return write(record, meta, args.out)
     require("SUBQ_API_KEY")
     if args.claims:

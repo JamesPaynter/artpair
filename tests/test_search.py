@@ -118,6 +118,35 @@ def marks(page: str) -> tuple[int, int]:
     return page.count("class='mark checked'"), page.count("class='mark unchecked'")
 
 
+def second_pass(rec: dict) -> dict:
+    """The record with stage 2 results as obf.requote writes them.
+
+    Rank 1 does not block (an element in neither patent), rank 2 blocks, rank 3's call
+    failed, and rank 4 was never checked.
+    """
+    rec = json.loads(json.dumps(rec))
+    one, two, three = rec["combinations"]
+
+    def quoted(combo: dict, verdict: bool, *entries: tuple[str, str, bool]) -> None:
+        combo["element_map_v2"] = [
+            {"element": e, "ref": r, "quote": q, "verified": ok}
+            for e, (r, q, ok) in zip(ELEMENTS, entries)
+        ]
+        combo.update(verified_v2=verdict, not_disclosed=0, usage_v2={"input_tokens": 300})
+        combo.update(cost_usd_v2=0.01, seconds_v2=20.0, run_v2="runs/savant/Q-A-x")
+
+    quoted(one, False, ("6381331", "q1", True), ("none", "", False), ("6009173", "q3", True))
+    bold = ("6009173", "<b>bold</b>", True)
+    quoted(two, True, bold, ("6925182", "q", True), ("6925182", "q", True))
+    three.update(element_map_v2=three["element_map"], verified_v2=False, not_disclosed=None)
+    three["error_v2"] = "HTTP 500 <oops>"
+    unchecked = {"rank": 4, "ref_a": "7536012", "ref_b": "7747023", "element_map": []}
+    rec["combinations"].append(
+        {**unchecked, "verified": False, "date_violation": False, "in_context": True}
+    )
+    return rec
+
+
 class Report(unittest.TestCase):
     def test_every_element_and_marks(self) -> None:
         rec = record()
@@ -218,6 +247,35 @@ class Report(unittest.TestCase):
         self.assertIn("1 of 3 quotes checked", page)
         self.assertNotIn(snippet("6381331", 6), page)  # stage 1 quotes for pair 1 are replaced
 
+    def test_blocking_view(self) -> None:
+        rec = second_pass(record())
+        extra = {"pairs": 2, "input_tokens": 600, "seconds": 40.0, "cost_usd": 0.02}
+        page = render(rec, meta(blocking=True, second_pass=extra))
+        self.assertIn("1 of 3 checked pairs block the claim: pair 2.", page)
+        self.assertIn("The request proposed 4 pairs.", page)
+        self.assertIn("the other one was not checked and is not shown.", page)
+        heads = re.findall(r"<h3>Pair (\d+):", page)
+        self.assertEqual(heads, ["1", "2", "3"])  # rank order; rank 4 was not checked
+        self.assertEqual(page.count("Blocks the claim."), 1)
+        self.assertIn("Does not block:</strong> 1 of 3 elements has no checked quote", page)
+        self.assertIn("Does not block: the second pass failed for this pair.", page)
+        self.assertIn("every claim element is quoted from one of the two patents", page)
+        self.assertIn("2 more requests, one per pair", page)
+        self.assertIn("600 tokens in, as billed", page)
+        # Model output and errors are escaped.
+        self.assertIn("&lt;b&gt;bold&lt;/b&gt;", page)
+        self.assertIn("HTTP 500 &lt;oops&gt;", page)
+        self.assertNotIn("<b>bold", page)
+        self.assertNotIn("<oops>", page)
+        # No examiner comparison, though the record has the examiner's pair.
+        self.assertNotIn("examiner", page)
+        self.assertNotIn("proposed in pair", page)
+        # Without the flag, the same record renders the first-pass view as before.
+        plain = render(rec, meta())
+        self.assertIn("Proposed pairs, strongest first", plain)
+        self.assertIn("the examiner's pair", plain)
+        self.assertNotIn("Blocks the claim", plain)
+
 
 class Workdir(unittest.TestCase):
     """Run in a temporary directory holding the fixture data, as the repository ships it."""
@@ -275,6 +333,49 @@ class FromRun(Workdir):
         page = out.read_text(encoding="utf-8")
         self.assertIn("4 patents in one request, retrieved by embedding similarity from 6", page)
         self.assertIn("not in the patents sent", page)
+
+    def test_stage2_file_with_request(self) -> None:
+        # A stage 2 file as obf.requote wrote it for the pairs-only request: no model,
+        # SHA-256, title, tokens or time.
+        rec = second_pass(record())
+        for key in ("publication", "title", "mail_dt", "usage", "cost_usd", "seconds", "run"):
+            del rec[key]
+        stage2 = Path("PP-pairs.requote.json")
+        stage2.write_text(json.dumps({"split": "eval", "condition": "A", "apps": [rec]}))
+        asked = {
+            "app_id": "13915518",
+            "publication": "US20130275768A1",
+            "title": "Secure <data> sharing",
+            "usage": {"input_tokens": 3836565, "cached_tokens": 3836288, "output_tokens": 13296},
+            "cost_usd": 0.045039,
+            "seconds": 188.822,
+            "corpus_sha256": "ef" * 32,
+        }
+        failed = {"app_id": "14282150", "error": "Two failed attempts"}
+        request = Path("PP-eval.json")
+        request.write_text(json.dumps({"condition": "PP", "model": "m-1", "apps": [asked, failed]}))
+        with self.assertRaisesRegex(SystemExit, "--request"):
+            search.from_run(stage2, "13915518")
+        args = ["--from-run", str(stage2), "--request", str(request), "--app-id", "13915518"]
+        with patch("httpx.stream") as network, redirect_stdout(io.StringIO()):
+            out = search.main(args)
+        self.assertEqual(network.call_count, 0)
+        self.assertEqual(out, Path("runs/search/13915518-checked.html"))
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("6 patents in one request", page)  # the whole local corpus
+        self.assertIn("3,836,565, as billed by the API", page)
+        self.assertIn("ef" * 32, page)
+        self.assertIn("<dd>m-1</dd>", page)
+        self.assertIn("<dd>189 s</dd>", page)
+        self.assertIn("Secure &lt;data&gt; sharing", page)  # the title, from the request
+        self.assertIn("1 of 3 checked pairs block the claim: pair 2.", page)
+        self.assertIn("2 more requests", page)  # the failed call was not billed
+        self.assertNotIn("examiner", page)
+        other = save_run(Path("B.json"), {**rec, "app_id": "99"}, {**rec, "app_id": "14282150"})
+        with self.assertRaisesRegex(SystemExit, "Application 99 is not in PP-eval.json"):
+            search.from_run(other, "99", request)
+        with self.assertRaisesRegex(SystemExit, "Two failed attempts"):
+            search.from_run(other, "14282150", request)
 
     def test_refuses_missing_or_failed(self) -> None:
         failed = {"app_id": "14282150", "error": "Two failed attempts"}
@@ -424,6 +525,7 @@ class Live(Workdir):
             ["--claims", "c.txt", "--filed", "2013-06-11", "--app-id", "13915518"],
             ["--app-id", "13915518", "--filed", "2013-06-11"],
             ["--from-run", "A.json"],
+            ["--request", "A.json", "--app-id", "13915518"],
             [],
         )
         for args in bad:
@@ -437,9 +539,11 @@ class Live(Workdir):
             search.main(["--app-id", "99999999"])
 
     def test_missing_files(self) -> None:
+        run = str(save_run(Path("A.json"), record()))
         missing = (
             ["--from-run", "missing.json", "--app-id", "13915518"],
             ["--claims", "missing.txt", "--filed", "2013-06-11"],
+            ["--from-run", run, "--request", "missing.json", "--app-id", "13915518"],
         )
         for args in missing:
             err = io.StringIO()

@@ -5,6 +5,11 @@ n_patents, sha256, model, input_tokens (as billed), seconds, cost_usd, refs
 ({pn: {"title", "filing_date"}} for every cited patent) and optionally retrieved_from
 (corpus size, when the request held only a retrieved slice). Every string is escaped:
 patent text and model output are untrusted.
+
+With meta["blocking"] true (a record from a stage 2 file, obf.requote), the pairs section lists
+every pair the second pass checked, in rank order, each marked as blocking the claim or not,
+and the examiner comparison is left out. meta["second_pass"] ({pairs, input_tokens, seconds,
+cost_usd}, summed over the second-pass requests) adds a line to the header.
 """
 
 import html
@@ -21,6 +26,11 @@ LEGEND = (
     "✓ Checked: the quote appears word for word in the patent text that was searched. "
     "✗ Not checked: it does not, so read the patent before relying on it."
 )
+BLOCKS = (
+    "A pair blocks the claim when every claim element is quoted from one of the two patents "
+    "and every quote is checked against the patent text, found word for word in the patent "
+    "it names."
+)
 STYLE = """
 body{font:16px/1.5 Georgia,'Times New Roman',serif;color:#111;max-width:60rem;margin:2rem auto;
 padding:0 1rem}
@@ -33,8 +43,10 @@ dl.facts dt{font-weight:bold}dl.facts dd{margin:0}code{font-size:.85em;word-brea
 th,td{border:1px solid #999;padding:.35rem .5rem;vertical-align:top;text-align:left}
 tr{break-inside:avoid}.quote{font-style:italic}.mark{white-space:nowrap;font-weight:bold}
 .checked{color:#11602b}.unchecked{color:#a3141c}.warn{color:#a3141c;font-weight:bold}
+.verdict{border-left:4px solid #999;padding:.1rem .6rem}.verdict.blocks{border-color:#11602b}
+.blocks strong{color:#11602b}
 @media print{body{margin:0;max-width:none}a{color:inherit;text-decoration:none}
-.checked,.unchecked,.warn{color:#000}}
+.checked,.unchecked,.warn,.blocks strong{color:#000}.verdict.blocks{border-left-width:8px}}
 """
 
 
@@ -82,6 +94,16 @@ def _header(record: dict, meta: dict) -> str:
         ("Time", f"{meta['seconds']:.0f} s"),
         ("Cost", f"US${meta['cost_usd']:.3f}"),
     )
+    second = meta.get("second_pass")
+    if second and second["pairs"]:
+        facts += (
+            (
+                "Second pass",
+                f"{second['pairs']:,} more requests, one per pair, each reading the pair's two"
+                f" patents in full: {second['input_tokens']:,} tokens in, as billed;"
+                f" {second['seconds']:.0f} s; US${second['cost_usd']:.3f}",
+            ),
+        )
     rows = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)
     return (
         f"<header><h1>Prior-art search: {esc(title)}</h1>"
@@ -148,11 +170,41 @@ def _row(element: str, entry: dict | None) -> str:
     return f"<tr>{cells}{mark}</tr>"
 
 
-def _pair(n: int, combo: dict, record: dict, refs: dict) -> str:
+def blocks(combo: dict) -> bool:
+    """Stage 2's verdict: every claim element quoted from the pair, every quote checked.
+
+    True only when the second pass ran without error (lane 2's verified_v2 and no error_v2).
+    """
+    return combo.get("verified_v2") is True and "error_v2" not in combo
+
+
+def _verdict(combo: dict, rows: list) -> str:
+    if "error_v2" in combo:
+        return (
+            "<p class=verdict><strong>Does not block: the second pass failed for this pair."
+            "</strong> The rows below are the first pass's quotes."
+            f" Error: {esc(combo['error_v2'])}</p>"
+        )
+    n, k = len(rows), sum(_ok(e) for _, e in rows)
+    if blocks(combo):
+        return (
+            "<p class='verdict blocks'><strong>Blocks the claim.</strong>"
+            f" All {n} elements are quoted from the pair, and every quote is checked.</p>"
+        )
+    if k < n:
+        why = f"{n - k} of {n} elements {'has' if n - k == 1 else 'have'} no checked quote"
+    else:
+        why = "the quotes check, but the pair is not two different patents from those searched"
+    return f"<p class=verdict><strong>Does not block:</strong> {why}.</p>"
+
+
+def _pair(n: int, combo: dict, record: dict, refs: dict, blocking: bool = False) -> str:
     second = "element_map_v2" in combo
     mapping = combo["element_map_v2"] if second else combo["element_map"]
     rows = match(record["claim1_elements"], mapping)
-    flags = [f"confidence {esc(combo.get('confidence', 'not given'))}"]
+    flags = []
+    if not blocking or "confidence" in combo:
+        flags.append(f"confidence {esc(combo.get('confidence', 'not given'))}")
     flags.append(f"{sum(_ok(e) for _, e in rows)} of {len(rows)} quotes checked")
     if combo.get("date_violation"):
         flags.append("<span class=warn>a reference was filed after the claims</span>")
@@ -163,17 +215,24 @@ def _pair(n: int, combo: dict, record: dict, refs: dict) -> str:
     source = (
         "<p class=legend>These quotes come from the second pass, which read both patents in full."
         "</p>"
-        if second
+        if second and not blocking
+        else ""
+    )
+    verdict = _verdict(combo, rows) if blocking else ""
+    reason = combo.get("motivation", "")
+    motivation = (
+        f"<p><strong>Reason to combine:</strong> {esc(reason)}</p>"
+        if reason or not blocking
         else ""
     )
     return (
-        f"<section class=pair><h3>Pair {n}: US{a} + US{b}</h3>"
+        f"<section class=pair><h3>Pair {esc(n)}: US{a} + US{b}</h3>{verdict}"
         f"<p class=flags>{' · '.join(flags)}</p>"
         f"<ul><li>Primary: {_patent(combo['ref_a'], refs, filed)}</li>"
         f"<li>Secondary: {_patent(combo['ref_b'], refs, filed)}</li></ul>{source}"
         "<table><thead><tr><th>Claim element</th><th>Disclosed in</th><th>Quote</th>"
         f"<th>Check</th></tr></thead><tbody>{''.join(_row(e, m) for e, m in rows)}</tbody></table>"
-        f"<p><strong>Reason to combine:</strong> {esc(combo.get('motivation', ''))}</p></section>"
+        f"{motivation}</section>"
     )
 
 
@@ -185,6 +244,45 @@ def _pairs(record: dict, refs: dict) -> str:
     return (
         f"<section><h2>Proposed pairs, strongest first</h2><p class=legend>{esc(LEGEND)}</p>"
         f"{body}</section>"
+    )
+
+
+def _numbers(items: list[str]) -> str:
+    """'pair 2', or 'pairs 2, 6 and 8'."""
+    if len(items) == 1:
+        return f"pair {items[0]}"
+    return f"pairs {', '.join(items[:-1])} and {items[-1]}"
+
+
+def _checked(record: dict, refs: dict) -> str:
+    """Every pair the second pass checked, in rank order, each marked as blocking or not."""
+    combos = sorted(
+        (c for c in record["combinations"] if "verified_v2" in c), key=lambda c: c["rank"]
+    )
+    head = "<section><h2>Pairs checked in the second pass, in the model's order</h2>"
+    if not combos:
+        return f"{head}<p>The second pass checked no pairs for this claim.</p></section>"
+    hits = [esc(c["rank"]) for c in combos if blocks(c)]
+    count = f"{len(hits)} of {len(combos)} checked pairs block the claim"
+    count += f": {_numbers(hits)}." if hits else "."
+    total, rest = len(record["combinations"]), len(record["combinations"]) - len(combos)
+    others = (
+        "the other one was not checked and is not shown"
+        if rest == 1
+        else f"the other {rest} were not checked and are not shown"
+    )
+    scope = (
+        f" The request proposed {total} pairs. The second pass checked the {len(combos)} below;"
+        f" {others}."
+        if rest
+        else ""
+    )
+    body = "".join(_pair(c["rank"], c, record, refs, blocking=True) for c in combos)
+    return (
+        f"{head}<p class=summary><strong>{count}</strong>{scope}</p>"
+        f"<p class=legend>{esc(BLOCKS)} The second pass is one more request per pair: it reads"
+        " the pair's two patents in full and quotes every element again.</p>"
+        f"<p class=legend>{esc(LEGEND)}</p>{body}</section>"
     )
 
 
@@ -213,9 +311,14 @@ def _truth(record: dict, refs: dict) -> str:
 def render(record: dict, meta: dict) -> str:
     """The whole report as one HTML document."""
     title = record.get("title") or "Untitled claims"
+    refs = meta["refs"]
+    if meta.get("blocking"):
+        pairs, truth = _checked(record, refs), ""
+    else:
+        pairs, truth = _pairs(record, refs), _truth(record, refs)
     return (
         "<!DOCTYPE html><html lang=en><head><meta charset=utf-8>"
         f"<title>ArtPair report: {esc(title)}</title><style>{STYLE}</style></head><body>"
-        f"{_header(record, meta)}{_claim(record)}{_pairs(record, meta['refs'])}"
-        f"<p class=note>{esc(NOTE)}</p>{_truth(record, meta['refs'])}</body></html>\n"
+        f"{_header(record, meta)}{_claim(record)}{pairs}"
+        f"<p class=note>{esc(NOTE)}</p>{truth}</body></html>\n"
     )
