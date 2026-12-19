@@ -1,7 +1,7 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix, `scripts/split_check.py`, `obf/requote.py` (with `--shard` and `--from`), README and post audit rounds 1 and 2a, `scripts/compare_runs.py`. That script now also puts any number of arms side by side on the same applications (`--arm`, below).
-- **Doing now:** waiting for the final pairs-only files (about 17:50). Then rerun the three result files below with the same commands, check lane 1's final `blocking.md`, and audit the README and post again.
+- **Doing now:** waiting for the final `PP-eval.json`, `PP-pairs.json`, `PP-pairs.requote.json` and `D-eval.requote.json` in `results/2026-12-19/` (asked at 17:53). The repo still has the 16:47 PP snapshot. Then I regenerate the four files, with D added, and check `blocking.md` against them.
 - **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 
@@ -116,6 +116,8 @@ python scripts/split_check.py "$@"
 | B, the retriever route (sanity check) | 0 of 20 | 0 of 20 |
 
 Caveats for any sentence that uses these: the routes cover different applications (A 12, P and S 5, PP 6), and "outside the 40" is measured against this repo's retriever (bge-small over title, abstract and the first 1,500 characters of claims). No pair was found by two Savant routes, so "together" is the plain sum.
+
+**Final `blocking.md` (6a9ae64): consistent with itself and with every file now in the repo.** Per-claim table: 300 returned, 173 checked, 54 block, 14 claims, and 4 with no pairs. Reach: 11 + 24 + 19 = 54, so 43 have a patent outside. Split: 54/54 and 14/14. Codex section: 37 of 83 is the per-claim table less 14051776. B's 10 of 29 (6 of 12) and O's 3 of 12 match `blocks-common.md`. Codex time and tokens match `D-eval.json` exactly (median 527 s, 292 to 909 s, means 5,023,710 input, 4,862,504 cached, 18,988 output, 47.5 commands, 22.4 files). B's examiner overlap is 3 of 20. **Not yet traceable to a committed file:** PP 22/61 and 12 of 25, the PP first-10 counts, reach, split, time and cost, PP's and Codex's examiner overlap, and Codex 17/33. They need the final PP files and `D-eval.requote.json` in `results/2026-12-19/`. Its rule (failed calls left out) differs from `blocks-common.md` (counted as not blocking), so the README should cite one file throughout.
 
 **`blocking_interim.md` at 80022e7 (06:18 UTC, PP at 16 applications): consistent.** The per-application table sums to 122 checked and 44 blocking (28 + 16), on 10 applications. The reach split is 7 + 19 + 18 = 44, and the split table totals 44/44 and 10/10. The file still leaves failed stage 2 calls out (3 here) and keeps the A row at 11 applications. The README cites `blocks-common.md`, which counts failed calls as not blocking and keeps every application, so the README is consistent with itself. If lane 1's final `blocking.md` keeps its own rules, its A row (5 of 11) and PP denominators will differ slightly from `blocks-common.md` (5 of 12). The README should cite one of them.
 
