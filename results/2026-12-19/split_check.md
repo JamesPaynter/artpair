@@ -10,7 +10,84 @@ A pair blocks the claim when stage 2 gave every claim element an exact quote, ve
 
 Stage 2 files:
 
-- none yet
+- A: one-shot (12): `results/2026-12-19/A-interim.requote.json`
+- B: retriever's 40: `results/2026-12-19/B-eval.requote.json`
+- O: examiner's pair: `results/2026-12-19/O-eval.requote.json`
+- P: Savant's ranked list, 3 pairs: `results/2026-12-19/P-pairs.requote.json`
+- S: Savant's 40, short request: `results/2026-12-19/S-pairs.requote.json`
+- PP: Savant pairs only: `results/2026-12-19/PP-pairs.requote.json`
+
+### A: one-shot (12)
+
+7 blocking pairs across 5 applications.
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 2/7 (29%) | 2/5 (40%) |
+| 120 | 10 | 3/7 (43%) | 3/5 (60%) |
+| 300 | 4 | 4/7 (57%) | 3/5 (60%) |
+| 600 | 2 | 5/7 (71%) | 4/5 (80%) |
+| 1,199 | 1 | 7/7 (100%) | 5/5 (100%) |
+
+### B: retriever's 40
+
+20 blocking pairs across 12 applications.
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 1/20 (5%) | 1/12 (8%) |
+| 120 | 10 | 3/20 (15%) | 3/12 (25%) |
+| 300 | 4 | 8/20 (40%) | 7/12 (58%) |
+| 600 | 2 | 13/20 (65%) | 9/12 (75%) |
+| 1,199 | 1 | 20/20 (100%) | 12/12 (100%) |
+
+### O: examiner's pair
+
+5 blocking pairs across 5 applications.
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 0/5 (0%) | 0/5 (0%) |
+| 120 | 10 | 0/5 (0%) | 0/5 (0%) |
+| 300 | 4 | 1/5 (20%) | 1/5 (20%) |
+| 600 | 2 | 3/5 (60%) | 3/5 (60%) |
+| 1,199 | 1 | 5/5 (100%) | 5/5 (100%) |
+
+### P: Savant's ranked list, 3 pairs
+
+1 blocking pair across 1 application.
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 0/1 (0%) | 0/1 (0%) |
+| 120 | 10 | 1/1 (100%) | 1/1 (100%) |
+| 300 | 4 | 0/1 (0%) | 0/1 (0%) |
+| 600 | 2 | 1/1 (100%) | 1/1 (100%) |
+| 1,199 | 1 | 1/1 (100%) | 1/1 (100%) |
+
+### S: Savant's 40, short request
+
+1 blocking pair across 1 application.
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 0/1 (0%) | 0/1 (0%) |
+| 120 | 10 | 1/1 (100%) | 1/1 (100%) |
+| 300 | 4 | 1/1 (100%) | 1/1 (100%) |
+| 600 | 2 | 1/1 (100%) | 1/1 (100%) |
+| 1,199 | 1 | 1/1 (100%) | 1/1 (100%) |
+
+### PP: Savant pairs only
+
+15 blocking pairs across 5 applications.
+
+| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |
+| --- | --- | --- | --- |
+| 40 | 30 | 1/15 (7%) | 1/5 (20%) |
+| 120 | 10 | 4/15 (27%) | 3/5 (60%) |
+| 300 | 4 | 5/15 (33%) | 2/5 (40%) |
+| 600 | 2 | 8/15 (53%) | 3/5 (60%) |
+| 1,199 | 1 | 15/15 (100%) | 5/5 (100%) |
 
 ## Context: the examiner's own pairs
 
