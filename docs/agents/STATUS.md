@@ -25,14 +25,14 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:53) |
+| Lane | Status (as of 15:57) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
 | 5 app and video | Phase 1 done (9025d32, b8e0b4d, ac3292d): replay app, storyboard, `build.sh`, poster; test build 1:47 plus the 15 s cut. Phase 2 after the batch: `RUN=results/2026-12-19 demo/video/build.sh`. |
-| 6 Codex arms | Started as the orchestrator's subagent. Phase A: `scripts/codex_arm.py`, `score_arm.py`, `arms_table.py`, tests, format check. Codex works in `/private/tmp/artpair-codex/`, outside every checkout; each run's log is audited for reads outside its folder. |
+| 6 Codex arms | Phase A done (054436e, d7f6e3a, ac9f78c; 66 tests pass). codex-cli 0.179.0, model gpt-6.3-astra, effort max, read-only sandbox, network off, no web search, fresh session per application. Two tune runs gave valid answers with no reads outside their folders. Task text frozen. Arm D: the 12 priority applications take about 20 to 35 min at 5 at a time, all 25 about 40 to 60 min. **Blocked: needs the deep corpus from James's Drive (his OK pending).** |
 
 ## Reassigned files
 
