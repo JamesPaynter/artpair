@@ -44,6 +44,34 @@ For 13330607, neither of the examiner's references was in the 40. No answer from
 
 This counts what a request could see, not what Savant found. With the whole corpus in one request, Savant proposed the examiner's exact pair for 0 of 25 applications on 16 Dec. So the table shows a limit that splitting puts on any system. It is not a gain we measured. Pieces grouped by topic might keep more pairs together. That was not tested.
 
+### 3. Someone using it
+
+![The report for application 13330607](demo/3-report.png)
+
+This is the report a user gets back, here for the worked case (`demo/report.html`, made by `python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out demo/report.html`). It opens with what was searched: 1,199 patents in one request, the billed token count, the corpus SHA-256, time and cost. Then come the claim, split into elements, and the three proposed pairs. Each pair has one row per element, giving the patent, the quote and whether the quote was found in the patent text. Pair 1 has 13 of 13 quotes checked. Pairs 2 and 3 came back with no quotes at all, and the report marks every row as not checked. The last section shows the examiner's actual pair. It appears only when the claim comes from one of the shipped applications, because someone searching a new claim would not have it.
+
+## How to use it
+
+Search your own claims. Put one claim per paragraph in a text file, numbered or not, and give the filing date to check references against:
+
+```sh
+python -m obf.search --claims my_claims.txt --filed 2013-06-11 --title 'Key escrow device' --out report.html
+```
+
+Search one of the 97 shipped applications:
+
+```sh
+python -m obf.search --app-id 13330607 --out report.html
+```
+
+Both send one whole-corpus request to Savant, check every quote, and write a single HTML file with no scripts. They need `SUBQ_API_KEY` in the environment. They read the deep corpus, `data/corpus.jsonl`, once `make deep` has built it, and the shipped `data/corpus.jsonl.gz` before that. `--effort low|high|max` sets Savant's reasoning effort.
+
+Re-render a report from a saved run, with no API call:
+
+```sh
+python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out report.html
+```
+
 ## Results
 
 The headline metric changed after the first results on 16 Dec, when the exact-pair score came back zero for both arms. The numbers we lead with now are `single_hit@3`, an examiner reference in the top three pairs, and `verified_rate`, the share of pairs whose quotes all check out.
@@ -75,7 +103,7 @@ What this says:
 - **The two arms cannot be told apart at 25 applications.** A found an examiner reference for 7 and B for 4. Both found one for 2 (13091343 and 14200812). A alone found 5 and B alone found 2. That gap is too small to separate from chance.
 - **B is limited by its retriever.** When an examiner reference was in its 40 (6 applications), B proposed it for 4.
 - **A saw both references every time and named one for 7 of 25.** The 16 Dec corpus cut every description at 1,000 characters. Examiners mostly cite the detailed description, so the deep run tests whether more text helps.
-- **Long context finds references but quotes them loosely.** 49% of A's pairs had every quote check out, against 88% for B. A also returned 5 pairs citing a patent that was not in the request, against 1 for B. A second pass that re-reads only the two nominated patents in full and quotes them again is being built for this gap.
+- **Long context finds references but quotes them loosely.** 49% of A's pairs had every quote check out, against 88% for B. A also returned 5 pairs citing a patent that was not in the request, against 1 for B. A second pass that re-reads only the two nominated patents in full and quotes them again is built for this gap (`obf/requote.py`). It has not been run yet.
 
 ### 19 Dec: deep corpus
 
@@ -126,6 +154,9 @@ The figures and tables in this file come from:
 pip install matplotlib
 python scripts/chart.py        # demo/chart.png, demo/1-one-request.png, demo/2-split.png
 python scripts/split_check.py  # results/2026-12-19/split_check.md
+python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out demo/report.html
 ```
+
+`demo/3-report.png` is a headless-browser screenshot of `demo/report.html`.
 
 `viewer.html` loads `runs/eval/*.json` and shows each application's examiner pair beside both arms' top three. `DESIGN.md` is the original plan.
