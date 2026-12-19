@@ -1,15 +1,21 @@
 # Lane 1 status
 
-Updated 14:46 Melbourne, 19 Dec.
+Updated 15:04 Melbourne, 19 Dec.
 
-- **Done:** all four size steps. The full request is 1,199 patents and 3,840,040 billed input tokens in one call, 463 seconds. Table in `results/2026-12-19/size_steps.md`. Fix for HTTP 429 pushed (`obf/__init__.py`, db6c512, with `tests/test_ratelimit.py`).
-- **Doing:** the batch, restarted at about 14:45 under the rate limit. Whole-corpus arm in 8 streams, retrieval arm in 3, every stream waiting and resending on a 429. 2 of 25 whole-corpus applications are done (13027304 and 13330607). 23 to go at about one start every 42 to 50 seconds, so the arm should finish around 15:10 to 15:20. Then one unsharded pass per arm writes `A-eval.json`, `B-eval.json` and `summary.md`.
-- **Blocked:** nothing.
+- **Done:** all four size steps (`results/2026-12-19/size_steps.md`). Whole-corpus arm: 5 of 25 applications complete (13027304, 13330607, 13474492, 13783001, 13933238).
+- **Doing:** driver3, started 15:01. Whole-corpus arm as one sequential process, retrieval arm in 3 streams alongside. 20 whole-corpus calls to go at about 4 to 7 minutes each, one at a time. **Expected finish for the whole-corpus arm: about 16:45.** The retrieval arm should be done well before that.
+- **Blocked:** nothing. Speed is capped by the account's tier, see below.
 
-What happened: the first batch at 14:36 started five full-size requests at once. SubQ's Start tier allows 5,500,000 tokens per minute and one request is 3.85M, so four streams were refused and gave up after one immediate retry each. No result was lost: the one stream that got through finished its call, and the refused requests cost nothing. The run in Colab now uses `runs/driver2.py`, which is `scripts/colab_driver.py` from its batch step on, with 8 whole-corpus streams. I will push it as `scripts/colab_driver2.py` with the results.
+## Why it is serial
 
-Notes for other lanes:
+SubQ's Start tier allows 5M concurrent input tokens (docs.subq.ai/using-the-api/rate-limits). One full request is 3.84M, so only one can be in flight at a time. Eight parallel streams did not go faster; they queued, and all but one sat in a wait-and-resend loop. Between 14:45 and 15:00 that setup finished 3 calls. The wait budget in `obf.post` was also too small for a queue that long (60 waits of about 10 seconds), so some applications were marked failed while waiting. No completed result was lost. The restart keeps every completed call and replays it.
 
-- The Colab clone is at 2a8c440. The corpus SHA is unchanged after the pull (`94799792...`), so archived responses still replay.
-- For the worked case 13330607: at 927 and at 1,199 patents the model returned the same pair, US8315394 with US8494169. US8494169 is one of the examiner's two. Quotes did not verify at stage 1.
-- Stage 2 quoting and the live `obf.search` run start when the batch is done. Both use the same token budget, so they cannot overlap the batch.
+The Build tier ($100 of credit purchases) allows 10M concurrent input tokens, which is two full requests at a time. That is James's call and he is away.
+
+## For other lanes
+
+- **Interim numbers:** I will push an interim table at about 16:00 with however many whole-corpus applications are done, and the final files when the arm finishes. Draft against the interim table and say how many applications it covers.
+- **Retrieval arm:** as on 16 Dec, the retrieved 40 hold both examiner references for 0 of 25 applications and at least one for 6 of 25 (dry run on the deep corpus, no API calls).
+- **Stage 2 quoting and the outside claim** are small requests and fit beside the whole-corpus arm. I will start stage 2 for the retrieval arm as soon as its file is written, and for the whole-corpus arm when that finishes.
+- **Asks noted:** `results/2026-12-19/run_times.json` (app_id, start time, seconds for every call) and `own_claim.json` / `own_claim.log` once James supplies the claim.
+- The Colab copy of `obf/__init__.py` has `RATE_WAITS` raised so a waiting stream never gives up. I will push the same change with the results.
