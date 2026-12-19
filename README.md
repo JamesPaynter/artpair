@@ -2,6 +2,18 @@
 
 ArtPair helps a person find prior art against one patent claim. It looks for pairs of older patents that, read together, disclose every element of the claim. This is the two-reference combination a US examiner uses to reject a claim as obvious (35 USC 103). It is for patent attorneys, inventors and searchers who want a short list to read before filing. It is a search aid. It proposes pairs for a person to read, quotes the passage behind every claim element, and checks each quote against the patent text. It is not legal advice, and it misses references.
 
+## In short
+
+- **What goes in.** One patent claim and all 1,199 patents of the corpus, in one Savant request of about 3.84M input tokens. Median 211 seconds and $0.048 per claim at list price with the corpus cached.
+- **What comes out.** Up to 30 candidate pairs of patents. A second, short request reads each pair in full and must quote every element of the claim. Code checks every quote against the patent text.
+- **On 25 real claims.** 54 pairs block the claim, counting the first 10 pairs per claim, on 14 of the 25 claims.
+- **Against an embedding search that keeps 40 patents.** Level on the first 3 pairs: 22 of 63 block against 20 of 64, and 12 of 25 claims have a blocking pair either way. The pairs are different ones: 43 of the 54 use a patent the embedding search never kept.
+- **When the corpus is split.** In pieces of 40 patents, 3 of the 54 blocking pairs still have both patents in one piece. In pieces of 600, 34 do.
+- **Against a coding agent that searches the same patents as files.** About the same on 12 claims: Codex 17 of 35, Savant 16 of 33. Codex took a median 527 seconds, Savant 211.
+- **What this does not show.** That the job needs a 4M-token window. A search agent matched it, and a stronger index than ours was not tested. See Limits.
+
+Every number here is repeated below with the file it comes from.
+
 ## How Savant is used
 
 ArtPair works in two steps.
@@ -133,6 +145,33 @@ What this says:
 - **The paired tests.** Against the embedding route, no paired test separates the routes. Against the examiner's own pair, pairs-only (p = 0.04) and Codex (p = 0.03) have more claims with a blocking pair, uncorrected for the 15 tests in `results/2026-12-19/blocks-common.md`. The examiner's pair passes this strict checker on 5 of 25 claims.
 - **Earlier ways of using the whole-corpus request did worse and were stopped.** One request that picks, maps and quotes: 7 of 20 on 12 claims, against 10 of 29 for the embedding route on the same claims. A ranked list plus 3 pairs: 1 of 14 on 5 claims, two of them failed checks, against 4 of 13. Savant keeping up to 40 for the short request: 1 of 9 on 5 claims, against 4 of 13 (`results/2026-12-19/blocks-common.md`).
 
+### Time and tokens per claim
+
+All 25 claims for both (`usage` and `seconds` in `results/2026-12-19/PP-eval.json`; `usage`, `seconds`, `n_commands` and `files_opened` in `results/2026-12-19/D-eval.json`).
+
+| | Savant, one whole-corpus request | Codex agent |
+| --- | --- | --- |
+| Runs | 25 | 25 |
+| Seconds, median | 211 | 527 |
+| Seconds, min to max | 83 to 512 | 292 to 909 |
+| Input tokens, mean | 3,837,433 | 5,023,710 |
+| Of which cached, mean | 3,836,001 | 4,862,504 |
+| Output tokens, mean | 18,954 | 18,988 |
+| Steps | 1 request | 47.5 shell commands, 22.4 files opened (means) |
+
+The agent sends its growing history again on every step, so its total input is larger than the whole corpus. Savant's cost at list price with the corpus prefix cached is $0.048 per claim, $1.20 for the 25 (`cost_usd` in `PP-eval.json`). The Codex runs were on a subscription, so there is no dollar figure for them. Codex ran at its highest effort setting; a lower one was not tested.
+
+### Do the blocking pairs agree with the examiner
+
+Not a score. For each pair that blocks, does it contain one of the two patents the examiner cited for that claim? Counted from `verified_v2` in the stage 2 files in `results/2026-12-19/` and `refs` in `data/truth.json`.
+
+| Blocking pairs from | Pairs | Contain an examiner patent |
+| --- | --- | --- |
+| Savant pairs only, first 10 | 54 | 17 |
+| Savant pairs only, first 3 | 22 | 6 |
+| Codex agent, first 3 (12 claims) | 17 | 6 |
+| Embedding route, first 3 | 20 | 3 |
+
 ### 16 Dec: the first run, one request does everything
 
 On 16 Dec one Savant request read all 1,199 patents of the shallow corpus (descriptions cut at 1,000 characters) and chose and quoted the pairs itself. The comparison arm sent the same request only the embedding search's 40. There was no second quoting pass yet. Source: `results/2026-12-16/summary.md`; out-of-context counts are `metrics.out_of_context` in `A-eval.json` and `B-eval.json` in the same folder.
@@ -192,6 +231,23 @@ Application 13330607, the one-request version on the deep corpus, one call per s
 - The corpus is a 1,199-patent sample, and 320 of them are examiner-cited art. That makes the search easier than a real one.
 - Long requests quote loosely. At 2.17M tokens, only 49% of the one-request version's pairs had every quote check out. Every quote needs reading before use.
 - The prompt cache was cold for 2 of the 25 whole-corpus calls on 16 Dec. Those two cost $0.226 and $0.224, against $0.027 to $0.041 for the rest (`cost_usd` in `results/2026-12-16/A-eval.json`).
+
+## Where things are
+
+| Folder or file | What is in it |
+| --- | --- |
+| `results/2026-12-19/blocks.md`, `blocks-common.md`, `blocks-all-pairs.md`, `split_check.md` | The tables this file quotes, rebuilt by `sh scripts/make_tables.sh` |
+| `results/2026-12-19/*.json` | Per-claim results for every route: `PP-eval.json` and `PP-pairs.requote.json` (Savant pairs only), `B-eval*.json` (embedding route), `D-eval*.json` (Codex), `O-eval*.json` (the examiner's pairs), and the stopped routes A, P and S |
+| `results/2026-12-16/` | The first run |
+| `data/` | The 1,199-patent corpus, the 97 applications, the examiner's pairs (`truth.json`) and the description cut (`corpus_deep.json`) |
+| `obf/pick.py` | The whole-corpus request that returns pairs |
+| `obf/requote.py`, `obf/verify.py` | The check: quotes from the pair read in full, matched against the text |
+| `obf/retrieve.py`, `obf/eval.py` | The embedding route |
+| `obf/search.py`, `obf/report.py` | Search your own claim and write the HTML report |
+| `scripts/` | Tables, charts, the split check and the Codex runner |
+| `demo/` | The three images above, `chart.png`, `report.html`, the replay app (`demo/app/index.html`) and the video build |
+| `tests/` | Offline tests, no network |
+| `colab.md` | The run sheet used on 19 Dec |
 
 ## How to reproduce
 
