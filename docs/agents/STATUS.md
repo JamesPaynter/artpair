@@ -7,16 +7,18 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 ## Clock
 
 - Deadline: **18:59 Sydney, Sat 19 Dec**.
-- **Pending, user's call:** buying $100 of SubQ credits (Build tier, 10M concurrent) would run two full requests at a time and roughly halve the rest. Nothing is bought. If it isn't, and A has not finished by 17:00, the cut-off moves to 17:30, which still leaves 90 minutes for the swap, the video rebuild and the post.
-- **17:00 cut-off.** If deep-run numbers are not in `results/2026-12-19/` by then, the README and post ship with the 16 Dec numbers.
+- **Cut-off moved to 17:30** (was 17:00) for the final whole-corpus file, which lane 1 expects between 17:00 and 17:10. If it isn't in by 17:30, the README and post ship with however many applications are done, with the count stated.
+- **16:00 interim:** `results/2026-12-19/A-interim.json`, about 14 of 25 whole-corpus applications. Lanes 4 and 5 draft against it, with its count stated.
+- **18:30:** README, post and video final.
+- Speed-up option, the user's call: $100 of SubQ credits (Build tier) would run two full requests at a time. Nothing is bought.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:09) |
+| Lane | Status (as of 15:14) |
 | --- | --- |
-| 1 runs | The account tier allows 5M concurrent input tokens, so only one full request (3.84M) runs at a time. Since 15:01 the whole-corpus arm runs serially: 5 of 25 done, **finish about 16:45**. Retrieval arm runs alongside in 3 streams. **Interim per-application table about 16:00**; draft against it and say how many applications it covers. Stage 2 for B starts when B's file is written, for A after A finishes. |
+| 1 runs | At 15:10: whole-corpus 6 of 25 done, serial, last call 361 s, finish about 17:00 to 17:10. Retrieval 7 of 25 in 3 streams, finish about 15:30. B's stage 2 shards start on their own when B-eval.json is written. A's stage 2 starts from the 16:00 interim. No waits or errors since the 15:01 restart. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
