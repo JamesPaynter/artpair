@@ -125,7 +125,7 @@ All 25 applications, the embedding search's 40: 20 of 64 pairs block (31%), and 
 
 What this says:
 
-- **Pairs only is the best route so far, on 6 applications.** 8 of its 15 first-three pairs block, against 5 of 16 for the embedding search on the same applications, and 5 applications against 3 have a blocking pair. Six applications cannot separate the two: the paired test in `blocks-common.md` gives p = 0.50.
+- **Pairs only against the embedding search, on the same 6 applications.** 8 of Savant's 15 first-three pairs block, against 5 of 16, and 5 applications against 3 have a blocking pair. Six applications cannot separate the two: the paired test in `blocks-common.md` gives p = 0.50.
 - **Asking Savant for 40 patents did not help.** When Savant kept 40 and the short request picked from them, 1 of 9 pairs blocked, against 4 of 13 from the embedding search's 40 on the same 5 applications. The ranked list did no better.
 - **When it helps, it reaches patents the embedding search never kept.** Of 17 distinct blocking pairs from the whole-corpus routes, 15 have at least one patent outside the embedding 40.
 - **No route is shown better at these numbers.** Every paired test in `blocks-common.md` says the routes cannot be told apart at this many applications.
