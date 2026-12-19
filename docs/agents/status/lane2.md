@@ -43,16 +43,16 @@ I checked every number in the README and in the three images in `demo/` against 
 
 1. Line 9. The prompt cache was also cold on the 11th call (13848464), not only the first; line 109 already says 2 of the 25 were cold. Source: `usage.cached_tokens` in `results/2026-12-16/A-eval.json`.
    - Old: `The corpus text is the same in every request, so after the first call it is read from Savant's prompt cache.`
-   - New: `The corpus text is the same in every request, so Savant can read it from its prompt cache. 23 of the 25 calls did (`usage.cached_tokens` in the same file).`
+   - New: `` The corpus text is the same in every request, so Savant can read it from its prompt cache. 23 of the 25 calls did (`usage.cached_tokens` in the same file). ``
 2. Line 15. No file in the repo records which claim the examiner rejected: `data/truth.json` has the references, mail date and document number only. Line 88 says published claims can differ from the rejected ones. The record's `claim_number` is 1 because ArtPair audits the first pending claim.
    - Old: `The examiner rejected claim 1 over US7565702 and US8494169.`
-   - New: `The examiner's obviousness rejection cited US7565702 and US8494169 (`data/truth.json`). ArtPair audits claim 1, the first pending claim as published.`
+   - New: `` The examiner's obviousness rejection cited US7565702 and US8494169 (`data/truth.json`). ArtPair audits claim 1, the first pending claim as published. ``
 3. Line 77. No file in the repo says where examiners cite from.
    - Old: `Examiners mostly cite the detailed description, so the deep run tests whether more text helps.`
    - New: `The deep run tests whether more description text helps.`
 4. Line 78. The second pass is now built and pushed (1405fd7), but none of its calls have run.
    - Old: `A second pass that re-reads only the two nominated patents in full and quotes them again is being built for this gap.`
-   - New: `A second pass re-reads only the two nominated patents in full and quotes them again (`python -m obf.requote`). It is built and tested offline, and its calls have not run yet.`
+   - New: `` A second pass re-reads only the two nominated patents in full and quotes them again (`python -m obf.requote`). It is built and tested offline, and its calls have not run yet. ``
 
 Smaller points, your call:
 
