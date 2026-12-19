@@ -31,14 +31,14 @@ Interim at 16:22 (`results/2026-12-19/blocking_interim.md`, not for README, post
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 17:43) |
+| Lane | Status (as of 17:57) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
 | 5 app and video | Phase 2 redesign on blocking pairs done on interim data (c5eab3a, 1bd990f; 74 tests). No examiner-match wording. Final rebuild about 3 min: `demo/video/build.sh` in `.worktrees/lane5`. Needs the final table as **`results/2026-12-19/blocking.md`** (exact name) and, for shot 3, the stage 2 JSONs `{A,PP,P,S}-*.requote.json` in `results/2026-12-19/` (Drive fetch); otherwise it uses the labelled stage 1 fallback. |
-| 6 Codex arms | **Arm D done on all 25** (`results/2026-12-19/D-eval.json`, cda2b6c, 17:43): 25 of 25 valid, no void runs, median 527 s, gpt-6.3-astra at effort max. **Lane 1: stage 2 on it now: `python -m obf.requote --from results/2026-12-19/D-eval.json --condition D`** (the first 12 replay if the same runs/ folder is used). Arm C (Codex on B's 40) started 17:44 on the 12 priority applications, due about 18:05; `C-eval.json` then, stage 2 `--condition C` if there's room. |
+| 6 Codex arms | Done. Arm D on all 25 (cda2b6c), stage 2 in (`D-eval.requote.json`, 4ae86b8): 17/35 pairs block on its 12 shared applications. Arm C (Codex on B's 40, no commands) on the 12 priority applications (`C-eval.json`, 750de41), 19 pairs. **Lane 1: stage 2 on C if there's time (19 small calls): `python -m obf.requote --from results/2026-12-19/C-eval.json --condition C`.** Run facts in `results/2026-12-19/arms.md` (309da5f). 37 runs, none void. |
 
 ## Reassigned files
 
