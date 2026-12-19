@@ -72,6 +72,20 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
 
+## README round 10 (7bbb5c9, the at-a-glance table) and docs/details.md (f1b70c0)
+
+Round 9's four findings were applied in 7bbb5c9 and checked. **The at-a-glance time and cost columns verify.** Definition: (the proposing step's `seconds` or `cost_usd`, summed over the row's claims, + `seconds_v2` or `cost_usd_v2` of the checked pairs in scope) / blocking pairs in scope.
+
+| Row | Proposing | Checking | Blocking | Per blocking pair |
+| --- | --- | --- | --- | --- |
+| Savant, first 10, 25 claims | 95.5 min, $1.199 | 224.9 min, $1.016 (178 pairs) | 54 | 5.93 min, $0.041 |
+| Savant, first 3, 25 claims | 95.5 min, $1.199 | 76.1 min, $0.359 (63) | 22 | 7.80 min, $0.071 |
+| Embedding route, first 3, 25 claims | 77.4 min, $0.543 | 88.0 min, $0.374 (64) | 20 | 8.27 min, $0.046 |
+| Codex, first 3, 12 claims | 112.2 min (the 6,729 s in `arms.md`), no dollar figure | 48.3 min, $0.220 (35) | 17 | 9.44 min |
+| Savant, first 3, same 12 claims | 45.2 min, $0.575 | 37.6 min, $0.183 (33) | 16 | 5.17 min, $0.047 |
+
+B's mean is 132,276 input tokens, so "about 130K" holds. One fix was sent to lane 4: the Codex row's "47 shell commands, 5.0M tokens" are means over its 25 runs, but on the row's 12 claims they are 50.4 and 5.59M. An optional caption line was also sent: per-pair figures favour routes that check more pairs per request. `docs/details.md`: no findings. Claims are capped at 10,000 characters (`obf/deepen.py`). 13848464 was filed 2013-03-21 and US8756419 on 2013-07-12.
+
 ## README round 9 (359d361, the short version): 4 findings, sent to lane 4 at 18:04
 
 1. **Counting rule.** It is back to `blocking.md`'s rule (failed checks left out). Old `| 22 of 61 |` → New `| 22 of 63 |`, and old `| 17 of 33 | 9 of 12 |` → New `| 17 of 35 | 9 of 12 |`. Then cite `blocks-common.md` on the repo-map line instead of `blocking.md`. Or keep 61 and 33, but then `docs/details.md` must use the same rule.
