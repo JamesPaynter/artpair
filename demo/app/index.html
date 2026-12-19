@@ -302,6 +302,11 @@ const S = { tab: null, which: null, screen: null, filled: null, pressed: null, r
 let piles = {}, splitTags = [], shadow = null;
 
 function current() { return S.which === "own" && D.own ? D.own : D.main; }
+/* ' on 16 Dec' for the worked case's run, or the archived day of another case when known. */
+function billedDay(c) {
+  const day = c === D.main ? D.run.day : c.started_day;
+  return day ? ` on ${day.replace(" ", "\u00a0")}` : "";
+}
 
 const App = {
   tab(name) {
@@ -315,7 +320,7 @@ const App = {
     S.which = which;
     const c = current();
     $("sends").replaceChildren("Sends the claim and all ", el("b", `${fmt(c.n_patents)} patents`),
-      " in one request: ", el("b", `${fmt(c.input_tokens)} input tokens`), `, as billed on ${D.run.day.replace(" ", "\u00a0")}.`);
+      " in one request: ", el("b", `${fmt(c.input_tokens)} input tokens`), `, as billed${billedDay(c)}.`);
     $("go").textContent = `Search ${fmt(c.n_patents)} patents`;
     $("run-title").textContent = c.title;
     $("r-patents").textContent = fmt(c.n_patents);
