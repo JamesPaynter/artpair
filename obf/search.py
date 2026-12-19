@@ -210,6 +210,9 @@ def main(argv: list[str] | None = None) -> Path:
         parser.error("--filed and --title go with --claims")
     if not (args.claims or args.app_id):
         parser.error("give --claims, --app-id, or --from-run with --app-id")
+    for path in (args.claims, args.from_run):
+        if path and not path.is_file():
+            parser.error(f"no such file: {path}")
     if args.from_run:
         record, meta = from_run(args.from_run, args.app_id)
         return write(record, meta, args.out)

@@ -436,6 +436,19 @@ class Live(Workdir):
         with fake_api(FakeSavant()), self.assertRaisesRegex(SystemExit, "No shipped"):
             search.main(["--app-id", "99999999"])
 
+    def test_missing_files(self) -> None:
+        missing = (
+            ["--from-run", "missing.json", "--app-id", "13915518"],
+            ["--claims", "missing.txt", "--filed", "2013-06-11"],
+        )
+        for args in missing:
+            err = io.StringIO()
+            with fake_api(FakeSavant()) as network, redirect_stderr(err):
+                with self.assertRaises(SystemExit):
+                    search.main(args)
+            self.assertIn("no such file: missing.", err.getvalue())
+            self.assertEqual(network.call_count, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
