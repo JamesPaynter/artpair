@@ -6,8 +6,8 @@ ArtPair helps a person find prior art against one patent claim. It looks for pai
 
 ArtPair works in two steps.
 
-1. **Search.** Savant reads all 1,199 patents of the corpus in one request and returns the 40 it would rely on, ranked (`obf/pick.py`). Nothing filters the corpus before Savant reads it: no chunking, no embedding search, no summaries. A request holding all 1,199 patents of the deep corpus was billed 3,840,040 input tokens (`results/2026-12-19/size_steps.md`).
-2. **Pick and quote.** A short request reads only those 40 and proposes up to three pairs, with a quote for every claim element. A second short request then reads each pair's two patents in full and quotes again, and every quote is checked against the patent text (`obf/requote.py`).
+1. **Search.** Savant reads all 1,199 patents of the corpus in one request and returns up to 40 it would rely on, ranked (`obf/pick.py`). Nothing filters the corpus before Savant reads it: no chunking, no embedding search, no summaries. A request holding all 1,199 patents of the deep corpus was billed 3,840,040 input tokens (`results/2026-12-19/size_steps.md`).
+2. **Pick and quote.** A short request reads only those patents and proposes up to three pairs, with a quote for every claim element. A second short request then reads each pair's two patents in full and quotes again, and every quote is checked against the patent text (`obf/requote.py`).
 
 The usual first step is an embedding search: score every patent against the claim and keep the closest 40. ArtPair's comparison arm does exactly that, then hands its 40 to the same pick-and-quote requests. Same picker, same check. The only difference is who chose the 40.
 
@@ -92,7 +92,7 @@ Eval split, deep corpus. Source: `results/2026-12-19/coverage.md`.
 | Arm | Who chooses the patents the picker reads | Applications | Pairs checked | Pairs that block the claim |
 | --- | --- | --- | --- | --- |
 | B | An embedding search keeps 40 | 25 | 64 | 20 (31%) |
-| S | Savant reads all 1,199 and keeps 40 | running | | |
+| S | Savant reads all 1,199 and keeps up to 40 | running | | |
 | O | The examiner's own pair, checked the same way | 25 | 25 | 5 (20%) |
 
 The arm where Savant reads all 1,199 patents is still running. Its row goes in when its stage 2 file is in `results/2026-12-19/`.
