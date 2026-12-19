@@ -11,7 +11,9 @@ from obf.pack import estimate, iso
 URL = "https://api.subq.ai/v1/responses"
 MODEL = "subq-savant-1.4"
 EFFORTS = ("low", "high", "max")
-MAX_TOKENS = 3_400_000
+# The window is 4M tokens shared between input and output. Output with reasoning has stayed
+# under 40K tokens per call, so 3.95M of estimated input leaves room for it.
+MAX_TOKENS = 3_950_000
 MAX_BYTES = 25 * 1024**2
 # Keepalives arrive about every 15 s and time to first token can pass 45 s at ~3M tokens.
 TIMEOUT = httpx.Timeout(connect=60, read=1800, write=900, pool=60)

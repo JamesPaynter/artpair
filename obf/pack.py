@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import re
 from collections.abc import Iterable
 from pathlib import Path
@@ -12,6 +13,10 @@ from obf.ingest import load_corpus
 OUT = Path("runs/pack")
 HEADER = re.compile(r"(?m)^=== US(\d+) ")
 TRUNCATED = "[claims truncated]"
+# Measured on 25 whole-corpus requests (16 Dec 2026): request bytes / billed input tokens
+# ranged 5.2405 to 5.2413. Deeper description text may tokenise differently, so the first
+# calls at each size are read back from the API before the full-size batch.
+BYTES_PER_TOKEN = 5.24
 
 
 def iso(date: str) -> str:
@@ -23,8 +28,8 @@ def flat(text: str) -> str:
 
 
 def estimate(text: str) -> int:
-    """Tokens at four UTF-8 bytes per token."""
-    return (len(text.encode("utf-8")) + 3) // 4
+    """Tokens at the measured UTF-8 bytes per Savant token."""
+    return math.ceil(len(text.encode("utf-8")) / BYTES_PER_TOKEN)
 
 
 def block(p: Patent) -> str:
@@ -44,7 +49,7 @@ def block(p: Patent) -> str:
         "CLAIMS:",
         *(c for c in claims if c),
         *tail,
-        "DESCRIPTION (first 1,000 characters):",
+        "DESCRIPTION (opening text):",
         *(flat(line) for line in p.description_head.splitlines() if line.strip()),
     ]
     return "\n".join(lines) + "\n"

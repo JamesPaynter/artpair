@@ -4,14 +4,19 @@ SPLIT ?= tune
 EFFORT ?= high
 LIMIT ?= 0
 EVAL = $(PYTHON) -m obf.eval --effort $(EFFORT) --limit $(LIMIT)
+DESC ?= data/desc_full.jsonl.gz
+TARGET ?= 3850000
 
-.PHONY: test pack dry-run tune eval summary
+.PHONY: test pack deep dry-run tune eval summary
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
 
 pack:
 	$(PYTHON) -m obf.pack
+
+deep:
+	$(PYTHON) -m obf.deepen --desc $(DESC) --target-tokens $(TARGET)
 
 dry-run:
 	$(EVAL) --split $(SPLIT) --condition A --dry-run

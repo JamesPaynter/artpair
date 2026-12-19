@@ -74,19 +74,43 @@ def estimate_cost(condition: str, tokens: list[int], corpus_tokens: int) -> str:
     )
 
 
+def subset(patents: list, keep: set[str], size: int) -> list:
+    """`size` patents: the ones in `keep`, then the rest in a fixed order unrelated to content
+    (SHA-256 of the patent number). Used to step the request size up before a full-size run."""
+    order = sorted(patents, key=lambda p: hashlib.sha256(p.pn.encode()).hexdigest())
+    chosen = [p for p in patents if p.pn in keep]
+    chosen += [p for p in order if p.pn not in keep][: max(0, size - len(chosen))]
+    return chosen
+
+
 def evaluate(
-    split: str, condition: str, *, effort: str = "high", limit: int = 0, dry_run: bool = False
+    split: str,
+    condition: str,
+    *,
+    effort: str = "high",
+    limit: int = 0,
+    dry_run: bool = False,
+    shard: tuple[int, int] = (0, 1),
+    corpus_limit: int = 0,
 ) -> dict | None:
     if not dry_run:
         require("SUBQ_API_KEY")
     patents = load_corpus()
-    corpus_text, manifest = pack(patents)
+    rows = [r for r in load_truth() if r.split == split][: limit or None]
+    rows = rows[shard[0] :: shard[1]]
+    if not rows:
+        raise SystemExit(f"No truth rows in split {split}")
+    tag = ""
+    if shard[1] > 1:
+        tag += f".shard{shard[0]}of{shard[1]}"
+    if corpus_limit:
+        patents = subset(patents, {ref for r in rows for ref in r.refs}, corpus_limit)
+        tag += f".n{len(patents)}"
+    # Each tagged run packs into its own directory so parallel processes never share a file.
+    corpus_text, manifest = pack(patents, Path(f"runs/pack{tag}"))
     by_pn = {p.pn: p for p in patents}
     filed = {p.pn: p.filing_date for p in patents}
     apps = {a.app_id: a for a in load_applications()}
-    rows = [r for r in load_truth() if r.split == split][: limit or None]
-    if not rows:
-        raise SystemExit(f"No truth rows in split {split}")
     print(
         f"Corpus: {manifest['n_patents']} patents, ~{manifest['token_estimate']:,} tokens, "
         f"SHA-256 {manifest['sha256'][:16]}. Condition {condition}, {split}, {len(rows)} apps.",
@@ -169,15 +193,16 @@ def evaluate(
         "apps": records,
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{condition}-{split}.json"
+    path = OUT / f"{condition}-{split}{tag}.json"
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    write_summary()
+    if not tag:
+        write_summary()
     print(json.dumps(data["metrics"], indent=1))
     if data["metrics"]["errors"]:
         print(
             f"WARNING: {data['metrics']['errors']} failed calls counted as misses. Rerun to retry."
         )
-    print(f"Wrote {path} and {OUT / 'summary.md'}")
+    print(f"Wrote {path}")
     return data
 
 
@@ -251,7 +276,11 @@ ROWS = (
 def write_summary() -> Path:
     """Side-by-side A vs B table per split from runs/eval/*.json."""
     results = {}
-    for path in sorted(OUT.glob("[AB]-*.json")):
+    # Only whole runs. Shard and size-step files (A-eval.shard0of2.json, A-eval.n309.json) are
+    # partial and would overwrite the real row.
+    for path in (OUT / f"{c}-{s}.json" for s in SPLITS for c in "AB"):
+        if not path.exists():
+            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         results[data["split"], data["condition"]] = data
     lines = [
@@ -292,6 +321,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--dry-run", action="store_true", help="build prompts, estimate cost, no API"
     )
+    parser.add_argument(
+        "--shard", default="0/1", help="i/n: run every n-th application starting at i (parallel runs)"
+    )
+    parser.add_argument(
+        "--corpus-limit", type=int, default=0, help="use only N patents, to step request size up"
+    )
     parser.add_argument("--summary", action="store_true", help="only rewrite runs/eval/summary.md")
     parser.add_argument(
         "--rescore", action="store_true", help="re-verify and re-score an existing run, no API"
@@ -306,7 +341,19 @@ def main(argv: list[str] | None = None) -> None:
     if args.rescore:
         rescore(args.split, args.condition)
         return
-    evaluate(args.split, args.condition, effort=args.effort, limit=args.limit, dry_run=args.dry_run)
+    index, _, count = args.shard.partition("/")
+    shard = (int(index), int(count or 1))
+    if not 0 <= shard[0] < shard[1]:
+        parser.error("--shard must be i/n with 0 <= i < n")
+    evaluate(
+        args.split,
+        args.condition,
+        effort=args.effort,
+        limit=args.limit,
+        dry_run=args.dry_run,
+        shard=shard,
+        corpus_limit=args.corpus_limit,
+    )
 
 
 if __name__ == "__main__":
