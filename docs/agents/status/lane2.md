@@ -107,7 +107,7 @@ python scripts/split_check.py "$@"
 
 Caveats for any sentence that uses these: the routes cover different applications (A 12, P and S 5, PP 6), and "outside the 40" is measured against this repo's retriever (bge-small over title, abstract and the first 1,500 characters of claims). No pair was found by two Savant routes, so "together" is the plain sum.
 
-**Post at 3729bd1: correct.** The X post is 263 characters as X counts them and the description 428, both as stated. 3,836,565 to 3,839,951 tokens is from `PP-eval.json`, and the post compares no routes. Optional: the description says the short request "quotes every element", but it gives a quote or says "none". Old `and quotes every element.` → New `and gives a quote for each element or says none.` (the description becomes 440 characters).
+**Post at 3729bd1: correct.** The X post is 263 characters as X counts them and the description 428, both as stated. 3,836,565 to 3,839,951 tokens is from `PP-eval.json`, and the post compares no routes. Optional: the description says the short request "quotes every element", but it gives a quote or says "none". Old `and quotes every element.` → New `and gives a quote for each element or says none.` (the description becomes 451 characters, still under 500).
 
 **Round 4, README at c060682 (pairs-only route, worked case 13444483): every number matches. One citation to fix, and one snapshot note.**
 
