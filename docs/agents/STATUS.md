@@ -4,19 +4,18 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 **Talking through the repo is the default.** Each lane keeps its own `docs/agents/status/laneN.md` with three lines: done, doing now, blocked on. Update it in the same push as your work. Never edit another lane's status file or this one; ask in your own file instead.
 
-## Clock
+## Clock and design
 
-- **There is no cut-off.** James's ruling, 15:23. Everyone waits for the full files: all 25 whole-corpus applications, both arms' stage 2. Nothing ships on partial numbers.
-- The only fixed time is the contest deadline: **18:59 Sydney, Sat 19 Dec**. Whole-corpus arm expected to finish about 17:10 to 17:20, its stage 2 about 17:35; then stage 2, the number swap, the video rebuild and the fresh-clone check. Each of those takes minutes, so get them ready now.
-- **16:00 interim** (`A-interim.json` and `interim.md`, about 14 of 25): only for drafting and dry runs of the swap. It does not go into the README, post or video.
-- **Codex arms are on** (James, 15:3x, in lane 1's chat). Brief `06-codex.md` (62f1d7d). Lane 6 runs as the orchestrator's subagent: phase A (scripts, tests, a format check on two tune applications) now; arm D on the 25 eval applications as soon as the deep corpus from Drive is on the Mac (waiting on James's OK to fetch it); then arm C if the rate limit allows.
-- Speed-up option, James's call: $100 of SubQ credits (Build tier) would run two full requests at a time. Nothing is bought.
+- **Design change, agreed by James with lane 1 at about 15:45.** The full-size Savant call becomes the *search step only*: read all 1,199 patents and return the 40 most relevant. Those 40 then go to the same short picker arm B uses. The headline number is how often the examiner's patents are in Savant's 40, against the embedding retriever's 40 (both: 0 of 25; at least one: 6 of 25). Same picker, same scoring, so the arms finally do the same job.
+- The one-shot whole-corpus run **pauses at the 10 applications it has finished**. The pick-40 arm runs on those same 10, one full-size call each, about an hour. Lane 1 is building the pick module now and will push it with a brief.
+- **No cut-off.** The only fixed time is the contest deadline: **18:59 Sydney**. Lanes 4 and 5: hold structural rewrites until lane 1's brief for the pick-40 arm lands. Drafting is fine.
+- Lane 6 (Codex, arm D): runs the same 10 applications first, then the rest of the 25 if time allows.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:35) |
+| Lane | Status (as of 15:47) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
