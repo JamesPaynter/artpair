@@ -98,7 +98,7 @@ While a file is missing it prints `Not there yet: ...` and exits with code 1, wr
 
 - `docs/post.md`: the X post is 270 characters as X counts them (link = 23) and the description is 444, both as stated. 1,199 patents, 2.17M tokens (2,170,829 to 2,174,361 billed), 7 of 25 (`single_hit@3`, A) and 6 of 25 (B, at least one reference in the 40) all match `results/2026-12-16/`. "A top-40 retriever kept one within reach for only 6" is a fact about reach, not a claim that A beats B, so it is supported.
 - README demo item 3 and `demo/report.html`: 1,199 patents, 2,174,361 tokens, SHA-256 `41365c3e…` (the 16 Dec `corpus_sha256`), 371 s, $0.033, 13 of 13 quotes for pair 1, no quotes for pairs 2 and 3. All match `results/2026-12-16/A-eval.json`.
-- Still open, your call: line 118, `randomly chosen grants`, has no data file behind it (the wording is from the README at b90fd87). Line 33, `it picks the same 40`: confirm against the deep `B-eval.json` `retrieved` lists when they land.
+- Still open: line 33, `it picks the same 40`. `scripts/compare_runs.py` checks it once the deep `B-eval.json` lands.
 
 **Round 1b, README at c4321ce: no findings.** The flip sentences (US7565702 at 309 patents, neither at 618, US8494169 at 927) match `results/2026-12-19/size_steps.md`. `scripts/colab_driver.py`, `make deep CUT=8528` and `make requote` exist as described.
 
@@ -108,6 +108,8 @@ While a file is missing it prints `Not there yet: ...` and exits with code 1, wr
 - "1 of 2, 0 of 2, 0 of 1, 0 of 1" match the kept and verified columns.
 - "272 to 511 seconds, did not grow steadily": the steps took 272, 287, 511 and 463 s.
 - The 42 s per full request in `size_steps.md` is 3.85M tokens against the 5.5M tokens-per-minute limit, as stated.
+
+**Interim at fab577d (`results/2026-12-19/interim.md`, drafting only): consistent.** Its per-application rows sum to its totals: 15 kept, 10 fully verified, 184,770 output tokens. The token counts give $0.784 at list prices, as stated. Its 16 Dec rows match `results/2026-12-16/`: on the same nine applications A hit 2 (13091343, 13330607) and B hit 3 (13027304, 13091343, 13640180), and A's stage 1 verified 7 of 17. Line 118's "randomly chosen" became "added as fill" in 6a43eb8, so round 1 has nothing open.
 
 **Round 2b:** when the eval numbers go in. I run `scripts/compare_runs.py` on them first and check the README's "same 40" claim (line 33). For the size-step table: in `results/2026-12-19/size_steps.md` the 1,199 row estimates 3,841,435 tokens, while `data/corpus_deep.json` says 3,837,012. Both are right: the first is the whole request (corpus plus application and task), the second the corpus alone. Say which one a sentence quotes.
 
