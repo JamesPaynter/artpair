@@ -72,6 +72,7 @@ class CompareRuns(unittest.TestCase):
         out = str(self.dir / "compare.md")
         text = run("--old", str(DEC16), "--new", str(DEC16), "--out", out)
         for row in (
+            "All four files cover the same 25 applications.",
             "| single_hit@3 | 7/25 (28%) | 7/25 (28%) |",
             "| single_hit@3 | 4/25 (16%) | 4/25 (16%) |",
             "| verified_rate (combinations) | 26/53 (49%) | 26/53 (49%) |",
@@ -143,6 +144,24 @@ class CompareRuns(unittest.TestCase):
         self.assertIn("### 19 Dec, deep\n\n- Both arms: 1 (13915518)", named)
         self.assertNotIn("| Both examiner references", text.partition("### B: ")[0])
         self.assertIn("### new\n\n- Both arms: 1 (13915518)\n- A only: 2 (14282150, 99999999)", b)
+
+    def test_interim_file_and_common(self) -> None:
+        old, new, out = self.dir / "old", self.dir / "new", str(self.dir / "c.md")
+        write_run(old, "a" * 64, [app(APP1, 0), app(APP2, 1)], [app(APP1, 1), app(APP2, 1)])
+        write_run(new, "b" * 64, [app(APP1, 1), app(APP2, 1)], [app(APP1, 1), app(APP2, 0)])
+        interim = self.dir / "A-interim.json"
+        interim.write_text(json.dumps({"condition": "A", "apps": [app(APP1, 1)]}))  # no SHA
+        args = ["--old", str(old), "--new", str(new), "--new-a", str(interim), "--out", out]
+        mixed = run(*args)
+        self.assertIn("**The files cover different numbers of applications", mixed)
+        self.assertIn("new A 1", mixed)
+        self.assertIn(f"`{interim}`", mixed)
+        self.assertIn("| Corpus SHA-256 | `aaaaaaaa…` | - |", mixed)
+        same = run(*args, "--common")
+        self.assertIn("With `--common`: only the 1 applications present in all four files.", same)
+        self.assertIn("| Applications | 1 | 1 |", same)
+        self.assertIn("| single_hit@3 | 0/1 (0%) | 1/1 (100%) |", same)
+        self.assertNotIn(APP2, same.partition("## Hits gained")[2])
 
     def test_missing_run_exits_with_a_message(self) -> None:
         out = self.dir / "compare.md"
