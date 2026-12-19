@@ -15,7 +15,7 @@ Tested on 25 real patent claims. Each method proposes 3 pairs per claim, and the
 | --- | --- | --- | --- | --- |
 | **Savant reads all 1,199 patents in one request** | 22 | 12 of 25 | 3.5 min | $0.05 |
 | Embedding search picks 40 patents, Savant reads those | 20 | 12 of 25 | 2.9 min | $0.02 |
-| Codex agent searches the patents as files | 36 | 18 of 25 | 8.8 min | not priced (subscription) |
+| GPT Astra 6.3 max effort (Codex) searches the patents as files | 36 | 18 of 25 | 8.8 min | not priced (subscription) |
 | The patent examiner's own pair | 5 | 5 of 25 | | |
 
 Savant returns up to 30 pairs per claim. Checking its first 10 instead of 3 gives 54 blocking pairs on 14 claims.
@@ -77,11 +77,11 @@ What this says:
 
 ## The control that beat it
 
-We also gave the same 1,199 patents, as files, to a coding agent that searches them step by step (Codex, gpt-6.3-astra, highest effort). Same check, all 25 claims, first 3 pairs each:
+We also gave the same 1,199 patents, as files, to a coding agent that searches them step by step: GPT Astra 6.3 at max effort, run through Codex (`gpt-6.3-astra`, codex-cli 0.179.0). Same check, all 25 claims, first 3 pairs each:
 
 | First 3 pairs | Blocking pairs | Claims with a blocking pair | Time per claim, median | Steps per claim |
 | --- | --- | --- | --- | --- |
-| Codex agent with file search | 36 of 68 | 18 of 25 | 527 s | 47 shell commands |
+| GPT Astra 6.3 max effort (Codex), file search | 36 of 68 | 18 of 25 | 527 s | 47 shell commands |
 | Savant reads all 1,199 | 22 of 61 | 12 of 25 | 211 s | 1 request |
 | Embedding search keeps 40 | 20 of 64 | 12 of 25 | | |
 
