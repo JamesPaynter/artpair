@@ -2,8 +2,6 @@
 
 ## 19 Dec run
 
-**Lane 1's driver is running; do not start these cells while it goes.**
-
 The 19 Dec run was driven by one background script in Colab, in this order: size steps on 13330607, the whole-corpus arm in 5 shards and the retrieval arm in 3, all in parallel, then one unsharded pass per arm that replays the archive. The cells below run the same steps with the same shard counts. The script itself is `scripts/colab_driver.py`; the last section lists where it differs from these cells.
 
 Run these cells in order, top to bottom, in a CPU runtime. Before starting, add a Colab secret named `SUBQ_API_KEY` (key icon in the left sidebar) and give this notebook access to it.
@@ -155,7 +153,7 @@ from IPython.display import Markdown
 Markdown(Path("runs/eval/summary.md").read_text())
 ```
 
-**9. Stage 2 quoting, both arms, in parallel shards.** One short request per nominated pair, about 50K input tokens: only its two patents in full, and the claim with its elements. Do not run it as one process. `make requote` sends the calls one at a time, 53 to 57 per arm, which takes more than 2 hours per arm. Each arm runs as shards side by side, then one plain run replays every archived call and writes the file. These cells follow lane 2's handoff in `docs/agents/status/lane2.md`. They can start before cell 8 ends, as each one says.
+**9. Stage 2 quoting, both arms, in parallel shards.** One short request per nominated pair, about 50K input tokens: only its two patents in full, and the claim with its elements. Do not run it as one process. `make requote` sends the calls one at a time, 53 to 57 per arm, which takes more than 2 hours per arm. Each arm runs as shards side by side, then one plain run replays every archived call and writes the file. They can start before cell 8 ends, as each one says.
 
 Each finished call prints a line `Q <arm> <app_id> r<rank> <seconds>s ...` in `runs/logs/Q<arm><i>.log`. If time runs short, add `"--top", "1"` to every shard and to both plain runs: it quotes only each application's rank 1 pair, 25 calls per arm. Use the same `--top` for both arms so they stay comparable.
 
@@ -215,7 +213,7 @@ Markdown(Path("runs/eval/requote.md").read_text())
 !make search APP=13330607
 ```
 
-**11. Keep the results.** Copies the outputs into `results/2026-12-19/`, saves that folder to Drive and downloads it as a zip. Unzip it into the repository's `results/` and commit. It leaves `results/2026-12-19/size_steps.md` alone: that is lane 1's write-up, with more columns than cell 5's table in `runs/eval/size_steps.md`.
+**11. Keep the results.** Copies the outputs into `results/2026-12-19/`, saves that folder to Drive and downloads it as a zip. Unzip it into the repository's `results/` and commit. It leaves `results/2026-12-19/size_steps.md` alone: that is the 19 Dec write-up, with more columns than cell 5's table in `runs/eval/size_steps.md`.
 
 ```python
 out = Path("results/2026-12-19")

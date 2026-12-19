@@ -79,7 +79,10 @@ PATHLIKE = re.compile(
 # Strings that only appear when something outside the work folder was listed or read.
 OUTSIDE = ("/Users/", "SubQ-Savant-Challenge", "truth.json", "auth.json")
 # Top-level directories that exist on this machine: an absolute token under one is a real path.
-ROOTS = frozenset(os.listdir("/"))
+# Top-level folders that make a path real. The macOS names are always included, so the audit
+# and its tests behave the same on Linux, where / has no Users or private.
+ROOTS = frozenset(os.listdir("/")) | {"Users", "private", "Volumes", "System", "Library",
+                                      "Applications", "home", "etc", "var", "tmp", "opt"}
 KEYLIKE = re.compile(
     r"\bsk-[A-Za-z0-9_-]{16,}|(?i:\bbearer\s+)[A-Za-z0-9._~+/=-]{20,}|\bgh[opsu]_[A-Za-z0-9]{20,}"
     r"|\bgithub_pat_[A-Za-z0-9_]{20,}|\bxox[abp]-[A-Za-z0-9-]{10,}|\bAKIA[0-9A-Z]{16}\b"

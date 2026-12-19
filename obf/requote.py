@@ -274,7 +274,7 @@ def load(source: Path, desc: Path) -> tuple[dict, dict, dict]:
         raise SystemExit(f"No {source}. Run python -m obf.eval for that split and arm first.")
     if not desc.exists():
         raise SystemExit(
-            f"No {desc}. It is exported from BigQuery in Colab, see docs/agents/01-runs.md."
+            f"No {desc}. It is exported from BigQuery in Colab, see colab.md."
         )
     data = json.loads(source.read_text(encoding="utf-8"))
     patents = {p.pn: p for p in load_corpus()}
