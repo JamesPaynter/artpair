@@ -12,13 +12,15 @@ import re
 import shutil
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from obf import search
+import httpx
+
+from obf import Application, savant, search
 from obf.ingest import load_corpus
-from obf.pack import flat, pack_subset
+from obf.pack import blocks, flat, pack_subset
 from obf.report import match, render
 from obf.verify import sources, verify
 
@@ -283,6 +285,156 @@ class FromRun(Workdir):
             search.from_run(path, "14282150")
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             search.main(["--from-run", str(path)])
+
+
+def sse(*events: dict) -> str:
+    lines = [": keepalive", ""]
+    for event in events:
+        lines += [f"event: {event['type']}", "data: " + json.dumps(event), "", ": keepalive", ""]
+    return "\n".join(lines + ["data: [DONE]", ""])
+
+
+class FakeSavant:
+    """Mock Responses API that answers every request with ANSWER."""
+
+    def __init__(self) -> None:
+        self.bodies: list[dict] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        assert request.url == savant.URL
+        assert request.headers["authorization"] == "Bearer test-key"
+        self.bodies.append(json.loads(request.content))
+        text = json.dumps(ANSWER)
+        message = {"type": "message", "content": [{"type": "output_text", "text": text}]}
+        usage = {"input_tokens": 1000, "input_tokens_details": {"cached_tokens": 600}}
+        usage["output_tokens"] = 200
+        response = {"status": "completed", "output": [message], "usage": usage}
+        return httpx.Response(200, text=sse({"type": "response.completed", "response": response}))
+
+
+@contextmanager
+def fake_api(handler):
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        patch("httpx.stream", side_effect=client.stream) as network,
+        patch.dict(os.environ, {"SUBQ_API_KEY": "test-key"}),
+    ):
+        yield network
+
+
+CLAIMS = """What is claimed is:
+
+1. (Cancelled)
+
+2. A method for securing a data set, the method comprising:
+determining a number of portions of data into which to distribute the data set; and
+appending redundancy data to each of the portions of data.
+
+3. The method of claim 2, wherein the portions are stored separately.
+"""
+
+
+class Claims(unittest.TestCase):
+    def test_numbered(self) -> None:
+        claims = search.parse_claims(CLAIMS.replace("\n", "\r\n"))
+        self.assertEqual([c.split(".")[0] for c in claims], ["1", "2", "3"])
+        self.assertEqual(claims[0], "1. (Cancelled)")
+        self.assertEqual(
+            claims[1].splitlines(),
+            [
+                "2. A method for securing a data set, the method comprising:",
+                "determining a number of portions of data into which to distribute the data set;"
+                " and",
+                "appending redundancy data to each of the portions of data.",
+            ],
+        )
+        tight = search.parse_claims("1. A device.\n2) not a number\n2. The device of claim 1.")
+        self.assertEqual(tight, ("1. A device.\n2) not a number", "2. The device of claim 1."))
+
+    def test_unnumbered(self) -> None:
+        second = "The device of the first claim, made of 1.5 mm steel."
+        text = f"A device comprising\na lever.\n\n\n{second}"
+        self.assertEqual(
+            search.parse_claims(text), ("1. A device comprising\na lever.", f"2. {second}")
+        )
+        self.assertEqual(search.parse_claims("  \n\n "), ())
+
+    def test_cancelled_first_claim(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "claims.txt"
+            path.write_text(CLAIMS, encoding="utf-8")
+            app = search.from_claims(path, "2013-06-11", "")
+            self.assertIsInstance(app, Application)
+            self.assertEqual(app.claim1[0], "2")
+            self.assertEqual(app.filing_date, "20130611")
+            path.write_text("1. (Canceled)\n\n2. (cancelled)", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "cancelled"):
+                search.from_claims(path, "2013-06-11", "")
+            path.write_text("\n", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "No claims"):
+                search.from_claims(path, "2013-06-11", "")
+
+
+class Live(Workdir):
+    def test_claims_sends_one_request(self) -> None:
+        Path("claims.txt").write_text(CLAIMS, encoding="utf-8")
+        api = FakeSavant()
+        args = ["--claims", "claims.txt", "--filed", "2013-06-11", "--title", "Data <splitting>"]
+        with fake_api(api) as network, redirect_stdout(io.StringIO()):
+            out = search.main(args + ["--out", "report.html"])
+            self.assertEqual(network.call_count, 1)
+            self.assertEqual(len(api.bodies), 1)
+            search.main(args)  # an identical request replays the archive
+            self.assertEqual(network.call_count, 1)
+        body = api.bodies[0]["input"]
+        sent = body.partition("\n\n=== APPLICATION ===\n")
+        self.assertEqual(len(blocks(sent[0])), 6)  # the whole fixture corpus
+        self.assertTrue(sent[2].startswith("Claims under search | filed 2013-06-11\n"))
+        self.assertIn("TITLE: Data <splitting>\n", sent[2])
+        self.assertIn("CLAIMS:\n1. (Cancelled)\n2. A method for securing", sent[2])
+        self.assertIn("claim 2 of the application", sent[2])
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("Prior-art search: Data &lt;splitting&gt;", page)
+        self.assertIn("claim 2 · filed 2013-06-11", page)
+        self.assertIn("6 patents in one request", page)
+        self.assertIn("1,000, as billed by the API", page)
+        self.assertNotIn("the examiner's pair", page)
+        self.assertEqual(marks(page), (5, 4))
+
+    def test_app_id(self) -> None:
+        api = FakeSavant()
+        with fake_api(api) as network, redirect_stdout(io.StringIO()):
+            out = search.main(["--app-id", "13915518"])
+            self.assertEqual(network.call_count, 1)
+        self.assertEqual(out, Path("runs/search/13915518.html"))
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("US20130275768A1 · claim 2 · filed 2013-06-11", page)
+        self.assertIn("proposed in pair 1<", page)
+        saved = Path("runs/search/13915518.json")
+        with patch("httpx.stream") as network, redirect_stdout(io.StringIO()):
+            args = ["--from-run", str(saved), "--app-id", "13915518", "--out", "b.html"]
+            again = search.main(args)
+        self.assertEqual(network.call_count, 0)
+        self.assertEqual(again.read_text(encoding="utf-8"), page)
+
+    def test_bad_arguments(self) -> None:
+        bad = (
+            ["--claims", "c.txt"],
+            ["--claims", "c.txt", "--filed", "11/06/2013"],
+            ["--claims", "c.txt", "--filed", "2013-06-11", "--app-id", "13915518"],
+            ["--app-id", "13915518", "--filed", "2013-06-11"],
+            ["--from-run", "A.json"],
+            [],
+        )
+        for args in bad:
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                search.main(args)
+        with patch.dict(os.environ, {"SUBQ_API_KEY": ""}), self.assertRaisesRegex(
+            SystemExit, "SUBQ_API_KEY"
+        ):
+            search.main(["--app-id", "13915518"])
+        with fake_api(FakeSavant()), self.assertRaisesRegex(SystemExit, "No shipped"):
+            search.main(["--app-id", "99999999"])
 
 
 if __name__ == "__main__":
