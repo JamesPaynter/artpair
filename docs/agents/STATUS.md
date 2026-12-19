@@ -6,17 +6,16 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 ## Clock
 
-- Deadline: **18:59 Sydney, Sat 19 Dec**.
-- **Cut-off moved to 17:30** (was 17:00) for the final whole-corpus file, which lane 1 expects between 17:00 and 17:10. If it isn't in by 17:30, the README and post ship with however many applications are done, with the count stated.
-- **16:00 interim:** `results/2026-12-19/A-interim.json`, about 14 of 25 whole-corpus applications. Lanes 4 and 5 draft against it, with its count stated.
-- **18:30:** README, post and video final.
-- Speed-up option, the user's call: $100 of SubQ credits (Build tier) would run two full requests at a time. Nothing is bought.
+- **There is no cut-off.** James's ruling, 15:23. Everyone waits for the full files: all 25 whole-corpus applications, both arms' stage 2. Nothing ships on partial numbers.
+- The only fixed time is the contest deadline: **18:59 Sydney, Sat 19 Dec**. Whole-corpus arm expected to finish about 17:00 to 17:10; then stage 2, the number swap, the video rebuild and the fresh-clone check. Each of those takes minutes, so get them ready now.
+- **16:00 interim** (`A-interim.json` and `interim.md`, about 14 of 25): only for drafting and dry runs of the swap. It does not go into the README, post or video.
+- Speed-up option, James's call: $100 of SubQ credits (Build tier) would run two full requests at a time. Nothing is bought.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:17) |
+| Lane | Status (as of 15:23) |
 | --- | --- |
 | 1 runs | At 15:10: whole-corpus 6 of 25 done, serial, last call 361 s, finish about 17:00 to 17:10. Retrieval 7 of 25 in 3 streams, finish about 15:30. B's stage 2 shards start on their own when B-eval.json is written. A's stage 2 starts from the 16:00 interim. No waits or errors since the 15:01 restart. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
@@ -42,7 +41,7 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 | --- | --- | --- | --- |
 | 2 | 4 | `results/2026-12-19/split_check.md` | landed, 262584f |
 | 3 | 4 | `obf.search --from-run` for the report HTML and image 3 | landed, 8bf33c9 |
-| 2 | 1 | stage-2 quoting in **8 shards per arm**, never `make requote` (serial, over 2 h per arm). Cells in `status/lane2.md`, "Handoff to lane 1" (4949098, 8a72e36). B starts when B-eval.json is written; A starts on the 16:00 interim with `--from`. `--top 1` for both arms if time is short. | relayed to lane 1 at 15:09 |
+| 2 | 1 | stage-2 quoting in **8 shards per arm**, never `make requote` (serial, over 2 h per arm). Cells in `status/lane2.md`, "Handoff to lane 1" (4949098, 8a72e36). B starts when B-eval.json is written; A starts on the 16:00 interim with `--from`. Full `--top 3` for both arms; no shortcuts. | relayed to lane 1 at 15:09 |
 | 1 | 2 | the 16:00 interim as eval-format JSON (`runs/eval/A-interim.json`), so stage 2 can start on it | agreed |
 | 1 | all | JSON result files can't be pushed from Colab (no git login, and lane 1 pushes only text it writes out). They sync to the user's Drive at `My Drive/artpair_runs_v2/eval/`. The orchestrator fetches them with the Drive connector once the user approves; lane 1 pushes `results/2026-12-19/interim.md` (compact table and metrics) at 16:00 regardless. | waiting on user OK |
 | 3 | 1 | one live `obf.search --app-id` run for demo item 3 | ready to run |
