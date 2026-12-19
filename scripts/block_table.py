@@ -150,16 +150,25 @@ def pooled(rows: list[tuple[str, list]], pool: Sequence[str]) -> tuple[str, list
     return f"{' + '.join(pool)} together, distinct pairs", list(seen.values())
 
 
-def reach(arms: list[tuple[str, dict]], retriever: dict, pool: Sequence[str] = ()) -> list[str]:
+def reach(
+    arms: list[tuple[str, dict]], retriever: dict, pool: Sequence[str] = (), short: bool = False
+) -> list[str]:
     """Each arm's blocking pairs, by how many of their patents were in the retriever's 40."""
     forty = {r["app_id"]: set(r["retrieved"]) for r in retriever["apps"]}
+    head = (
+        ["Blocking pairs with a patent outside the retriever's 40 for the same application:"]
+        if short
+        else [
+            "## Blocking pairs the retriever route can't reach",
+            "",
+            "For each blocking pair, how many of its two patents were among the 40 the embedding"
+            " retriever returned for the same application (`retrieved`). A pair with a patent"
+            " outside the 40 could not have been proposed by the retriever route.",
+        ]
+    )
     lines = [
         "",
-        "## Blocking pairs the retriever route can't reach",
-        "",
-        "For each blocking pair, how many of its two patents were among the 40 the embedding"
-        " retriever returned for the same application (`retrieved`). A pair with a patent"
-        " outside the 40 could not have been proposed by the retriever route.",
+        *head,
         "",
         "| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -274,11 +283,16 @@ def metric_table(arms: list[tuple[str, dict]]) -> list[str]:
 
 
 def each_report(
-    arms: list[tuple[str, dict]], files: list[Path], each: Sequence[str], against: Sequence[str]
+    arms: list[tuple[str, dict]],
+    files: list[Path],
+    each: Sequence[str],
+    against: Sequence[str],
+    retriever: dict | None = None,
 ) -> str:
-    """One same-applications table per arm in `each`, beside the arms in `against`."""
+    """One same-applications table per item of `each` ("PP", or "PP+D" for two routes),
+    beside the arms in `against`."""
     by_tag = {tag(name): (name, data) for name, data in arms}
-    unknown = (set(each) | set(against)) - by_tag.keys()
+    unknown = ({x for item in each for x in item.split("+")} | set(against)) - by_tag.keys()
     if unknown:
         raise SystemExit(f"--each/--against name no --arm: {', '.join(sorted(unknown))}")
     lines = [
@@ -288,7 +302,7 @@ def each_report(
         + ", ".join(f"`{f}`" for f in files)
         + ". Every cell is computed from those files.",
         "",
-        "Each section puts one route beside " + " and ".join(against) + " on only the"
+        "Each section puts the routes it names beside " + " and ".join(against) + " on only the"
         " applications present in all of their files (`--common`), and counts "
         + (f"each application's first {LIMIT[0]} checked pairs." if LIMIT[0] else "all pairs.")
         + " A pair blocks the claim when stage 2 gave every claim element an exact quote,"
@@ -300,12 +314,15 @@ def each_report(
     ]
     sections: list[str] = []
     for route in each:
-        group = [by_tag[route], *(by_tag[x] for x in against)]
+        first, *more = route.split("+")
+        group = [by_tag[x] for x in (first, *more, *against)]
         dropped = restrict_arms(group)
         paired = tests(group)
-        lines.append(f"- {route}: {summary(paired)}")
+        rest = " and ".join(against)
+        lines.append(f"- {' against '.join([first, *more])}: {summary(paired)}")
         sections += [
-            f"## {route} against " + " and ".join(against),
+            f"## {first} against "
+            + (f"{', '.join(more)} (and {', '.join(against)})" if more else rest),
             "",
             f"**n = {len(group[0][1]['apps'])}** applications.",
             "",
@@ -316,6 +333,8 @@ def each_report(
             *paired,
             "",
         ]
+        if retriever is not None:
+            sections += [*reach(group, retriever, short=True)[1:], ""]
         if dropped:
             sections += [f"Left out: {len(dropped)} applications not in every file.", ""]
     count = sum(line.startswith("- ") and " against " in line for line in sections)
@@ -358,7 +377,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     loaded = load_run({str(i): f for i, f in enumerate(files)})
     arms = [(name, loaded[str(i)]) for i, (name, _) in enumerate(args.arm)]
     if args.each:
-        write(each_report(arms, files, args.each, args.against), args.out)
+        retriever = load_run({"r": args.reach})["r"] if args.reach else None
+        write(each_report(arms, files, args.each, args.against, retriever), args.out)
         return
     dropped = restrict_arms(arms) if args.common else None
     retriever = load_run({"r": args.reach})["r"] if args.reach else None

@@ -169,6 +169,9 @@ class BlockTable(unittest.TestCase):
         noted = self.run_table(*args, "--each", "B", "--against", "O", "--note", "Lane 1 differs.")
         self.assertIn("counts as checked and not blocking. Lane 1 differs.", noted)
         self.assertNotIn("Lane 1 differs.", self.run_table(*args))
+        both = self.run_table(*args, "--top", "3", "--each", "B+O", "--against", "B")
+        self.assertIn("## B against O (and B)", both)
+        self.assertIn("- B against O: ", both)
         with self.assertRaises(SystemExit):
             block_table.main([*args, "--each", "X", "--against", "O", "--out", str(self.dir / "x")])
 

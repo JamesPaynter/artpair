@@ -18,6 +18,6 @@ set -- \
   --arm "D: Codex agent (12)" $R/D-eval.requote.json
 $PY scripts/block_table.py "$@" --note "$NOTE" --top 3 --reach $R/B-eval.json --pool A P S PP --out $R/blocks.md >/dev/null
 $PY scripts/block_table.py "$@" --note "$NOTE" --reach $R/B-eval.json --pool A P S PP --out $R/blocks-all-pairs.md >/dev/null
-$PY scripts/block_table.py "$@" --note "$NOTE" --top 3 --each PP D S P A --against B O --out $R/blocks-common.md >/dev/null
+$PY scripts/block_table.py "$@" --note "$NOTE" --top 3 --reach $R/B-eval.json --each PP+D PP D S P A --against B O --out $R/blocks-common.md >/dev/null
 $PY scripts/split_check.py "$@" >/dev/null
 echo "wrote $R/blocks.md, blocks-all-pairs.md, blocks-common.md, split_check.md"
