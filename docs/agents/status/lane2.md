@@ -72,6 +72,10 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
 
+## README round 11 (03133f4, Codex on 25): clean
+
+Every figure matches dfc278f: 36/71 and 18 of 25, p = 0.03 (6 against 0), p = 0.07 and p = 1.00, 21 tests, 36 of 36 reach, 22/63, 20/64, 5/25, 54 on 14 claims, the at-a-glance medians (3.5, 2.9, 8.8 min) and means ($0.05, $0.02), 5.0M against 3.84M, 527 s and 211 s. "An agent that searches the files found more" is supported, and the p it rests on is stated as uncorrected. One optional nit was sent: line 12, "Each method proposes 3 pairs per claim", against line 21, "up to 30".
+
 ## Codex agent on all 25 claims (dfc278f, from cdd46c7's `D-eval.requote.json`)
 
 `blocks-common.md`, "PP against D (and B, O)", n = 25, first 3 pairs per claim, under the agreed rule:
