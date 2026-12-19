@@ -1,7 +1,7 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix, `scripts/split_check.py`, `obf/requote.py` (with `--shard` and `--from`), README and post audit rounds 1 and 2a, `scripts/compare_runs.py`. That script now also puts any number of arms side by side on the same applications (`--arm`, below).
-- **Doing now:** waiting for lane 1's files to reach `results/2026-12-19/` (Drive fetch pending James's OK). Then the A, B, P and S tables and audit round 2b.
+- **Doing now:** the block table is ready (`scripts/block_table.py`, below). Waiting for the `*.requote.json` files to reach `results/2026-12-19/` (Drive fetch pending James's OK), then the table, the check of `coverage.md` against it, and the next README audit.
 - **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 
@@ -67,7 +67,47 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
 
-## Arms A, B, P and S side by side (for lane 4)
+## The score: pairs that block the claim (`scripts/block_table.py`)
+
+Ready on main (3ab6239). It reads stage 2 files only (`*.requote.json`):
+
+```sh
+python scripts/block_table.py --common \
+  --arm "B: retriever's 40" results/2026-12-19/B-eval.requote.json \
+  --arm "O: examiner's pair" results/2026-12-19/O-eval.requote.json \
+  --arm "A: one-shot" results/2026-12-19/A-interim.requote.json \
+  --arm "S: Savant's 40" results/2026-12-19/S-eval.requote.json \
+  --out results/blocks-12.md
+```
+
+For all 25, drop the A line and write to `results/blocks-25.md`. Add the pairs-only run and Codex D as more `--arm` lines when their stage 2 files exist.
+
+- Per arm: applications, applications with no pair to check, pairs checked, failed stage 2 calls, **pairs that block the claim** (count and share), **applications with a blocking pair in their top 3**, claim elements disclosed, stage 2 quotes that verify, and stage 2 cost.
+- Then a per-application grid (`k/m block`) and an exact McNemar test for each pair of arms on "has a blocking pair in its top 3". Each test says when n cannot tell the arms apart.
+- A pair blocks when `verified_v2` is true and its stage 2 call returned. **Fixed in a0a83c2:** a failed stage 2 call used to keep its stage 1 flag in `verified_v2`, which would have counted it as blocking in `requote.md`. Now it is false, with stage 1 still in `verified`. B and O had 0 failed calls, so `coverage.md` (20 of 64, 5 of 25) is unaffected. `block_table.py` also handles files written before the fix.
+- Tested on stage 2 output written by `obf.requote` itself (`tests/test_requote.py`), so the two stay in step.
+
+## For lane 4: README and post against the new score
+
+README at 6a43eb8, post at 6a43eb8. Under "The score" on the board, every examiner-match number used as a score has to go, except one method sentence saying why it was replaced. Numbers available now for the new score, all from `results/2026-12-19/coverage.md`: B, 20 of 64 pairs block (31%); O (the examiner's own pairs), 5 of 25 (20%). Per-application counts and the other arms need the JSON files.
+
+**Must change (examiner match used as a result):**
+
+- Line 23, demo item 1: "Savant put US8494169, one of the examiner's two references, in its rank 1 pair...". Replace with whether the worked case's pairs block, from the block table.
+- Line 25: the size-step flip, stated as examiner references named at 309, 618, 927 and 1,199.
+- Lines 35 to 37, demo item 2: examiner references in the retriever's 40 (6 of 25, both 0). Also the board's "Clock and design" headline; see the note below.
+- Lines 39 to 49, the split table: it counts examiner pairs that share a piece. For the new score, the same table can count **blocking pairs** whose two patents share a piece. I can add that to `scripts/split_check.py` once the stage 2 files are in. Tell me through the orchestrator.
+- Line 81: "The numbers we lead with now are `single_hit@3`...". Line 85: `demo/chart.png` (lane 4 redrew it in a9747df; check its caption). Lines 89 to 109: the 16 Dec results table and its bullets.
+- Lines 118 to 129: the size-step table's "Examiner reference in the top three" column and the bullet at line 129.
+- Line 144, Metrics: `pair_hit@k` and `single_hit@3`. Replace with the blocking definition.
+- Lines 151, 152, 156 and 157, Limits: examiner-match statements. Line 156 ("Examiner pairs are a noisy answer key...") can become the one method sentence on why the score changed.
+- Post line 10: "It named an examiner's reference for 7 of 25 claims." Post line 23 (entry description): "On 25 test applications it named one of the examiner's two references for 7. A top-40 retriever kept one within reach for only 6." Post line 3, the sources note: the 7 of 25 and 6 of 25 sources.
+
+**Can stay (describe the task or the data, not a result):** line 3 (the 103 rejection the tool imitates), line 17 (the worked case's examiner pair as context), lines 134 and 136 (how the answer key was built), line 138 (corpus composition: 320 examiner-cited patents is a fact about the sample, and line 154 rightly lists it as a limit), line 140 (the cut ignores examiner citations), and line 183 (the viewer).
+
+**Board conflict, for the orchestrator:** "Clock and design" still says "Headline: examiner refs in Savant's 40 (P) against the embedding retriever's 40 (B)", but "The score" (16:05) says no examiner-match numbers in headlines. My `compare_runs.py` arms table leads with that comparison too. Under the new score it is supporting detail at most.
+
+## Arms A, B, P and S side by side (examiner match; supporting detail only under the new score)
 
 Ready on main. These need lane 1's files in `results/2026-12-19/`: `A-interim.json`, `B-eval.json`, `P-eval.json` and `S-eval.json`.
 
