@@ -23,3 +23,32 @@
   4. `p.note`: the search-aid line.
   5. Only when `record` has `truth`: `<section>` "For comparison: the examiner's pair", one `li` per reference ending "proposed in pair n" or "not proposed" (arm B adds "in/not in the patents sent").
 - Every string from `record` and `meta` is HTML-escaped inside `render`. Do not escape it again.
+
+## Fresh-clone check
+
+Fresh clone of `main` at db7f9dd into `scratchpad/lane3-fresh/`, new venv on Python 3.10.18 (the README's minimum), `SUBQ_API_KEY` unset throughout, a clean shell. Commands exactly as the README writes them. Nothing was sent to Savant: no `runs/savant/` was created.
+
+| Command | Result |
+| --- | --- |
+| `pip install httpx numpy` | pass |
+| `make test` | pass, 35 tests (on that commit) |
+| `python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out report.html` | pass |
+| same with `results/2026-12-16/B-eval.json` | pass (says the request held 40 of 1,199, and both examiner references were not in them) |
+| `python -m obf.search --claims my_claims.txt --filed 2013-06-11 --title 'Key escrow device' --out report.html` | stops at "Set SUBQ_API_KEY in the environment", as it should without a key |
+| `python -m obf.search --app-id 13330607 --out report.html` | same, stops at the key check |
+| `make dry-run` | **fail** at arm B: "Condition B needs fastembed: pip install fastembed". Arm A passes. After `pip install fastembed` it passes, no API calls. |
+| `make summary` | pass; prints "No results yet." because a fresh clone has no `runs/eval/`. That is right where the README places it, after `make eval`. |
+| `pip install matplotlib`, `python scripts/chart.py` | pass. The three PNGs match the committed ones in size and content; bytes differ because font rendering differs by matplotlib version. |
+| `python scripts/split_check.py` | pass, `results/2026-12-19/split_check.md` byte-identical |
+| `python -m obf.search --from-run results/2026-12-16/A-eval.json --app-id 13330607 --out demo/report.html` | pass, `demo/report.html` byte-identical |
+| `viewer.html` with the 16 Dec files, file picker from disk | pass: "Loaded A-eval, B-eval", 25 applications, 13330607 shows the examiner's pair and both columns, no console errors (headless Chromium) |
+| `viewer.html` served over HTTP with the files in `runs/eval/` | pass, same view |
+
+Fixed in my own files: a missing `--claims` or `--from-run` file gave a `FileNotFoundError` traceback. It now stops with "no such file: …" before the key check (6f6a95b, with a test).
+
+### For lane 4: README
+
+1. "How to reproduce", the line starting "`colab.md` lists the Colab cells that made the runs: clone, install, read `SUBQ_API_KEY` from Colab secrets, then `make dry-run` (no API calls), `make eval` and `make summary`."
+   → Fix: `make dry-run` needs fastembed for arm B, and `colab.md` is now the 19 Dec run sheet. Suggested text: "`colab.md` is the run sheet for the 19 Dec run: clone, install, API key, the deep corpus, a dry run (no API calls), size steps, both arms in shards, the unsharded replay, stage 2 quoting, one search, and copying the outputs into `results/2026-12-19/`. Run locally, `make dry-run` also needs `pip install fastembed` for arm B's retriever, which downloads a small embedding model on first use. Identical requests replay from `runs/savant/`, so a rerun costs nothing."
+2. Optional: under "How to use it", nothing ships a sample claims file, so `--claims my_claims.txt` needs the reader to write one. One sentence would cover it, for example "copy one claim from any patent into `my_claims.txt`".
+3. Optional: next to `python scripts/chart.py`, "PNG bytes can differ with the matplotlib version; the content does not."
