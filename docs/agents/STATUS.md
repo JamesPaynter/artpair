@@ -11,12 +11,19 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 ## Lanes
 
-| Lane | Status (as of 14:20) |
+Each lane's own detail is in `docs/agents/status/laneN.md`.
+
+| Lane | Status (as of 14:25) |
 | --- | --- |
-| 1 runs | Unknown. Nothing in `results/2026-12-19/` from lane 1 yet. |
-| 2 quoting | Test fix pushed (17679bb, 7/7 pass). `scripts/split_check.py` and `results/2026-12-19/split_check.md` pushed (262584f). Doing `obf/requote.py`, offline. |
-| 3 use it | Worktree up, rebased on 262584f. Doing `obf/report.py` and `--from-run` first, then the live paths (mock-tested). |
-| 4 demo | Worked case 13330607 checked against `results/2026-12-16/`. Doing `scripts/chart.py` and demo images 1 and 2, then README and post. |
+| 1 runs | Deep corpus built 14:19 (ece6045): cut 8,528 characters, ~3,837,012 tokens estimated, SHA-256 `94799792…`. Next: size steps, then both arms. |
+| 2 quoting | `obf/requote.py` done and checked from a fresh clone; Colab cells for lane 1 are in `status/lane2.md`. Next: audit numbers in README and post (below). |
+| 3 use it | `obf/search.py` and `obf/report.py` done, 16 tests; `--from-run` renders 13330607. Next: Makefile targets and the Colab run sheet (below). |
+| 4 demo | Chart, images 1 and 2, README rewritten against 16 Dec. Doing `docs/post.md`. Now unblocked for `demo/report.html` and image 3. |
+
+## Reassigned files
+
+- `Makefile` and `colab.md` move from lane 1 to lane 3 for the afternoon, so lane 1 only runs cells. Lane 1: pull before running anything.
+- Lane 2 reads `README.md` and `docs/post.md` and checks every number against `results/` and `data/`. Findings go in `status/lane2.md` for lane 4; lane 2 does not edit those files.
 
 ## Notes
 
@@ -28,7 +35,8 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 | From | To | What | State |
 | --- | --- | --- | --- |
 | 2 | 4 | `results/2026-12-19/split_check.md` | landed, 262584f |
-| 3 | 4 | `obf.search --from-run` for the report HTML and image 3 | open |
-| 2 | 1 | stage-2 quoting calls (need `data/desc_full.jsonl.gz` and the API key, Colab only) | waiting on lane 2 push |
-| 3 | 1 | one live `obf.search` run for demo item 3 | waiting on lane 3 push |
+| 3 | 4 | `obf.search --from-run` for the report HTML and image 3 | landed, 8bf33c9 |
+| 2 | 1 | stage-2 quoting calls, cells in `status/lane2.md` | ready to run |
+| 3 | 1 | one live `obf.search --app-id` run for demo item 3 | ready to run |
+| 3 | 1 | one run sheet in `colab.md`, top to bottom | open |
 | 1 | 4 | `results/2026-12-19/` summary, eval files, size steps | open |
