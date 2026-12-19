@@ -107,6 +107,13 @@ python scripts/split_check.py "$@"
 
 Caveats for any sentence that uses these: the routes cover different applications (A 12, P and S 5, PP 6), and "outside the 40" is measured against this repo's retriever (bge-small over title, abstract and the first 1,500 characters of claims). No pair was found by two Savant routes, so "together" is the plain sum.
 
+**Round 4, README at c060682 (pairs-only route, worked case 13444483): every number matches. One citation to fix, and one snapshot note.**
+
+Checked: 3,836,565 to 3,839,951 tokens (`usage.input_tokens` in `PP-eval.json`). The worked case 13444483: 3,836,565 tokens, 188.8 s (the README says 189), 29 pairs, 10 checked, 3 blocking at ranks 2, 6 and 8, with five patents, none of them in B's 40, and none of B's 3 pairs blocking. The reach table (8: 2/2/4; 7: 0/1/6; 1 and 1; 17: 2/3/12, so 15 outside). The four same-applications rows (8 of 15 against 5 of 16 and 2 of 6; 7 of 20 against 10 of 29 and 3 of 12; 1 of 9; 1 of 14 against 4 of 13 and 1 of 5). B on all 25 (20 of 64, 12 applications) and O (5 of 25). p = 0.50. "Every paired test says so": no test in `blocks.md`, `blocks-all-pairs.md` or `blocks-common.md` reads "unlikely to be chance".
+
+1. **Citation.** The same-applications table and its bullets cite `results/2026-12-19/blocks.md`. Those rows come from `results/2026-12-19/blocks-common.md` (29b9882), where each route sits beside B and O on the same applications. `blocks.md` has each arm's totals on its own applications. In the paragraph above the table: Old `Source: \`results/2026-12-19/blocks.md\`` → New `Source: \`results/2026-12-19/blocks-common.md\``. "The paired test in `blocks.md` gives p = 0.50" is in both files, so either citation works there.
+2. **Snapshot.** `PP-eval.json` has 5 applications and `PP-pairs.requote.json` has 6: 13474492 is only in the second. The two were written at slightly different moments before the 16:47 fetch. The token range therefore covers 5 requests. Recheck it when the final PP files land.
+
 **README and post checks the JSON files settle:**
 
 - README line 44, "it picks the same 40": **confirmed.** B's `retrieved` lists in `results/2026-12-16/B-eval.json` and `results/2026-12-19/B-eval.json` are identical for 25 of 25 applications, in the same order.
