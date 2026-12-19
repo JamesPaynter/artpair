@@ -95,7 +95,7 @@ python scripts/block_table.py "$@" --top 3 --each PP S P A --against B O --out $
 python scripts/split_check.py "$@"
 ```
 
-**Codex arm D** (`results/2026-12-19/D-eval.json`, 5930691): checked. All 12 records have every field stage 2 needs, and a local dry run of lane 6's command (`python -m obf.requote --from results/2026-12-19/D-eval.json --condition D`) builds 35 calls, about $0.26. When the other 13 land, rerunning on the full file replays these 35 for free. When `D-eval.requote.json` is in `results/2026-12-19/`, add it to the commands above. It goes in the arm list, the reach table and `--each`, but not in `--pool`, which is Savant's routes only:
+**Codex arm D, all 25** (cda2b6c): checked. The first 12 records are identical to 5930691's (claim, elements, ranks, references and flags), so their stage 2 calls replay for free. The full file builds 71 calls, 36 of them new, about $0.53 in all. 14350740 has no pairs; under the counting rules it stays in with no blocking pair. **Earlier, the 12** (5930691): checked. All 12 records have every field stage 2 needs, and a local dry run of lane 6's command (`python -m obf.requote --from results/2026-12-19/D-eval.json --condition D`) builds 35 calls, about $0.26. When the other 13 land, rerunning on the full file replays these 35 for free. When `D-eval.requote.json` is in `results/2026-12-19/`, add it to the commands above. It goes in the arm list, the reach table and `--each`, but not in `--pool`, which is Savant's routes only:
 
 ```sh
 set -- "$@" --arm "D: Codex agent" $R/D-eval.requote.json
