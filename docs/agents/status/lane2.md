@@ -92,6 +92,13 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 
 Caveats for any sentence that uses these: the routes cover different applications (A 12, P and S 5, PP 6), and "outside the 40" is measured against this repo's retriever (bge-small over title, abstract and the first 1,500 characters of claims). No pair was found by two Savant routes, so "together" is the plain sum.
 
+**README and post checks the JSON files settle:**
+
+- README line 44, "it picks the same 40": **confirmed.** B's `retrieved` lists in `results/2026-12-16/B-eval.json` and `results/2026-12-19/B-eval.json` are identical for 25 of 25 applications, in the same order.
+- Post, "3.84M-token request": **holds.** P's own pick calls billed 3,836,570 to 3,839,956 input tokens (`usage.input_tokens` in `results/2026-12-19/P-eval.json`). Cite that file instead of `size_steps.md`.
+- **New, for the README:** Savant's ranked lists never reached 40. After dropping picks that were not in the corpus or were filed late, they held 8, 13, 23, 24 and 28 patents (`len(ranked)` in `P-eval.json`, 5 applications). So arm S's short request read 8 to 28 patents, while arm B's read 40. "The only difference is who chose the 40" (README line 12) is not accurate. Suggested: `The only difference is who chose the patents: the embedding search always keeps 40, and Savant kept 8 to 28 on the applications run so far (results/2026-12-19/P-eval.json).` "Up to 40" (line 9 and the post) is correct.
+- **New, for the limits:** the ranked lists named 18 patents that are not in the corpus (`out_of_corpus` 1, 2, 13, 2 and 0 across the 5 applications in `P-eval.json`). They are dropped before ranking. Like the one-shot arm's out-of-context pairs, this is the model answering partly from memory.
+
 **Checks against lane 1's files:**
 
 - `coverage.md`: matches. B 20 of 64, O 5 of 25, elements 345/443 and 127/168, quotes 319/345 and 111/127. B has a blocking pair on 12 of 25 applications.
