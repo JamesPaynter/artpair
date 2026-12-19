@@ -72,6 +72,10 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
 
+## README round 8 (7da4509): the new sections match
+
+"In short", "Time and tokens" and "examiner agreement" were all checked against the committed files. The overlap counts were recomputed from `verified_v2` and `truth.json`: 54 with 17, 22 with 6, Codex 17 with 6, and B 20 with 3. Also checked: the time and token table against `PP-eval.json` and `D-eval.json`, the split figures (3 and 34 of 54), and $0.048 and $1.20. Round 7's two fixes (21 tests, and the "PP against D (and B, O)" citation) are still open.
+
 ## README round 7 (d77e7dd): two fixes, everything else matches
 
 Checked against the final tables and JSON files: 22 of 63 against 20 of 64 and 12 of 25 each, p = 1.00 with 4 against 4. Reach 11/24/19 with 43 of 54. The split rows. 54 blocking pairs on 14 claims. Codex 17 of 35, 9 of 12, all 17 outside. Savant 16 of 33 and 8 of 12, B 10 of 29 and O 3 of 12. p = 0.25, 0.04 and 0.03. Earlier routes 7 of 20 on 12 against 10 of 29, 1 of 14 against 4 of 13, and 1 of 9. Tokens 3,837,433 and 3,836,001, 211 s, $1.20, 527 s, 47.5 commands. 103 out-of-corpus pairs (`out_of_corpus` in `PP-eval.json`). 18 outside the corpus and 8 to 28 in the ranked lists.
