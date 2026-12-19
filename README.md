@@ -19,7 +19,7 @@ A pair blocks the claim when every claim element is covered by a quote from one 
 
 The check is strict. Applied to the examiner's own pair, it finds a checked quote for every element for 5 of 25 applications (`results/2026-12-19/coverage.md`). An examiner may rely on a figure, on several passages together, or on what a skilled reader would infer, and none of that can be quoted. So a pair that blocks is a strong result, and a pair that does not block can still be worth reading.
 
-The original plan scored a pair by whether it matched the examiner's. The headline metric changed after the first results on 16 Dec, when the exact-pair score came back zero for both arms. It was replaced by pairs that block the claim, because many different pairs can block the same claim, and the examiner's own pair passes this check for only 5 of 25 applications.
+The original plan scored a pair by whether it matched the examiner's. The headline metric changed after the first results on 16 Dec, when the exact-pair score came back zero for both arms: it moved to whether one of the examiner's patents appeared in a proposed pair. On 19 Dec that was replaced by pairs that block the claim, because many different pairs can block the same claim, and the examiner's own pair passes this check for only 5 of 25 applications.
 
 ## Demo
 
