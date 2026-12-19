@@ -13,11 +13,11 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 14:32) |
+| Lane | Status (as of 14:42) |
 | --- | --- |
 | 1 runs | Size steps 1M, 2M, 3M billed within 0.5% of the estimate; 3M took 511 s. Full-size call in flight since 14:28, then both arms from `scripts/colab_driver.py` (eb5e0a6, the script as it ran). Eval numbers expected 15:20 to 15:40. **Nobody starts a second run while it goes.** |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
-| 3 use it | `obf/search.py` and `obf/report.py` done, 16 tests; `--from-run` renders 13330607. Next: Makefile targets and the Colab run sheet (below). |
+| 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
 | 5 app and video | Started about 14:30 as the orchestrator's subagent (brief `05-video.md`, 75363cd). Owns `demo/app/` and `demo/video/`. Phase 1 now against 16 Dec: replay app, storyboard, `build.sh`, one test render. Phase 2 re-renders on the deep run. |
 
