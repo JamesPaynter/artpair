@@ -87,7 +87,7 @@ We also gave the same 1,199 patents, as files, to a coding agent that searches t
 | Savant reads all 1,199 | 22 of 63 | 12 of 25 | 211 s | 1 request |
 | Embedding search keeps 40 | 20 of 64 | 12 of 25 | | |
 
-Codex had a blocking pair on more claims (18 against 12 of 25, p = 0.03, uncorrected for the 21 tests in `results/2026-12-19/blocks-common.md`). Against the embedding search, the paired test cannot separate Codex (p = 0.07). Checking ten of Savant's pairs per claim gives 54 blocking pairs on 14 claims, still fewer claims than Codex's first 3. All 36 of Codex's blocking pairs use a patent outside the embedding search's 40 (`results/2026-12-19/blocks.md`). The agent is slower per claim and its steps add up to more input tokens (5.0M against 3.84M). So this job does not need a 4M-token window: on this test an agent that searches the files found more. What the window gives is one request and a shorter wait.
+Codex had a blocking pair on more claims (18 against 12 of 25): Codex alone on 6, Savant alone on none (paired test p = 0.03, uncorrected for the 21 tests in `results/2026-12-19/blocks-common.md`). Against the embedding search, the paired test cannot separate Codex (p = 0.07). Checking ten of Savant's pairs per claim gives 54 blocking pairs on 14 claims, still fewer claims than Codex's first 3. All 36 of Codex's blocking pairs use a patent outside the embedding search's 40 (`results/2026-12-19/blocks.md`). The agent is slower per claim and its steps add up to more input tokens (5.0M against 3.84M). So this job does not need a 4M-token window: on this test an agent that searches the files found more. What the window gives is one request and a shorter wait.
 
 ## Someone using it
 
