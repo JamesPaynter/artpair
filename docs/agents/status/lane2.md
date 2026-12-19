@@ -1,7 +1,7 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix, `scripts/split_check.py`, `obf/requote.py` (with `--shard` and `--from`), README and post audit rounds 1 and 2a, `scripts/compare_runs.py`. That script now also puts any number of arms side by side on the same applications (`--arm`, below).
-- **Doing now:** the block table is ready (`scripts/block_table.py`, below). Waiting for the `*.requote.json` files to reach `results/2026-12-19/` (Drive fetch pending James's OK), then the table, the check of `coverage.md` against it, and the next README audit.
+- **Doing now:** waiting for the final pairs-only files (about 17:50). Then rerun the three result files below with the same commands, check lane 1's final `blocking.md`, and audit the README and post again.
 - **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 
@@ -71,6 +71,33 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
+
+## Results from the 19 Dec JSON files (e56ba97; pairs-only is the 16:47 snapshot)
+
+**Written by lane 2, every cell computed from `results/2026-12-19/*.requote.json`:**
+
+- `results/2026-12-19/blocks.md`: per arm, first 3 checked pairs per application (`--top 3`), with pairs that block, applications with a blocking pair, elements, quotes and cost. Then "Blocking pairs the retriever route can't reach", a per-application grid, and paired tests.
+- `results/2026-12-19/blocks-all-pairs.md`: the same over all checked pairs (pairs-only was checked on up to 10).
+- `results/2026-12-19/split_check.md`: the blocking-pair split for every arm, then the examiner pairs as context.
+
+**Blocking pairs the retriever route can't reach** (a patent outside B's `retrieved` 40 for that application):
+
+| | First 3 pairs per application | All checked pairs |
+| --- | --- | --- |
+| Pairs-only (PP), 6 applications | 6 of 8 (4 with both patents outside) | 12 of 15 (9 both outside) |
+| One-shot (A), 12 applications | 7 of 7 | 7 of 7 |
+| P and S, 5 applications | 1 of 1 each | 1 of 1 each |
+| **Savant routes together, distinct pairs** | **15 of 17** (12 both outside) | **21 of 24** (17 both outside) |
+| B, the retriever route (sanity check) | 0 of 20 | 0 of 20 |
+
+Caveats for any sentence that uses these: the routes cover different applications (A 12, P and S 5, PP 6), and "outside the 40" is measured against this repo's retriever (bge-small over title, abstract and the first 1,500 characters of claims). No pair was found by two Savant routes, so "together" is the plain sum.
+
+**Checks against lane 1's files:**
+
+- `coverage.md`: matches. B 20 of 64, O 5 of 25, elements 345/443 and 127/168, quotes 319/345 and 111/127. B has a blocking pair on 12 of 25 applications.
+- `blocking_interim.md` (05:40): the A, P and S rows match exactly, as do the pairs-only first-10 line (15 of 36 on 5 applications), its outside-the-40 split (3/3/9) and its split rows. **Two counting rules differ, so pick one for the final `blocking.md`:**
+  1. An application with no pair to check. The A row leaves 13444483 out (11 applications); the PP row keeps 13275027 in (6). Under the score, an application with nothing to check has no blocking pair, so keep it in: A has a blocking pair on 5 of 12, and B on the same 12 has 6.
+  2. A failed stage 2 call. Lane 1 leaves it out, so P is 1 of 12. `block_table.py` counts it as checked and not blocking, so P is 1 of 14. State whichever is used.
 
 ## The score: pairs that block the claim (`scripts/block_table.py`)
 
