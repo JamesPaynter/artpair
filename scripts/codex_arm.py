@@ -88,6 +88,8 @@ KEYLIKE = re.compile(
 )
 RATE = re.compile(r"rate.?limit|usage limit|too many requests|\b429\b", re.IGNORECASE)
 FILE = re.compile(r"US(\d+)\.txt")
+NAMED = re.compile(r"corpus/US\d+\.txt")
+FOLDER = re.compile(r"\bcorpus\b")
 
 
 def split_blocks(corpus_text: str) -> dict[str, str]:
@@ -240,6 +242,12 @@ def files_opened(commands: list[str]) -> list[str]:
     return sorted({pn for cmd in commands for pn in FILE.findall(cmd)}, key=int)
 
 
+def folder_commands(commands: list[str]) -> int:
+    """Commands that work over the corpus folder rather than one named file: rg or grep over
+    corpus/, ls, or a script that globs corpus/*.txt. Such a command can read every file."""
+    return sum(bool(FOLDER.search(NAMED.sub("", cmd))) for cmd in commands)
+
+
 def check_answer(path: Path) -> tuple[dict | None, str | None]:
     """The parsed answer, or why it is unusable. A failed validation is a failed run."""
     if not path.is_file() or not path.read_text(encoding="utf-8").strip():
@@ -311,6 +319,7 @@ def run_app(job: dict) -> dict:
         "usage": last["usage"],
         "n_commands": len(last["commands"]),
         "files_opened": files_opened(last["commands"]),
+        "folder_commands": folder_commands(last["commands"]),
         "audit": {
             k: sorted({t for a in attempts for t in a["audit"][k]}) for k in ("outside", "unclear")
         },

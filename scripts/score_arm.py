@@ -65,6 +65,7 @@ def run_fields(meta: dict, run_dir: Path) -> dict:
         "audit": meta["audit"],
         "n_commands": meta["n_commands"],
         "files_opened": len(meta["files_opened"]),
+        "folder_commands": meta.get("folder_commands"),
         "run": str(run_dir),
     }
 

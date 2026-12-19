@@ -217,6 +217,9 @@ class Audit(unittest.TestCase):
         self.assertEqual(parsed["usage"], {"input_tokens": 10, "cached_tokens": 4,
                                            "output_tokens": 3, "reasoning_tokens": 1})  # fmt: skip
         self.assertEqual(codex_arm.files_opened(parsed["commands"]), ["123", "7536012"])
+        self.assertEqual(codex_arm.folder_commands(parsed["commands"]), 1)
+        glob = "python3 -c 'import glob; [open(f).read() for f in glob.glob(\"corpus/US*.txt\")]'"
+        self.assertEqual(codex_arm.folder_commands([glob, "ls -la", "cat corpus/US1.txt"]), 1)
 
 
 class Runner(unittest.TestCase):
@@ -321,10 +324,43 @@ class Scoring(unittest.TestCase):
         self.assertEqual(header.count("|"), 5)
         self.assertIn("| Cost | $", text)
         self.assertIn("subscription, not comparable |", text)
-        self.assertIn("| Patent files opened per application (median) | - | - | 1 |", text)
-        self.assertIn("the Codex agent (D) found the examiner's exact pair for 1 of 2", text)
+        self.assertIn("| Patent files opened by name per application (median) | - | - | 1 |", text)
+        self.assertIn(
+            "- In its top three, D found the examiner's exact pair for 1 of 2 applications, "
+            "more often than A (0 of 25).",
+            text,
+        )
         for label, _ in arms_table.ROWS:
             self.assertIn(f"| {label} |", text)
+
+    def test_pick_and_short_request_columns(self) -> None:
+        dec16 = ROOT / "results" / "2026-12-16"
+        b = json.loads((dec16 / "B-eval.json").read_text())
+        picks = [
+            {"app_id": a["app_id"], "truth": a["truth"], "ranked": a["retrieved"],
+             "usage": a["usage"], "cost_usd": 0.2, "seconds": 300.0, "out_of_corpus": 1,
+             "late_filed": 2, "any@40": a["single_retrievable"], "both@40": a["retrievable"],
+             "pairs": [], "single_hit@3": a["single_hit@3"], "pair_hit@3": 0}
+            for a in b["apps"][:12]
+        ]  # fmt: skip
+        (self.tmp / "P-eval.json").write_text(json.dumps({"condition": "P", "apps": picks}))
+        short = {k: v for k, v in b.items() if k not in ("effort", "metrics")}
+        (self.tmp / "S-eval.json").write_text(json.dumps({**short, "condition": "S"}))
+        shutil.copy(dec16 / "B-eval.json", self.tmp / "B-eval.json")
+        arms_table.main(["--dir", str(self.tmp), "--common"])
+        lines = (self.tmp / "arms.md").read_text().splitlines()
+        row = {line.split(" | ")[0][2:]: line.split(" | ")[1:] for line in lines if " | " in line}
+        self.assertEqual(row["Metric"][:2], [arms_table.ARMS["B"], arms_table.ARMS["P"]])
+        self.assertEqual(row["Applications"], ["12", "12", "12 |"])
+        self.assertEqual(row["verified_rate (combinations)"][1], "no quotes")
+        both = sum(p["both@40"] for p in picks)
+        self.assertEqual(row["Both truth refs in context"][1], f"{both}/12 ({both / 12:.0%})")
+        self.assertEqual(
+            row["Both truth refs in context"][0], row["Both truth refs in context"][2][:-2]
+        )
+        self.assertEqual(row["Effort"], ["high", "-", "- |"])
+        self.assertEqual(row["Cost"][1], "$2.40 ($0.200/app)")
+        self.assertEqual(row["date_violations (dropped)"][1], "24")
 
     def test_common_counts_the_same_applications(self) -> None:
         dec16 = ROOT / "results" / "2026-12-16"
