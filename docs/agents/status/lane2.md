@@ -1,7 +1,7 @@
 # Lane 2: stage 2 quoting
 
 - **Done:** test fix, `scripts/split_check.py`, `obf/requote.py` (with `--shard` and `--from`), README and post audit rounds 1 and 2a, `scripts/compare_runs.py`. That script now also puts any number of arms side by side on the same applications (`--arm`, below).
-- **Doing now:** the final block tables are pushed (baa7f3b). Rebuild them with `sh scripts/make_tables.sh`. Next: audit the README and post against them, and rerun when Codex D's check on all 25 lands.
+- **Doing now:** auditing the README short version (359d361, 4 findings sent to lane 4) and `docs/details.md` when it lands. Then rebuild the tables when Codex D's check on all 25, or arm C, lands.
 - **Blocked on:** nothing. Lane 1's file formats were answered from `obf/pick.py` (fe79afe).
 - **Checked:** `colab.md` cell 9 (ff85d86) against `obf.requote`'s options. Every flag exists, and `wait()` counts the `Q <arm> ...` lines that each call prints. The interim for 9b may be hand-made: since df3fb27 a file without a `condition` key takes the arm from `--condition`, which the cell always passes.
 
@@ -71,6 +71,15 @@ If a call fails twice, it keeps its stage 1 element map, cannot block, and is co
 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
+
+## README round 9 (359d361, the short version): 4 findings, sent to lane 4 at 18:04
+
+1. **Counting rule.** It is back to `blocking.md`'s rule (failed checks left out). Old `| 22 of 61 |` → New `| 22 of 63 |`, and old `| 17 of 33 | 9 of 12 |` → New `| 17 of 35 | 9 of 12 |`. Then cite `blocks-common.md` on the repo-map line instead of `blocking.md`. Or keep 61 and 33, but then `docs/details.md` must use the same rule.
+2. **Broken link.** `docs/details.md` is linked, but it is not on main.
+3. **Headline.** Old `and names the pairs of patents that block the claim.` → New `and names pairs of patents that may block the claim.` (54 of 173 checked block.)
+4. **Split.** Old `Cut the 1,199 patents into equal pieces` → New `Sort the 1,199 patents by number, cut them into equal pieces`.
+
+Every other number in it matches the committed files.
 
 ## README round 8 (7da4509): the new sections match
 
