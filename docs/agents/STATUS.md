@@ -6,16 +6,26 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 ## Clock and design
 
-- **Design change, agreed by James with lane 1 at about 15:45.** The full-size Savant call becomes the *search step only*: read all 1,199 patents and return the 40 most relevant. Those 40 then go to the same short picker arm B uses. The headline number is how often the examiner's patents are in Savant's 40, against the embedding retriever's 40 (both: 0 of 25; at least one: 6 of 25). Same picker, same scoring, so the arms finally do the same job.
-- The one-shot whole-corpus run **pauses at the 10 applications it has finished**. The pick-40 arm runs on those same 10, one full-size call each, about an hour. Lane 1 is building the pick module now and will push it with a brief.
-- **No cut-off.** The only fixed time is the contest deadline: **18:59 Sydney**. Lanes 4 and 5: hold structural rewrites until lane 1's brief for the pick-40 arm lands. Drafting is fine.
-- Lane 6 (Codex, arm D): runs the same 10 applications first, then the rest of the 25 if time allows.
+- **Design change, agreed by James with lane 1 at 15:46** (`status/lane1.md`, 07ec6ea). The 4M window is used as the *search step*; a short request maps and quotes. Arms and their files (all in Colab `runs/eval/`, synced to James's Drive):
+
+| Arm | What | File | Applications |
+| --- | --- | --- | --- |
+| A | one-shot whole corpus (old task) | `A-interim.json`, `A-interim.requote.json` | first 12 eval, stopped there |
+| B | embedding retriever's 40, short request | `B-eval.json`, `B-eval.requote.json` | 25 |
+| P | whole corpus, pick-only: ranked list of up to 40, scored like a retriever (examiner refs in top 2/6/10/20/40) | `P-eval.json`, `pick.md` | 25, one at a time; first 12 about 16:50 |
+| S | Savant's 40 (from P), arm B's short request | `S-eval.json` | follows each P |
+| O | yardstick: stage 2 on the examiner's own pair, for coverage | `O-eval.json`, `O-eval.requote.json` | 25 |
+| C, D | Codex (lane 6) | `C-eval.json`, `D-eval.json` | the 12 first, then the rest |
+
+- Headline: examiner refs in Savant's 40 (P) against the embedding retriever's 40 (B). Same picker for S and B. Coverage (checked claim elements per pair) against the yardstick O is the looser second score James asked for.
+- **No cut-off.** The only fixed time is the contest deadline: **18:59 Sydney**. Don't finalise README or video text on the one-shot numbers.
+- Getting the JSON files into `results/2026-12-19/` needs James's OK in the orchestrator's session for the Drive fetch.
 
 ## Lanes
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:47) |
+| Lane | Status (as of 15:53) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
