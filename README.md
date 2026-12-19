@@ -135,7 +135,7 @@ Application 13330607, whole-corpus arm, one call per step at temperature 1. Each
 
 **Applications.** `data/apps.jsonl.gz` holds the 97 applications as published (A1) on Google Patents. The audit targets the first pending claim. Published claims can differ from the claims the examiner rejected.
 
-**Corpus.** `data/corpus.jsonl.gz` holds 1,199 granted US patents in H04L9/08, granted 1980 to 2016, from BigQuery `patents-public-data.patents.publications`. 320 are patents cited by an examiner anywhere in the source office actions, which covers all 173 examiner references in the answer key. The other 879 are randomly chosen grants from the same group. Claims are capped at 10,000 characters (404 patents are cut). The shipped descriptions stop at 1,000 characters.
+**Corpus.** `data/corpus.jsonl.gz` holds 1,199 granted US patents in H04L9/08, granted 1980 to 2016, from BigQuery `patents-public-data.patents.publications`. 320 are patents cited by an examiner anywhere in the source office actions, which covers all 173 examiner references in the answer key. The other 879 are further grants from the same group, added as fill. Claims are capped at 10,000 characters (404 patents are cut). The shipped descriptions stop at 1,000 characters.
 
 **The uniform cut.** Every patent gets the same description length. For the deep run it is the largest cut that keeps the packed corpus under the token target, found by bisection (`obf/deepen.py`). The examiner's citations play no part in the choice, so the cut cannot favour the answer. The full descriptions were pulled once from BigQuery (`data/desc_full.sql`).
 

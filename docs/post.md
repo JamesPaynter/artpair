@@ -1,6 +1,6 @@
 # Post and entry form
 
-Numbers here come from `results/2026-12-16/`. 1,199 patents: `data/corpus.jsonl.gz`. 2.17M tokens: `usage.input_tokens` in `A-eval.json`, 2,170,829 to 2,174,361 per request. 7 of 25: `single_hit@3` in `summary.md`. 6 of 25: "At least one truth ref in context" for B in `summary.md`. If the 19 Dec deep run lands before 17:00, swap the token count and hit count from `results/2026-12-19/`.
+Numbers here come from `results/2026-12-16/`. 1,199 patents: `data/corpus.jsonl.gz`. 2.17M tokens: `usage.input_tokens` in `A-eval.json`, 2,170,829 to 2,174,361 per request. 7 of 25: `single_hit@3` in `summary.md`. 6 of 25: "At least one truth ref in context" for B in `summary.md`. When the full 19 Dec eval files are in `results/2026-12-19/`, the token count and hit count are swapped for theirs, both from that run.
 
 ## X post
 
