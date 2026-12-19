@@ -125,3 +125,49 @@ Offline tests: `make test`.
 | `obf/` | The code |
 | `demo/` | Images, the example report, the replay app, the video build |
 | `tests/` | Offline tests |
+
+## How each method works
+
+**Savant reads everything**
+
+```mermaid
+flowchart TD
+  A["1 claim and all 1,199 patents"] --> B["Savant 1.4 reads them in one request, about 3.84M tokens"]
+  B --> C["Up to 30 pairs, patent numbers only"]
+  C --> D["The check, once per pair"]
+  D --> E(["Blocking pairs"])
+```
+
+**Embedding search picks 40, Savant reads those**
+
+```mermaid
+flowchart TD
+  A["1 claim, split into its parts"] --> B["Embedding search scores all 1,199 patents and keeps 40"]
+  B --> C["Savant 1.4 reads only those 40, about 130K tokens"]
+  C --> D["Up to 3 pairs"]
+  D --> E["The check, once per pair"]
+  E --> F(["Blocking pairs"])
+```
+
+**GPT Astra 6.3 (Codex) searches the patents as files**
+
+```mermaid
+flowchart TD
+  A["1 claim and a folder holding the 1,199 patents as files"] --> B["GPT Astra 6.3 at max effort runs shell commands: search, open, read"]
+  B -->|"about 47 commands and 22 files opened per claim"| B
+  B --> C["Up to 3 pairs"]
+  C --> D["The check, once per pair"]
+  D --> E(["Blocking pairs"])
+```
+
+**The check every pair goes through**
+
+```mermaid
+flowchart TD
+  A["One pair and the parts of the claim"] --> B["Savant 1.4 reads the two patents in full"]
+  B --> C["For each part: an exact quote, or none"]
+  C --> D["Code looks for each quote in the patent text, word for word"]
+  D --> E{"Every part has a matched quote?"}
+  E -->|yes| F(["The pair blocks the claim"])
+  E -->|no| G(["The pair does not block"])
+```
