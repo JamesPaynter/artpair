@@ -13,9 +13,9 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 14:42) |
+| Lane | Status (as of 14:44) |
 | --- | --- |
-| 1 runs | Size steps 1M, 2M, 3M billed within 0.5% of the estimate; 3M took 511 s. Full-size call in flight since 14:28, then both arms from `scripts/colab_driver.py` (eb5e0a6, the script as it ran). Eval numbers expected 15:20 to 15:40. **Nobody starts a second run while it goes.** |
+| 1 runs | Size steps 1M to 3M billed within 0.5% of the estimate. Parallel shards hit HTTP 429 (tokens-per-minute limit); `obf.post` now waits and resends on 429 (db6c512, 39 tests pass). Lane 1 is restarting the jobs from Colab. Eval numbers were expected 15:20 to 15:40; the 429 queueing may push that later. **Nobody starts a second run while it goes.** |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
