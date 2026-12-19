@@ -101,7 +101,8 @@ def arm_table(
     if not found:
         return lines + ["No pair from this arm blocks the claim, so there is nothing to split.", ""]
     lines += [
-        f"{len(found)} blocking pairs across {len(apps)} applications.",
+        f"{len(found)} blocking pair{'s' * (len(found) != 1)} across {len(apps)}"
+        f" application{'s' * (len(apps) != 1)}.",
         "",
         "| Patents per piece | Pieces | Blocking pairs in one piece | Applications keeping a blocking pair |",
         "| --- | --- | --- | --- |",

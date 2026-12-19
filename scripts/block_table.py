@@ -1,7 +1,14 @@
 """Pairs that block the claim, per arm, from stage 2 files (*.requote.json from obf.requote).
 
-python scripts/block_table.py --arm NAME FILE [--arm NAME FILE ...] [--common]
-                              [--out results/blocks.md]
+python scripts/block_table.py --arm NAME FILE [--arm NAME FILE ...] [--common] [--top N]
+                              [--reach B_FILE] [--out results/blocks.md]
+
+--top N counts only each application's first N checked pairs, for a like-for-like comparison
+when one arm returned more pairs than another. --pool adds one --reach row for several arms together, counting each
+application's pair once. --reach takes the retriever arm's file
+(`retrieved` per application) and splits each arm's blocking pairs by how many of their two
+patents were among that application's 40: pairs with a patent outside could not have been
+proposed by the retriever route.
 
 A pair blocks the claim when stage 2 gave every claim element an exact quote, verified against
 the patent text, from one of the pair's two patents: `verified_v2` is true on a combination
@@ -23,10 +30,13 @@ OUT = Path("results/blocks.md")
 TOP = 3
 
 
+LIMIT: list[int | None] = [None]  # --top: pairs per application, None for all
+
+
 def checked(record: dict) -> list[dict]:
-    """The combinations stage 2 was asked about, in rank order."""
+    """The combinations stage 2 was asked about, in rank order, cut at --top."""
     combos = [c for c in record.get("combinations", []) if "verified_v2" in c]
-    return sorted(combos, key=lambda c: c["rank"])
+    return sorted(combos, key=lambda c: c["rank"])[: LIMIT[0]]
 
 
 def returned(record: dict) -> list[dict]:
@@ -121,7 +131,62 @@ def tests(arms: list[tuple[str, dict]]) -> list[str]:
     return lines
 
 
-def report(arms: list[tuple[str, dict]], files: list[Path], dropped: list[str] | None) -> str:
+def tag(name: str) -> str:
+    return name.split(":")[0].strip()
+
+
+def pooled(rows: list[tuple[str, list]], pool: Sequence[str]) -> tuple[str, list]:
+    """One row for several arms together: each application's pair counted once."""
+    unknown = set(pool) - {tag(name) for name, _ in rows}
+    if unknown:
+        raise SystemExit(f"--pool names no --arm: {', '.join(sorted(unknown))}")
+    seen: dict = {}
+    for name, pairs in rows:
+        if tag(name) in pool:
+            for app, c in pairs:
+                seen.setdefault((app, frozenset((c["ref_a"], c["ref_b"]))), (app, c))
+    return f"{' + '.join(pool)} together, distinct pairs", list(seen.values())
+
+
+def reach(arms: list[tuple[str, dict]], retriever: dict, pool: Sequence[str] = ()) -> list[str]:
+    """Each arm's blocking pairs, by how many of their patents were in the retriever's 40."""
+    forty = {r["app_id"]: set(r["retrieved"]) for r in retriever["apps"]}
+    lines = [
+        "",
+        "## Blocking pairs the retriever route can't reach",
+        "",
+        "For each blocking pair, how many of its two patents were among the 40 the embedding"
+        " retriever returned for the same application (`retrieved`). A pair with a patent"
+        " outside the 40 could not have been proposed by the retriever route.",
+        "",
+        "| Arm | Blocking pairs | Both in the 40 | One outside | Both outside | At least one outside |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    rows = [
+        (name, [(a["app_id"], c) for a in d["apps"] for c in checked(a) if blocks(c)])
+        for name, d in arms
+    ]
+    if pool:
+        rows.append(pooled(rows, pool))
+    for name, pairs in rows:
+        missing = sorted({app for app, _ in pairs if app not in forty})
+        if missing:
+            raise SystemExit(f"No retrieved 40 for {', '.join(missing)} in the --reach file")
+        inside = [len({c["ref_a"], c["ref_b"]} & forty[app]) for app, c in pairs]
+        n = len(pairs)
+        counts = [inside.count(2), inside.count(1), inside.count(0)]
+        cells = [frac(k, n) for k in (*counts, counts[1] + counts[2])]
+        lines.append(f"| {name} | {n} | " + " | ".join(cells) + " |")
+    return lines
+
+
+def report(
+    arms: list[tuple[str, dict]],
+    files: list[Path],
+    dropped: list[str] | None,
+    retriever: dict | None = None,
+    pool: Sequence[str] = (),
+) -> str:
     names = [name for name, _ in arms]
     counts = {len(data["apps"]) for _, data in arms}
     n = (
@@ -138,6 +203,12 @@ def report(arms: list[tuple[str, dict]], files: list[Path], dropped: list[str] |
         "",
         n + (" (`--common`)." if dropped is not None else "."),
         "",
+        (
+            f"Each application's first {LIMIT[0]} checked pairs only (`--top {LIMIT[0]}`)."
+            if LIMIT[0]
+            else "All checked pairs of each application."
+        ),
+        "",
         "A pair blocks the claim when stage 2 (`obf.requote`) gave every claim element an exact"
         " quote, verified against the patent text, from one of the pair's two patents. A pair"
         " whose stage 2 call failed cannot block. Each arm ran once at temperature 1.",
@@ -151,6 +222,8 @@ def report(arms: list[tuple[str, dict]], files: list[Path], dropped: list[str] |
     ]
     if dropped:
         lines += ["", "Dropped by `--common`:", "", *dropped]
+    if retriever is not None:
+        lines += reach(arms, retriever, pool)
     return "\n".join(lines + grid(arms) + ["", "## Paired tests", "", *tests(arms)]) + "\n"
 
 
@@ -174,13 +247,22 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     parser.add_argument("--arm", nargs=2, action="append", required=True, metavar=("NAME", "FILE"))
     parser.add_argument("--common", action="store_true", help="only applications in every file")
+    parser.add_argument("--top", type=int, help="only each application's first N checked pairs")
+    parser.add_argument("--reach", type=Path, help="the retriever arm's file, with `retrieved`")
+    parser.add_argument(
+        "--pool", nargs="+", default=[], metavar="ARM", help="arms (labels before ':') to pool"
+    )
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
+    if args.top is not None and args.top < 1:
+        parser.error("--top must be at least 1")
+    LIMIT[0] = args.top
     files = [Path(f) for _, f in args.arm]
     loaded = load_run({str(i): f for i, f in enumerate(files)})
     arms = [(name, loaded[str(i)]) for i, (name, _) in enumerate(args.arm)]
     dropped = restrict_arms(arms) if args.common else None
-    write(report(arms, files, dropped), args.out)
+    retriever = load_run({"r": args.reach})["r"] if args.reach else None
+    write(report(arms, files, dropped, retriever, args.pool), args.out)
 
 
 if __name__ == "__main__":

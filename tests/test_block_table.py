@@ -109,6 +109,46 @@ class BlockTable(unittest.TestCase):
             text,
         )
 
+    def test_top_reach_and_pool(self) -> None:
+        def pair(rank: int, a: str, b: str, ok: bool) -> dict:
+            return {
+                **combo(rank, *((GOOD) if ok else (element("1", False),))),
+                "ref_a": a,
+                "ref_b": b,
+            }
+
+        retriever = self.dir / "B-eval.json"
+        retriever.write_text(json.dumps({"apps": [{"app_id": "1", "retrieved": ["10", "11"]}]}))
+        savant = [
+            {
+                "app_id": "1",
+                "combinations": [
+                    pair(1, "10", "11", True),  # both in the 40
+                    pair(2, "10", "99", True),  # one outside
+                    pair(3, "98", "99", False),  # does not block
+                    pair(4, "97", "98", True),  # both outside, fourth
+                ],
+            }
+        ]
+        other = [
+            {"app_id": "1", "combinations": [pair(1, "11", "10", True), pair(2, "96", "95", True)]}
+        ]
+        args = ["--arm", "PP: pairs", self.arm("PP", savant), "--arm", "A", self.arm("A", other)]
+        args += ["--reach", str(retriever), "--pool", "PP", "A"]
+        top = self.run_table(*args, "--top", "3")
+        self.assertIn("Each application's first 3 checked pairs only (`--top 3`).", top)
+        self.assertIn("| PP: pairs | 2 | 1/2 (50%) | 1/2 (50%) | 0/2 (0%) | 1/2 (50%) |", top)
+        every = self.run_table(*args)
+        self.assertIn("All checked pairs of each application.", every)
+        self.assertIn("| PP: pairs | 3 | 1/3 (33%) | 1/3 (33%) | 1/3 (33%) | 2/3 (67%) |", every)
+        # 10+11 is found by both arms and counted once: 4 distinct pairs.
+        self.assertIn(
+            "| PP + A together, distinct pairs | 4 | 1/4 (25%) | 1/4 (25%) | 2/4 (50%) | 3/4 (75%) |",
+            every,
+        )
+        with self.assertRaises(SystemExit):
+            block_table.main([*args, "--pool", "X", "--out", str(self.dir / "x.md")])
+
     def test_missing_file(self) -> None:
         with self.assertRaises(SystemExit) as stop:
             block_table.main(["--arm", "B", str(self.dir / "none.json")])
