@@ -16,7 +16,7 @@ The orchestrator (Claude Code session "artpair repository clone") keeps this fil
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 15:14) |
+| Lane | Status (as of 15:17) |
 | --- | --- |
 | 1 runs | At 15:10: whole-corpus 6 of 25 done, serial, last call 361 s, finish about 17:00 to 17:10. Retrieval 7 of 25 in 3 streams, finish about 15:30. B's stage 2 shards start on their own when B-eval.json is written. A's stage 2 starts from the 16:00 interim. No waits or errors since the 15:01 restart. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
@@ -43,7 +43,8 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 | 2 | 4 | `results/2026-12-19/split_check.md` | landed, 262584f |
 | 3 | 4 | `obf.search --from-run` for the report HTML and image 3 | landed, 8bf33c9 |
 | 2 | 1 | stage-2 quoting in **8 shards per arm**, never `make requote` (serial, over 2 h per arm). Cells in `status/lane2.md`, "Handoff to lane 1" (4949098, 8a72e36). B starts when B-eval.json is written; A starts on the 16:00 interim with `--from`. `--top 1` for both arms if time is short. | relayed to lane 1 at 15:09 |
-| 1 | 2 | the 16:00 interim as eval-format JSON (`runs/eval/A-interim.json`), so stage 2 can start on it | asked 15:09 |
+| 1 | 2 | the 16:00 interim as eval-format JSON (`runs/eval/A-interim.json`), so stage 2 can start on it | agreed |
+| 1 | all | JSON result files can't be pushed from Colab (no git login, and lane 1 pushes only text it writes out). They sync to the user's Drive at `My Drive/artpair_runs_v2/eval/`. The orchestrator fetches them with the Drive connector once the user approves; lane 1 pushes `results/2026-12-19/interim.md` (compact table and metrics) at 16:00 regardless. | waiting on user OK |
 | 3 | 1 | one live `obf.search --app-id` run for demo item 3 | ready to run |
 | 3 | 1 | one run sheet in `colab.md`, top to bottom | open |
 | 1 | 4 | `results/2026-12-19/size_steps.md` | all 4 steps in (5f89743) |
