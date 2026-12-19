@@ -241,7 +241,7 @@ def one_request(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
     ]
     keys = [(SENT, "sent"), (PROPOSED, "proposed in the top three"),
             (TRUTH, "examiner's reference")]
-    case_figure("1  What Savant reads in one request", lines,
+    case_figure("1  What was fed to Savant in one request", lines,
                 {"corpus": corpus, "sent": sent_to_model(app, corpus), "proposed": proposed,
                  "truth": app["truth"]},
                 {pn: rank_note(app, pn) for pn in app["truth"]}, keys,
@@ -269,7 +269,7 @@ def split(run: Run, app_id: str, corpus: list[str], out: Path) -> None:
              for pn in app["truth"]}
     keys = [(SENT, "sent"), (NOT_SENT, "not sent"), (PROPOSED, "proposed in the top three"),
             (TRUTH, "examiner's reference")]
-    case_figure("2  The same application, split down to a retrieved slice", lines,
+    case_figure("2  The same input, split down to a retrieved slice", lines,
                 {"corpus": corpus, "sent": sent, "proposed": proposed, "truth": app["truth"]},
                 notes, keys, f"{run.folder}/B-eval.json", out / "2-split.png")
 
