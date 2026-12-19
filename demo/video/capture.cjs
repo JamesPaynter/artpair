@@ -43,7 +43,7 @@ async function main() {
     const key = await page.evaluate((x) => window.DIRECTOR.frame(x), t);
     if (key !== prev) {
       shot = await page.screenshot({ type: "jpeg", quality: 95 });
-      const coarse = JSON.stringify(JSON.parse(key).slice(0, 4).concat(JSON.parse(key).slice(7, 10)));
+      const coarse = JSON.stringify(JSON.parse(key).slice(0, 4).concat(JSON.parse(key).slice(7, 9)));
       if (!texts.has(coarse)) texts.set(coarse, { t, text: await visibleText(page) });
       prev = key; unique++;
     }

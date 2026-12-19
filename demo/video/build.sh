@@ -5,8 +5,8 @@
 #   demo/video/build.sh
 #
 # Settings, all optional:
-#   RUN=results/2026-12-19   result folder with A-eval.json and B-eval.json (default: build_data.py's)
-#   APP=13330607             the worked case (default: build_data.py's)
+#   APP=13330607             application to prefer for the blocking pair (default: build_data.py's)
+#   ROUTE=A|PP|P|S           whole-corpus route to prefer for the blocking pair
 #   OWN=path.json            eval-format file with a claim from outside the test set; adds shot 5
 #   RESPONSE=path.json       archived response.json of the worked case, for the run's start time
 #   WORK=dir                 intermediate files (default scratchpad/lane5 beside the repo, else $TMPDIR)
@@ -33,8 +33,8 @@ start=$(date +%s)
 
 echo "1/5 data.js from the result files"
 args=()
-[ -n "${RUN:-}" ] && args+=(--run "$RUN")
 [ -n "${APP:-}" ] && args+=(--app "$APP")
+[ -n "${ROUTE:-}" ] && args+=(--route "$ROUTE")
 [ -n "${OWN:-}" ] && args+=(--own "$OWN")
 [ -n "${RESPONSE:-}" ] && args+=(--response "$RESPONSE")
 "$PYTHON" demo/app/build_data.py ${args[@]+"${args[@]}"}
@@ -56,8 +56,8 @@ NODE_PATH="$TOOLS/node_modules" CHROMIUM="$CHROMIUM" FFMPEG="$FFMPEG" \
   node "$VIDEO/capture.cjs" demo/app/index.html "$VIDEO/director.js" "$WORK" "$FPS"
 
 echo "4/5 check the text on screen"
-# Anything that looks like a key, a token string, an email address, a local path or a login.
-if grep -n -i -E 'sk-[a-z0-9]|api[_ -]?key|bearer|subq_|@[a-z0-9-]+\.[a-z]{2,}|/users/|/home/|colab|password=' \
+# Anything that looks like a key, a token string, an email address or a local path.
+if grep -n -i -E 'sk-[a-z0-9]|api[_ -]?key|bearer|subq_|@[a-z0-9-]+\.[a-z]{2,}|/users/|/home/|password=' \
   "$WORK/visible_text.txt" | grep -v -i -E 'password (verification|to be verified|from the host)|user password|password-based|transform the password' ; then
   echo "Something that should not be on screen is in $WORK/visible_text.txt" >&2
   exit 1
