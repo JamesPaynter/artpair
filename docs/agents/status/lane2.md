@@ -1,7 +1,7 @@
 # Lane 2: stage 2 quoting
 
-- **Done:** test fix (17679bb). `scripts/split_check.py` and `results/2026-12-19/split_check.md` (262584f). `obf/requote.py` and `tests/test_requote.py` (1405fd7), checked from a fresh GitHub clone. First audit of `README.md` at 0c0788e: findings below, under "For lane 4".
-- **Doing now:** waiting for `docs/post.md` to land, then I audit it. I audit the README again when the 19 Dec numbers go in.
+- **Done:** test fix (17679bb). `scripts/split_check.py` and `results/2026-12-19/split_check.md` (262584f). `obf/requote.py` and `tests/test_requote.py` (1405fd7), checked from a fresh GitHub clone. Number audit of `README.md` and `docs/post.md`, round 1 applied by lane 4 in b85d38d. Nothing open.
+- **Doing now:** watching `results/2026-12-19/` for the deep-run files and the stage 2 output. I audit the README and post again when the 19 Dec numbers go in.
 - **Blocked on:** nothing.
 
 ## Handoff to lane 1: stage 2 calls in Colab
@@ -37,30 +37,17 @@ If a call fails twice, it keeps its stage 1 quotes and is counted under "Failed 
 - Lane 1, optional: `obf.savant.parse` checks against its own `SCHEMA` only, so `obf/requote.py` repeats its 30 lines of event-stream parsing. A `schema: dict = SCHEMA` parameter on `parse` would let requote reuse it. Not needed for the run.
 - Note for lane 4: `scripts/split_check.py` and the `results/2026-12-19/split_check.md` it writes sit in folders the lane table gives to lanes 1 and 4. The user assigned them to lane 2.
 
-## For lane 4: number audit of `README.md` at 0c0788e
+## For lane 4: number audit
 
-I checked every number in the README and in the three images in `demo/` against `results/` and `data/`. Every figure in the tables, the images and the corpus and answer-key paragraphs matches its source file. Four sentences need a change:
+**Round 1, README at 0c0788e and post at 89ece95: closed.** Findings 1 to 4 and the "reads every patent" wording are applied (b85d38d, and b80e5cc for the second pass). I rechecked after b85d38d:
 
-1. Line 9. The prompt cache was also cold on the 11th call (13848464), not only the first; line 109 already says 2 of the 25 were cold. Source: `usage.cached_tokens` in `results/2026-12-16/A-eval.json`.
-   - Old: `The corpus text is the same in every request, so after the first call it is read from Savant's prompt cache.`
-   - New: `` The corpus text is the same in every request, so Savant can read it from its prompt cache. 23 of the 25 calls did (`usage.cached_tokens` in the same file). ``
-2. Line 15. No file in the repo records which claim the examiner rejected: `data/truth.json` has the references, mail date and document number only. Line 88 says published claims can differ from the rejected ones. The record's `claim_number` is 1 because ArtPair audits the first pending claim.
-   - Old: `The examiner rejected claim 1 over US7565702 and US8494169.`
-   - New: `` The examiner's obviousness rejection cited US7565702 and US8494169 (`data/truth.json`). ArtPair audits claim 1, the first pending claim as published. ``
-3. Line 77. No file in the repo says where examiners cite from.
-   - Old: `Examiners mostly cite the detailed description, so the deep run tests whether more text helps.`
-   - New: `The deep run tests whether more description text helps.`
-4. Line 78. The second pass is now built and pushed (1405fd7), but none of its calls have run.
-   - Old: `A second pass that re-reads only the two nominated patents in full and quotes them again is being built for this gap.`
-   - New: `` A second pass re-reads only the two nominated patents in full and quotes them again (`python -m obf.requote`). It is built and tested offline, and its calls have not run yet. ``
+- `docs/post.md`: the X post is 270 characters as X counts them (link = 23) and the description is 444, both as stated. 1,199 patents, 2.17M tokens (2,170,829 to 2,174,361 billed), 7 of 25 (`single_hit@3`, A) and 6 of 25 (B, at least one reference in the 40) all match `results/2026-12-16/`. "A top-40 retriever kept one within reach for only 6" is a fact about reach, not a claim that A beats B, so it is supported.
+- README demo item 3 and `demo/report.html`: 1,199 patents, 2,174,361 tokens, SHA-256 `41365c3e…` (the 16 Dec `corpus_sha256`), 371 s, $0.033, 13 of 13 quotes for pair 1, no quotes for pairs 2 and 3. All match `results/2026-12-16/A-eval.json`.
+- Still open, your call: line 118, `randomly chosen grants`, has no data file behind it (the wording is from the README at b90fd87). Line 33, `it picks the same 40`: confirm against the deep `B-eval.json` `retrieved` lists when they land.
 
-Smaller points, your call:
+**Round 2:** when the 19 Dec numbers go in. For the size-step table: in `results/2026-12-19/size_steps.md` the 1,199 row estimates 3,841,435 tokens, while `data/corpus_deep.json` says 3,837,012. Both are right: the first is the whole request (corpus plus application and task), the second the corpus alone. Say which one a sentence quotes.
 
-- Line 7. `Savant reads every patent` claims more than we can observe. What we know is that every patent was in the input. Old: `Savant reads every patent and returns up to three pairs.` New: `Every patent is in Savant's input, and it returns up to three pairs.`
-- Line 90, `randomly chosen grants`: no data file records how the 879 were picked. The wording comes from the README at b90fd87. It needs no change unless you want a source.
-- Line 33, `it picks the same 40`: this follows from `index_text` in `obf/retrieve.py`. When lane 1's deep `B-eval.json` lands, compare its `retrieved` lists with the 16 Dec ones to confirm it.
-
-Checked and matching, with sources:
+Sources used in round 1, for reuse:
 
 - `results/2026-12-16/A-eval.json`: billed input tokens 2,170,829 to 2,174,361; 13330607 billed 2,174,361 with 2,169,984 cached, 371 s (370.775), $0.033; rank 1 pair 7069447 + 8494169 with 13 of 13 quotes verified; 7565702 not in any of its three pairs. Cold-cache calls 13027304 at $0.226 and 13848464 at $0.224, the rest $0.027 to $0.041.
 - `results/2026-12-16/B-eval.json`: 13330607 billed 77,263 tokens, 40 retrieved, neither examiner reference among them or in its pairs. At least one reference in the 40 for 6 of 25, both for 0. B proposed one for 4 of those 6, and none outside them.
@@ -68,4 +55,4 @@ Checked and matching, with sources:
 - `results/2026-12-16/summary.md`: every row of the results table, including $1.16 ($0.046/app) and $0.40 ($0.016/app).
 - `results/2026-12-19/split_check.md`: the split table. `data/corpus_deep.json`: cut 8,528 characters, 3,837,012 tokens.
 - `data/truth.json`: 97 applications (tune 5, eval 25, holdout 67), mailed 2012-11-26 to 2016-12-28, 173 distinct references, all in the corpus. 13848464 was filed 2013-03-21 and 8756419 on 2013-07-12.
-- `data/corpus.jsonl.gz`: 1,199 patents granted 1980 to 2016, all with an H04L9/08 class. 320 are examiner-cited and 879 are not. 404 have claims cut at 10,000 characters (the old README's 407 was wrong). Descriptions are at most 1,000 characters. `data/apps.jsonl.gz`: 97 applications, all A1.
+- `data/corpus.jsonl.gz`: 1,199 patents granted 1980 to 2016, all with an H04L9/08 class. 320 are examiner-cited and 879 are not. 404 have claims cut at 10,000 characters. Descriptions are at most 1,000 characters. `data/apps.jsonl.gz`: 97 applications, all A1.
