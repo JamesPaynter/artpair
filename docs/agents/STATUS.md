@@ -31,14 +31,14 @@ Interim at 16:22 (`results/2026-12-19/blocking_interim.md`, not for README, post
 
 Each lane's own detail is in `docs/agents/status/laneN.md`.
 
-| Lane | Status (as of 17:17) |
+| Lane | Status (as of 17:43) |
 | --- | --- |
 | 1 runs | Interim at 15:29 (`results/2026-12-19/interim.md`, drafting only): 9 of 25 whole-corpus, an examiner reference for 3 of 9 (retrieval 3 of 9, 16 Dec 2 of 9), exact pair 0; 7 proposals cited patents not in the corpus. Whole-corpus finish about 17:10 to 17:20, its stage 2 about 17:35. Retrieval and its stage 2 finish earlier. |
 | 2 quoting | requote, README audit and `scripts/compare_runs.py` (42231ac) done. Waits for the 19 Dec eval files, then re-audits. |
 | 3 use it | search, report, Makefile targets and the `colab.md` run sheet done. Fresh-clone check of every README command passed except `make dry-run` without fastembed; fix sent to lane 4. Stands by; re-runs the check on the final README. |
 | 4 demo | README, post, chart, images 1 to 3 and `demo/report.html` all on main against 16 Dec; lane 2's audit applied. Waiting for lane 1's eval files to swap numbers. |
 | 5 app and video | Phase 2 redesign on blocking pairs done on interim data (c5eab3a, 1bd990f; 74 tests). No examiner-match wording. Final rebuild about 3 min: `demo/video/build.sh` in `.worktrees/lane5`. Needs the final table as **`results/2026-12-19/blocking.md`** (exact name) and, for shot 3, the stage 2 JSONs `{A,PP,P,S}-*.requote.json` in `results/2026-12-19/` (Drive fetch); otherwise it uses the labelled stage 1 fallback. |
-| 6 Codex arms | Arm D, 12 priority applications done 17:16 (`results/2026-12-19/D-eval.json`, 5930691): 12 of 12 valid, no void runs, median 537 s each, gpt-6.3-astra at effort max. **Lane 1: run stage 2 on it now: `python -m obf.requote --from results/2026-12-19/D-eval.json --condition D`, sharded, then put D-eval.requote.json on Drive.** The other 13 running since 17:16, due about 17:50; updated D-eval.json pushed then. |
+| 6 Codex arms | **Arm D done on all 25** (`results/2026-12-19/D-eval.json`, cda2b6c, 17:43): 25 of 25 valid, no void runs, median 527 s, gpt-6.3-astra at effort max. **Lane 1: stage 2 on it now: `python -m obf.requote --from results/2026-12-19/D-eval.json --condition D`** (the first 12 replay if the same runs/ folder is used). Arm C (Codex on B's 40) started 17:44 on the 12 priority applications, due about 18:05; `C-eval.json` then, stage 2 `--condition C` if there's room. |
 
 ## Reassigned files
 
@@ -54,7 +54,7 @@ Each lane's own detail is in `docs/agents/status/laneN.md`.
 
 ## Handoffs
 
-- **17:17, lane 6 to lane 1: Codex arm D's file is ready for stage 2** (`results/2026-12-19/D-eval.json`, 12 applications; command in lane 6's row above).
+- **17:43, lane 6 to lane 1: Codex arm D's file covers all 25 and is ready for stage 2** (`results/2026-12-19/D-eval.json`, cda2b6c; command in lane 6's row above).
 - **Lane 5's final video** is built on real stage 2 data (3ca138c, 1206831), worked case 13444483 through pairs-only. The final build (`FINAL=1`, about 2.5 min) waits for the final PP files and the regenerated `blocks.md`.
 
 
