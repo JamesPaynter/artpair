@@ -81,9 +81,11 @@ We examined those 54 blocking pairs to determine whether a method without the fu
 
 ## Conclusion
 
-Our hypothesis did not hold for this task. A claim can be decomposed into elements, and each element can be used as a search query. An agent can retrieve a patent for one element, read it, and then search for the elements that are still missing. GPT Astra 6.3 worked this way, using an average of 47 commands per claim, and it found blocking pairs for more claims than Savant did with the entire corpus in context. In this task the large context window reduced the work to a single low-cost request, but it was not required to obtain the result.
+A single Savant request finds verified blocking pairs for about five cents and 3.5 minutes per claim. It matches an embedding-retrieval pipeline on the number of claims covered and returns a different set of pairs: 43 of its 54 blocking pairs contain a patent that pipeline never retrieved.
 
-A better test of a large context window is a task in which the answer depends on the whole input and cannot be retrieved by search. A detective novel is an example. Give the model an Agatha Christie novel with the final chapter removed and ask it to name the murderer. The evidence is distributed across the book, no search query retrieves it, and the answer is a single statement that is either correct or incorrect, for example "the killer was Jack". That is the experiment we would run next.
+An agent that searches the corpus step by step, GPT Astra 6.3 at maximum effort, covers more claims (18 of 25 against 12). It does so at about 80 times the cost and 2.5 times the time per claim, and it needs an agent loop of about 47 commands where Savant needs one request.
+
+A claim can be decomposed into elements, and each element can be searched for separately. That is why iterative search performs well on this task, and it marks the limit of what the large context window contributes here: lower cost, lower latency and a simpler system, with every reported pair verified by exact quotation.
 
 ## Usage
 
